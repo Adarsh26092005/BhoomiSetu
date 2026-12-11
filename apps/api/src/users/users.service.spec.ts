@@ -205,6 +205,26 @@ describe('UsersService (Unit)', () => {
       ).rejects.toThrow(ForbiddenException);
     });
 
+    it('should forbid a PIA-role user even if mis-stored as GOVERNMENT_OFFICER from creating officer accounts', async () => {
+      await expect(
+        service.create(
+          {
+            email: 'fakegov2@nlams.gov.in',
+            password: 'Password123!',
+            fullName: 'Fake Gov',
+            designation: 'Secretary',
+            role: UserRole.CENTRAL_OFFICER,
+            accountType: AccountType.GOVERNMENT_OFFICER,
+            organizationId: 'org-central-1',
+          },
+          'pia-actor-id',
+          UserRole.PROJECT_IMPLEMENTING_AGENCY,
+          AccountType.GOVERNMENT_OFFICER,
+          'org-pia-1',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
     it('should forbid PIA user from creating users in another organization', async () => {
       await expect(
         service.create(

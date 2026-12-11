@@ -20,6 +20,15 @@ export interface AppConfig {
   };
 }
 
+function requireSecretInProduction(name: string, fallback: string): string {
+  const value = process.env[name];
+  if (value) return value;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(`${name} must be set in production; refusing to start with a development fallback secret.`);
+  }
+  return fallback;
+}
+
 export default (): AppConfig => ({
   env: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT || '3001', 10),
@@ -29,8 +38,8 @@ export default (): AppConfig => ({
     url: process.env.DATABASE_URL || '',
   },
   jwt: {
-    accessSecret: process.env.JWT_ACCESS_SECRET || 'nlams_default_access_secret_dev_only',
-    refreshSecret: process.env.JWT_REFRESH_SECRET || 'nlams_default_refresh_secret_dev_only',
+    accessSecret: requireSecretInProduction('JWT_ACCESS_SECRET', 'nlams_default_access_secret_dev_only'),
+    refreshSecret: requireSecretInProduction('JWT_REFRESH_SECRET', 'nlams_default_refresh_secret_dev_only'),
     accessExpiration: process.env.JWT_ACCESS_EXPIRATION || '15m',
     refreshExpiration: process.env.JWT_REFRESH_EXPIRATION || '7d',
   },

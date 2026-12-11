@@ -94,7 +94,7 @@ export function GisDetailsPanel({
                 {/* Scheme & Cadastre Location */}
                 <div className="rounded-lg bg-ink-50/70 p-3 border border-ink-100 space-y-1.5">
                     <div className="flex items-center gap-1.5 text-ink-800 font-semibold">
-                        <Building2 className="h-3.5 w-3.5 text-terracotta-600 shrink-0" />
+                        <Building2 className="h-3.5 w-3.5 text-brand-600 shrink-0" />
                         <span className="truncate">{p.projectCode} — {p.projectName}</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-ink-500 text-[11px]">
@@ -150,7 +150,7 @@ export function GisDetailsPanel({
 
                     <div className="flex items-center justify-between text-[11px]">
                         <span className="text-ink-600 flex items-center gap-1">
-                            <Flag className="h-3 w-3 text-terracotta-600" />
+                            <Flag className="h-3 w-3 text-brand-600" />
                             <span>Land Possession:</span>
                         </span>
                         <span className={`font-bold font-mono ${p.possessionStatus === 'POSSESSION_TAKEN' ? 'text-signal-700' : 'text-amber-700'}`}>
@@ -244,7 +244,7 @@ export function GisDetailsPanel({
                         <span>Agency: <strong className="text-ink-900">{prj.implementingAgency}</strong></span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+                        <MapPin className="h-3.5 w-3.5 text-brand-600" />
                         <span>{prj.state} ({prj.districts.join(', ')})</span>
                     </div>
                 </div>
@@ -298,7 +298,7 @@ export function GisDetailsPanel({
                             variant="outline"
                             size="sm"
                             onClick={() => onFilterByProject(prj.projectId)}
-                            className="w-full justify-center text-xs font-semibold flex items-center gap-1.5 cursor-pointer text-terracotta-700 border-terracotta-200 bg-terracotta-50/40"
+                            className="w-full justify-center text-xs font-semibold flex items-center gap-1.5 cursor-pointer text-brand-700 border-brand-200 bg-brand-50/40"
                         >
                             <span>Filter Map to This Scheme Only</span>
                         </Button>

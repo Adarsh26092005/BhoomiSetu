@@ -14,7 +14,7 @@ export function GisLayerControl({ layers, onToggleLayer, onToggleAll }: GisLayer
         <div className="rounded-xl border border-ink-200 bg-paper p-4 shadow-xl space-y-3 w-80 text-xs">
             <div className="flex items-center justify-between border-b border-ink-100 pb-2.5">
                 <div className="flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-terracotta-600" />
+                    <Layers className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-900">
                         Map Layer Catalog
                     </h3>
@@ -24,7 +24,7 @@ export function GisLayerControl({ layers, onToggleLayer, onToggleAll }: GisLayer
                     <button
                         type="button"
                         onClick={() => onToggleAll(!allVisible)}
-                        className="text-terracotta-700 hover:text-terracotta-900 font-semibold cursor-pointer"
+                        className="text-brand-700 hover:text-brand-900 font-semibold cursor-pointer"
                     >
                         {allVisible ? 'Hide All' : 'Show All'}
                     </button>
@@ -49,7 +49,7 @@ export function GisLayerControl({ layers, onToggleLayer, onToggleAll }: GisLayer
                         />
                         <div className="mt-0.5 shrink-0">
                             {layer.visible ? (
-                                <CheckSquare className="h-4 w-4 text-terracotta-600" />
+                                <CheckSquare className="h-4 w-4 text-brand-600" />
                             ) : (
                                 <Square className="h-4 w-4 text-ink-400" />
                             )}

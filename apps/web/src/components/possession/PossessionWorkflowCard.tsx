@@ -20,7 +20,7 @@ export function PossessionWorkflowCard({ projectId }: PossessionWorkflowCardProp
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <GitBranch className="h-4 w-4 text-terracotta-600" />
+                    <GitBranch className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Statutory Approval Milestone
                     </h3>

@@ -15,7 +15,7 @@ export const MOCK_GIS_LAYERS: GisLayer[] = [
         description: 'National and state infrastructure project headquarters and centroids',
         visible: true,
         featureCount: 6,
-        color: '#b91c1c', // terracotta-700
+        color: '#b91c1c', // brand-700
         category: 'projects',
     },
     {

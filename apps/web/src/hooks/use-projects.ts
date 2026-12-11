@@ -16,6 +16,7 @@ export const projectKeys = {
   kpis: () => [...projectKeys.all, 'kpis'] as const,
   summary: () => [...projectKeys.all, 'summary'] as const,
   activity: (id: string) => [...projectKeys.detail(id), 'activity'] as const,
+  timeline: (id: string) => [...projectKeys.detail(id), 'timeline'] as const,
   assignments: (id: string) => [...projectKeys.detail(id), 'assignments'] as const,
 };
 
@@ -53,6 +54,30 @@ export function useProjectActivity(id: string | undefined) {
     queryKey: projectKeys.activity(id ?? ''),
     queryFn: () => projectsService.getActivity(id as string),
     enabled: Boolean(id),
+  });
+}
+
+export function useProjectTimeline(id: string | undefined) {
+  return useQuery({
+    queryKey: projectKeys.timeline(id ?? ''),
+    queryFn: () => projectsService.getTimeline(id as string),
+    enabled: Boolean(id),
+  });
+}
+
+/** Return a submitted proposal for correction; refreshes everything the decision changes. */
+export function useReturnForCorrection() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ projectId, remarks }: { projectId: string; remarks: string }) =>
+      projectsService.returnForCorrection(projectId, remarks),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: projectKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ['workflow'] }),
+        queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+        queryClient.invalidateQueries({ queryKey: ['audit'] }),
+      ]),
   });
 }
 

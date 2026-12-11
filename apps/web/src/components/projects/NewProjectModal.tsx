@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { AlertCircle, Building2, CheckCircle2, Landmark, Loader2, X } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
 import { useCreateProject } from '@/hooks/use-projects';
+import { organizationsService } from '@/services/organizations.service';
 import { Button } from '@/components/ui/button';
 import type { ProjectCategory } from '@/types';
 
@@ -29,6 +30,7 @@ const projectSchema = z.object({
     'DEFENCE',
   ] as const),
   implementingAgencyName: z.string().optional(),
+  implementingAgencyOrgId: z.string().optional(),
   state: z.string().min(2, 'State is required'),
   districtsInput: z.string().min(2, 'At least one district is required'),
   totalAreaHectares: z
@@ -51,7 +53,10 @@ interface NewProjectModalProps {
 export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
   const session = useAuthStore((state) => state.session);
   const user = session?.user;
-  const isPiaUser = user?.accountType === 'PIA_USER';
+  // PIA by account type OR role (matches the server-side rule).
+  const isPiaUser = user?.accountType === 'PIA_USER' || user?.role === 'PROJECT_IMPLEMENTING_AGENCY';
+  const [piaOrgs, setPiaOrgs] = React.useState<{ id: string; name: string; state?: string | null }[]>([]);
+  const [piaOrgsError, setPiaOrgsError] = React.useState<string | null>(null);
 
   const createMutation = useCreateProject();
   const [serverError, setServerError] = React.useState<string | null>(null);
@@ -80,10 +85,34 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
     }
   }, [isOpen, reset]);
 
+  // Government officers must name the PIA a proposal belongs to; it is never
+  // defaulted to the officer's own office.
+  React.useEffect(() => {
+    if (!isOpen || isPiaUser) return;
+    let cancelled = false;
+    organizationsService
+      .list({ type: 'PROJECT_IMPLEMENTING_AGENCY', status: 'ACTIVE', limit: 100 })
+      .then((res) => {
+        if (cancelled) return;
+        setPiaOrgsError(null);
+        setPiaOrgs(res.items.map((o: any) => ({ id: o.id, name: o.name, state: o.state })));
+      })
+      .catch(() => {
+        if (!cancelled) setPiaOrgsError('Could not load Project Implementing Agencies.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isPiaUser]);
+
   if (!isOpen) return null;
 
   const onSubmit = async (data: ProjectFormData) => {
     setServerError(null);
+    if (!isPiaUser && !data.implementingAgencyOrgId) {
+      setServerError('Select the Project Implementing Agency (PIA) this proposal belongs to.');
+      return;
+    }
     try {
       const districts = data.districtsInput
         .split(',')
@@ -95,6 +124,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
         title: data.title.trim(),
         description: data.description?.trim(),
         category: data.category as ProjectCategory,
+        implementingAgencyOrgId: isPiaUser ? undefined : data.implementingAgencyOrgId,
         state: data.state.trim(),
         districts,
         totalAreaHectares: data.totalAreaHectares,
@@ -173,7 +203,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                   type="text"
                   placeholder="e.g. Bangalore–Chennai Expressway Alignment Phase 2"
                   {...register('title')}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 {errors.title && <p className="text-[11px] text-rust-600 font-medium">{errors.title.message}</p>}
               </div>
@@ -184,7 +214,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                   type="text"
                   placeholder="e.g. NHAI-BCE-PH2"
                   {...register('code')}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono uppercase focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono uppercase focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 {errors.code && <p className="text-[11px] text-rust-600 font-medium">{errors.code.message}</p>}
               </div>
@@ -193,7 +223,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                 <label className="font-semibold text-ink-800">Infrastructure Category *</label>
                 <select
                   {...register('category')}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 >
                   <option value="HIGHWAY">Highway / Expressways</option>
                   <option value="RAILWAY">Railway & High-Speed Rail</option>
@@ -206,13 +236,44 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                 {errors.category && <p className="text-[11px] text-rust-600 font-medium">{errors.category.message}</p>}
               </div>
 
+              {!isPiaUser && (
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label className="font-semibold text-ink-800">Implementing Agency (PIA) *</label>
+                  <select
+                    {...register('implementingAgencyOrgId')}
+                    defaultValue=""
+                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  >
+                    <option value="" disabled>
+                      Select the agency proposing this project
+                    </option>
+                    {piaOrgs.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                        {o.state ? ` (${o.state})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-ink-500">
+                    Projects belong to the PIA that proposes them, never to a government office.
+                  </p>
+                  {piaOrgsError && <p className="text-[11px] text-rust-600 font-medium">{piaOrgsError}</p>}
+                  {!piaOrgsError && piaOrgs.length === 0 && (
+                    <p className="text-[11px] text-amber-700">
+                      No active Project Implementing Agency is visible in your jurisdiction. The PIA should
+                      submit this proposal itself, or ask an administrator to check its registration.
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <label className="font-semibold text-ink-800">Primary State *</label>
                 <input
                   type="text"
                   placeholder="e.g. Karnataka"
                   {...register('state')}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 {errors.state && <p className="text-[11px] text-rust-600 font-medium">{errors.state.message}</p>}
               </div>
@@ -223,7 +284,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                   type="text"
                   placeholder="e.g. Kolar, Bengaluru Rural"
                   {...register('districtsInput')}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 {errors.districtsInput && (
                   <p className="text-[11px] text-rust-600 font-medium">{errors.districtsInput.message}</p>
@@ -237,7 +298,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                   step="0.01"
                   placeholder="e.g. 350.5"
                   {...register('totalAreaHectares', { valueAsNumber: true })}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 {errors.totalAreaHectares && (
                   <p className="text-[11px] text-rust-600 font-medium">{errors.totalAreaHectares.message}</p>
@@ -250,7 +311,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                   type="number"
                   placeholder="e.g. 1500000000"
                   {...register('estimatedCompensationInr', { valueAsNumber: true })}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 {errors.estimatedCompensationInr && (
                   <p className="text-[11px] text-rust-600 font-medium">{errors.estimatedCompensationInr.message}</p>
@@ -263,7 +324,7 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                   rows={3}
                   placeholder="Provide alignment specifics, key towns intersected, and statutory milestones..."
                   {...register('description')}
-                  className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
               </div>
             </div>

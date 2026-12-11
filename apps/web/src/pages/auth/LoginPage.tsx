@@ -13,6 +13,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useLogin } from '@/hooks/use-auth';
+import { consumeAuthNotice } from '@/services/api-client';
 import { ROUTES } from '@/constants/routes';
 import { Button } from '@/components/ui/button';
 
@@ -28,26 +29,17 @@ export function LoginPage() {
     (searchParams.get('portal')?.toUpperCase() as PortalTab) || 'OFFICER';
 
   const [activePortal, setActivePortal] = React.useState<PortalTab>(initialPortal);
-  const [email, setEmail] = React.useState('ananya.rao@nlams.gov.in');
-  const [password, setPassword] = React.useState('demoPassword123');
-  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(() => consumeAuthNotice());
 
   const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || ROUTES.dashboard;
 
-  // Update default demo credentials when switching portals
+  // Switching portals never pre-fills credentials; it only clears the password.
   const handlePortalSwitch = (portal: PortalTab) => {
     setActivePortal(portal);
     setErrorMsg(null);
-    if (portal === 'OFFICER') {
-      setEmail('ananya.rao@nlams.gov.in');
-      setPassword('demoPassword123');
-    } else if (portal === 'AGENCY') {
-      setEmail('liaison@nhai.gov.in');
-      setPassword('demoPassword123');
-    } else if (portal === 'ADMIN') {
-      setEmail('superadmin@nlams.gov.in');
-      setPassword('demoPassword123');
-    }
+    setPassword('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,7 +68,7 @@ export function LoginPage() {
       {/* Top Sovereign Band */}
       <div className="bg-ink-900 text-paper px-4 py-2 text-xs flex items-center justify-between border-b border-ink-800">
         <div className="flex items-center gap-2">
-          <span className="font-bold tracking-wider text-[11px] text-terracotta-400">
+          <span className="font-bold tracking-wider text-[11px] text-brand-400">
             भारत सरकार | GOVERNMENT OF INDIA
           </span>
           <span className="hidden sm:inline text-ink-400">•</span>
@@ -96,7 +88,7 @@ export function LoginPage() {
               NLAMS Access Authentication
             </h1>
             <p className="text-xs text-ink-500">
-              National Land Acquisition & Management System (SIH26016)
+              National Land Acquisition & Management System
             </p>
           </div>
 
@@ -111,7 +103,7 @@ export function LoginPage() {
                   : 'text-ink-600 hover:text-ink-900'
               }`}
             >
-              <Shield className="h-4 w-4 mb-0.5 text-terracotta-600" />
+              <Shield className="h-4 w-4 mb-0.5 text-brand-600" />
               <span className="text-[11px]">Officer</span>
             </button>
 
@@ -163,7 +155,7 @@ export function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@domain.gov.in"
-                  className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   required
                 />
               </div>
@@ -185,7 +177,7 @@ export function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   required
                 />
               </div>
@@ -220,7 +212,7 @@ export function LoginPage() {
               <p className="text-xs text-ink-600">New government official?</p>
               <Link
                 to={ROUTES.registerOfficer}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 hover:text-terracotta-800 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline"
               >
                 <UserCheck className="h-3.5 w-3.5" />
                 <span>Request Officer Access</span>
@@ -262,7 +254,7 @@ export function LoginPage() {
       </div>
 
       <footer className="border-t border-ink-200 bg-ink-50 py-3 text-center text-xs text-ink-500">
-        <p>© 2026 National Land Acquisition & Management System (NLAMS) • SIH26016</p>
+        <p>© 2026 National Land Acquisition & Management System (NLAMS)</p>
       </footer>
     </div>
   );

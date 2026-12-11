@@ -1,3 +1,4 @@
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
 import * as React from 'react'
 import { HeartHandshake, Plus, CheckCircle2, Edit3, Loader2 } from 'lucide-react'
 import type { RAndRCase, RAndRBenefitType, RAndRBenefitStatus, RAndRBenefit } from '@/types'
@@ -104,6 +105,8 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                     </div>
                 </div>
 
+                {SERVER_WRITES_ENABLED && (
+
                 <Button
                     type="button"
                     variant="outline"
@@ -112,9 +115,11 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                     onClick={() => setIsAddModalOpen(true)}
                     className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                 >
-                    <Plus className="h-3.5 w-3.5 text-terracotta-600" />
+                    <Plus className="h-3.5 w-3.5 text-brand-600" />
                     <span>Add Benefit Item</span>
                 </Button>
+
+                )}
             </div>
 
             {successMsg && (
@@ -150,6 +155,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <StatusBadge status={ben.status} type="randr-benefit" />
+                                        {SERVER_WRITES_ENABLED && (
                                         <button
                                             type="button"
                                             onClick={() => handleOpenEdit(ben)}
@@ -158,6 +164,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                         >
                                             <Edit3 className="h-3.5 w-3.5" />
                                         </button>
+                                        )}
                                     </div>
                                 </div>
 
@@ -210,7 +217,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                 <select
                                     value={benefitType}
                                     onChange={(e) => setBenefitType(e.target.value as RAndRBenefitType)}
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     {Object.entries(R_AND_R_BENEFIT_TYPE_META).map(([k, m]) => (
                                         <option key={k} value={k}>{m.label}</option>
@@ -226,7 +233,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                         value={plannedValue}
                                         onChange={(e) => setPlannedValue(Number(e.target.value))}
                                         required
-                                        className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                        className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
@@ -236,7 +243,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                         value={approvedValue}
                                         onChange={(e) => setApprovedValue(Number(e.target.value))}
                                         required
-                                        className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                        className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                     />
                                 </div>
                             </div>
@@ -248,7 +255,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                     value={officer}
                                     onChange={(e) => setOfficer(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -258,7 +265,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                     value={addRemarks}
                                     onChange={(e) => setAddRemarks(e.target.value)}
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -296,7 +303,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                 <select
                                     value={editStatus}
                                     onChange={(e) => setEditStatus(e.target.value as RAndRBenefitStatus)}
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     {Object.entries(R_AND_R_BENEFIT_STATUS_META).map(([k, m]) => (
                                         <option key={k} value={k}>{m.label}</option>
@@ -311,7 +318,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                     value={deliveredValue}
                                     onChange={(e) => setDeliveredValue(Number(e.target.value))}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -321,7 +328,7 @@ export function RAndRBenefitsPanel({ record }: RAndRBenefitsPanelProps) {
                                     value={editRemarks}
                                     onChange={(e) => setEditRemarks(e.target.value)}
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

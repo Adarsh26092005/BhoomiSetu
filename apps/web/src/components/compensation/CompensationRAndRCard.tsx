@@ -19,7 +19,7 @@ export function CompensationRAndRCard({ parcelId }: CompensationRAndRCardProps) 
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <HeartHandshake className="h-4 w-4 text-terracotta-600" />
+                    <HeartHandshake className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         R&R Scheme Linkage
                     </h3>

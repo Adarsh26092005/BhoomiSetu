@@ -13,7 +13,7 @@ export function ParcelInfoCards({ parcel }: ParcelInfoCardsProps) {
             {/* 1. Cadastral Identifiers */}
             <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-ink-100 pb-3">
-                    <Layers className="h-4 w-4 text-terracotta-600" />
+                    <Layers className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Cadastral & Revenue Identifiers
                     </h3>
@@ -103,7 +103,7 @@ export function ParcelInfoCards({ parcel }: ParcelInfoCardsProps) {
             {/* 3. Geospatial & Centroid Coordinates */}
             <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-ink-100 pb-3">
-                    <Globe className="h-4 w-4 text-terracotta-600" />
+                    <Globe className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Geospatial Centroid & PostGIS Vector
                     </h3>
@@ -129,7 +129,7 @@ export function ParcelInfoCards({ parcel }: ParcelInfoCardsProps) {
 
                     <div className="sm:col-span-2 pt-2 border-t border-ink-100 flex items-center justify-between text-[11px] text-ink-500">
                         <span className="flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+                            <MapPin className="h-3.5 w-3.5 text-brand-600" />
                             <span>CRS: EPSG:4326 (WGS84)</span>
                         </span>
                         <span className="font-mono text-signal-700 font-semibold">Digitized Vector</span>

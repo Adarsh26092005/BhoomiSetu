@@ -160,7 +160,7 @@ export function OrganizationDetailPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded border border-terracotta-200">
+              <span className="font-mono text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">
                 {org.code || 'STATUTORY-ENTITY'}
               </span>
               <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-ink-900 text-paper">
@@ -197,7 +197,7 @@ export function OrganizationDetailPage() {
           <div className="space-y-1">
             <span className="text-ink-400 font-semibold uppercase text-[10px]">Territorial Jurisdiction</span>
             <div className="font-medium text-ink-800 flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+              <MapPin className="h-3.5 w-3.5 text-brand-600" />
               <span>
                 {org.district ? `${org.district}, ` : ''}
                 {org.state || 'National (All States & UTs)'}
@@ -230,7 +230,7 @@ export function OrganizationDetailPage() {
           {/* Section: Operational Office Address */}
           <div className="bg-paper border border-ink-200 rounded-md p-5 shadow-xs space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-ink-900 border-b border-ink-100 pb-2 flex items-center gap-2">
-              <Building2 className="h-3.5 w-3.5 text-terracotta-600" /> Headquarters & Official Address
+              <Building2 className="h-3.5 w-3.5 text-brand-600" /> Headquarters & Official Address
             </h3>
             <p className="text-xs text-ink-700 leading-relaxed">
               {org.jurisdiction?.officeAddress || 'Official registered address recorded in sovereign gazette.'}
@@ -259,11 +259,11 @@ export function OrganizationDetailPage() {
           <div className="bg-paper border border-ink-200 rounded-md p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between border-b border-ink-100 pb-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-ink-900 flex items-center gap-2">
-                <Users className="h-3.5 w-3.5 text-terracotta-600" /> Official Personnel & Officers ({org.userCount ?? 0})
+                <Users className="h-3.5 w-3.5 text-brand-600" /> Official Personnel & Officers ({org.userCount ?? 0})
               </h3>
               <Link
                 to={ROUTES.users}
-                className="text-xs font-semibold text-terracotta-700 hover:underline"
+                className="text-xs font-semibold text-brand-700 hover:underline"
               >
                 View in Directory →
               </Link>
@@ -277,11 +277,11 @@ export function OrganizationDetailPage() {
           <div className="bg-paper border border-ink-200 rounded-md p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between border-b border-ink-100 pb-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-ink-900 flex items-center gap-2">
-                <Landmark className="h-3.5 w-3.5 text-terracotta-600" /> Infrastructure Projects ({org.projectCount ?? 0})
+                <Landmark className="h-3.5 w-3.5 text-brand-600" /> Infrastructure Projects ({org.projectCount ?? 0})
               </h3>
               <Link
                 to={ROUTES.projects}
-                className="text-xs font-semibold text-terracotta-700 hover:underline"
+                className="text-xs font-semibold text-brand-700 hover:underline"
               >
                 View Projects →
               </Link>
@@ -318,7 +318,7 @@ export function OrganizationDetailPage() {
           {/* Statutory Notice */}
           <div className="bg-paper-subtle border border-ink-200 rounded-md p-4 text-[11px] text-ink-600 space-y-1.5 leading-relaxed">
             <div className="font-bold text-ink-900 flex items-center gap-1.5">
-              <ShieldAlert className="h-3.5 w-3.5 text-terracotta-600" /> Administrative Authority Note
+              <ShieldAlert className="h-3.5 w-3.5 text-brand-600" /> Administrative Authority Note
             </div>
             <p>
               Organizational hierarchy, state jurisdiction assignment, and suspension states directly govern backend role-based access control (RBAC) boundaries for associated officers.

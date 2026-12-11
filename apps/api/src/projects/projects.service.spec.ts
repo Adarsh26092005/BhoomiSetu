@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   AccountType,
+  OrganizationStatus,
   OrganizationType,
   ProjectCategory,
   ProjectStatus,
@@ -28,6 +29,7 @@ describe('ProjectsService', () => {
     state: null,
     district: null,
     isActive: true,
+    status: OrganizationStatus.ACTIVE,
   };
 
   const mockStateOrg = {
@@ -37,6 +39,7 @@ describe('ProjectsService', () => {
     state: 'Karnataka',
     district: null,
     isActive: true,
+    status: OrganizationStatus.ACTIVE,
   };
 
   const mockDistrictOrg = {
@@ -46,6 +49,7 @@ describe('ProjectsService', () => {
     state: 'Karnataka',
     district: 'Kolar',
     isActive: true,
+    status: OrganizationStatus.ACTIVE,
   };
 
   const mockPiaOrg1 = {
@@ -55,6 +59,7 @@ describe('ProjectsService', () => {
     state: 'Karnataka',
     district: 'Bengaluru',
     isActive: true,
+    status: OrganizationStatus.ACTIVE,
   };
 
   const mockPiaOrg2 = {
@@ -64,6 +69,7 @@ describe('ProjectsService', () => {
     state: 'Maharashtra',
     district: 'Mumbai',
     isActive: true,
+    status: OrganizationStatus.ACTIVE,
   };
 
   const mockCentralUser: AuthenticatedUser = {
@@ -314,7 +320,34 @@ describe('ProjectsService', () => {
       projectAssignment: {
         findMany: jest.fn().mockResolvedValue([]),
       },
+      // Phase B: submission records written in the same transaction as the move.
+      projectSubmission: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: 'sub-1', ...data })),
+        update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+      },
+      document: {
+        findMany: jest.fn().mockResolvedValue([]),
+      },
     };
+    const mockProjects = mockPrismaService.project as any;
+    // Conditional move (optimistic lock) and re-read used by updateStatus.
+    // Tests fake the current stage with one-off findUnique results, so the
+    // stage condition is not re-checked here; the real-database integration
+    // suite covers the concurrent-decision (409) path.
+    mockProjects.updateMany = jest.fn().mockImplementation(({ where, data }) => {
+      const existing = projectMap[where.id];
+      if (!existing) return Promise.resolve({ count: 0 });
+      projectMap[where.id] = { ...existing, ...data, updatedAt: new Date() };
+      return Promise.resolve({ count: 1 });
+    });
+    mockProjects.findUniqueOrThrow = jest.fn().mockImplementation((args) =>
+      mockProjects.findUnique(args).then((p: any) => {
+        if (!p) throw new Error('not found');
+        return p;
+      }),
+    );
+    (mockPrismaService as any).$transaction = jest.fn((cb) => cb(mockPrismaService));
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -377,9 +410,55 @@ describe('ProjectsService', () => {
         title: 'Mysuru Ring Road',
         state: 'Karnataka',
         districts: ['Mysuru'], // mockDistrictUser is assigned to 'Kolar'
+        implementingAgencyOrgId: 'org-pia-1',
       };
 
       await expect(service.create(dto, mockDistrictUser)).rejects.toThrow(ForbiddenException);
+    });
+
+    describe('implementing agency is always an explicit PIA (NHAI-29 correction)', () => {
+      const officerDto = (extra: Record<string, unknown> = {}) =>
+        ({
+          code: `DC-KOL-${Math.random().toString(36).slice(2, 7)}`,
+          title: 'Kolar Bypass',
+          category: ProjectCategory.HIGHWAY,
+          state: 'Karnataka',
+          districts: ['Kolar'],
+          totalAreaHectares: 10,
+          estimatedCompensationInr: 1000,
+          ...extra,
+        }) as any;
+
+      it('rejects an officer-created project with no implementing agency (no silent own-office default)', async () => {
+        await expect(service.create(officerDto(), mockDistrictUser)).rejects.toThrow(BadRequestException);
+        expect(prisma.project.create).not.toHaveBeenCalled();
+      });
+
+      it("rejects naming the officer's own government office as implementing agency", async () => {
+        await expect(
+          service.create(officerDto({ implementingAgencyOrgId: 'org-district-1' }), mockDistrictUser),
+        ).rejects.toThrow(/cannot be a project's implementing agency/);
+        expect(prisma.project.create).not.toHaveBeenCalled();
+      });
+
+      it('allows an officer to register a proposal for an explicitly selected active PIA', async () => {
+        await service.create(officerDto({ implementingAgencyOrgId: 'org-pia-1' }), mockDistrictUser);
+        const created = prisma.project.create.mock.calls.at(-1)[0];
+        expect(created.data.implementingAgencyOrgId).toBe('org-pia-1');
+      });
+
+      it('rejects a PIA whose status is not ACTIVE even if its legacy isActive flag is still true', async () => {
+        const original = prisma.organization.findUnique.getMockImplementation();
+        prisma.organization.findUnique.mockImplementation((args: any) =>
+          args.where.id === 'org-pia-suspended'
+            ? Promise.resolve({ ...mockPiaOrg1, id: 'org-pia-suspended', status: OrganizationStatus.SUSPENDED, isActive: true })
+            : original(args),
+        );
+        await expect(
+          service.create(officerDto({ implementingAgencyOrgId: 'org-pia-suspended' }), mockDistrictUser),
+        ).rejects.toThrow(/is not active/);
+        expect(prisma.project.create).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -394,6 +473,32 @@ describe('ProjectsService', () => {
       const result = await service.findOne('proj-1', mockPiaUser1);
       expect(result).toBeDefined();
       expect(result.id).toBe('proj-1');
+    });
+
+    it('a PIA-role user mis-stored as GOVERNMENT_OFFICER cannot create a project for another agency', async () => {
+      const misTyped = { ...mockPiaUser1, accountType: AccountType.GOVERNMENT_OFFICER };
+      await service.create(
+        {
+          code: 'NHAI-NEW-02',
+          title: 'Spoofed agency attempt',
+          category: ProjectCategory.HIGHWAY,
+          state: 'Karnataka',
+          districts: ['Bengaluru Rural'],
+          totalAreaHectares: 10,
+          estimatedCompensationInr: 1000,
+          implementingAgencyOrgId: 'org-pia-2',
+        } as any,
+        misTyped,
+      );
+      const created = prisma.project.create.mock.calls.at(-1)[0];
+      expect(created.data.implementingAgencyOrgId).toBe('org-pia-1');
+    });
+
+    it('a PIA-role user mis-stored as GOVERNMENT_OFFICER cannot list projects of another agency', async () => {
+      const misTyped = { ...mockPiaUser1, accountType: AccountType.GOVERNMENT_OFFICER };
+      await expect(
+        service.findAll({ implementingAgencyOrgId: 'org-pia-2' } as any, misTyped),
+      ).rejects.toThrow(ForbiddenException);
     });
 
     it('should reject PIA user attempting to access another PIA organization project', async () => {

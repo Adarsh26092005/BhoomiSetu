@@ -165,7 +165,7 @@ export function UserDetailPage() {
               <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-ink-900 text-paper">
                 {user.accountType === 'GOVERNMENT_OFFICER' ? 'GOVERNMENT OFFICER' : 'PIA USER'}
               </span>
-              <span className="font-mono text-xs font-bold text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded border border-terracotta-200">
+              <span className="font-mono text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">
                 {user.role}
               </span>
               {user.isActive ? (
@@ -192,7 +192,7 @@ export function UserDetailPage() {
           <div className="space-y-1">
             <span className="text-ink-400 font-semibold uppercase text-[10px]">Official Contact Email</span>
             <div className="font-medium text-ink-800 flex items-center gap-1.5">
-              <Mail className="h-3.5 w-3.5 text-terracotta-600" />
+              <Mail className="h-3.5 w-3.5 text-brand-600" />
               <span className="font-mono">{user.email}</span>
             </div>
           </div>
@@ -223,7 +223,7 @@ export function UserDetailPage() {
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-ink-900 flex items-center gap-2">
-                  <Landmark className="h-3.5 w-3.5 text-terracotta-600" /> Active Project Assignments
+                  <Landmark className="h-3.5 w-3.5 text-brand-600" /> Active Project Assignments
                 </h3>
                 <p className="text-[11px] text-ink-500 mt-0.5">
                   Infrastructure projects where this officer holds active administrative or operational authority.
@@ -260,7 +260,7 @@ export function UserDetailPage() {
                         <span className="font-mono text-[11px] font-bold text-ink-900">
                           {assignment.project?.code || assignment.projectId}
                         </span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-terracotta-50 text-terracotta-800 border border-terracotta-200">
+                        <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-brand-50 text-brand-800 border border-brand-200">
                           Role: {assignment.role}
                         </span>
                       </div>
@@ -313,7 +313,7 @@ export function UserDetailPage() {
 
           <div className="bg-paper-subtle border border-ink-200 rounded-md p-4 text-[11px] text-ink-600 space-y-1.5 leading-relaxed">
             <div className="font-bold text-ink-900 flex items-center gap-1.5">
-              <ShieldAlert className="h-3.5 w-3.5 text-terracotta-600" /> RBAC Policy Invariant
+              <ShieldAlert className="h-3.5 w-3.5 text-brand-600" /> RBAC Policy Invariant
             </div>
             <p>
               Users cannot alter their own canonical role or account type. Project assignments provide scoped operational visibility without altering top-level administrative authority.

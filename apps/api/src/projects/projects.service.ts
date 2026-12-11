@@ -9,21 +9,25 @@ import {
 } from '@nestjs/common';
 import {
   AccountType,
+  NotificationType,
+  OrganizationStatus,
   OrganizationType,
   Prisma,
   ProjectCategory,
   ProjectStatus,
+  ProjectSubmissionOutcome,
   UserRole,
   WorkflowPriority,
 } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { JurisdictionService } from '../jurisdiction/jurisdiction.service';
-import { WorkflowService } from '../workflow/workflow.service';
+import { RoutedTaskSpec, WorkflowService } from '../workflow/workflow.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { UpdateProjectStatusDto } from './dto/update-project-status.dto';
 import { ProjectQueryDto } from './dto/project-query.dto';
+import { ReturnForCorrectionDto } from './dto/return-for-correction.dto';
 import {
   PaginatedProjectsResponseDto,
   ProjectDetailResponseDto,
@@ -135,6 +139,34 @@ const ALLOWED_TRANSITIONS: Record<ProjectStatus, ProjectStatus[]> = {
   [ProjectStatus.COMPLETED]: [],
 };
 
+/** Relations returned with a project detail response. */
+const PROJECT_DETAIL_INCLUDE = {
+  implementingAgencyOrg: {
+    select: { id: true, name: true, code: true, state: true, district: true },
+  },
+  assignments: {
+    where: { isActive: true },
+    include: { user: { select: { id: true, fullName: true, email: true } } },
+  },
+  _count: {
+    select: { parcels: true, documents: true, workflowTasks: true, affectedHouseholds: true },
+  },
+} satisfies Prisma.ProjectInclude;
+
+/** Officer identity shown on submission records. */
+const SUBMISSION_PERSON = { select: { id: true, fullName: true, role: true, designation: true } } as const;
+
+type Tx = Prisma.TransactionClient;
+
+/**
+ * A PIA is identified by EITHER its account type or its role. Checking only
+ * accountType let a PIA-role user stored with accountType GOVERNMENT_OFFICER
+ * (old seed data) bypass PIA restrictions. See docs/audit/DB_BASELINE_AND_ACCOUNT_RECONCILIATION.md.
+ */
+function isPiaActor(actor: { accountType?: AccountType; role: UserRole }): boolean {
+  return actor.accountType === AccountType.PIA_USER || actor.role === UserRole.PROJECT_IMPLEMENTING_AGENCY;
+}
+
 @Injectable()
 export class ProjectsService {
   private readonly logger = new Logger(ProjectsService.name);
@@ -187,10 +219,7 @@ export class ProjectsService {
     }
 
     if (query.implementingAgencyOrgId) {
-      if (
-        actor.accountType === AccountType.PIA_USER &&
-        query.implementingAgencyOrgId !== actor.organizationId
-      ) {
+      if (isPiaActor(actor) && query.implementingAgencyOrgId !== actor.organizationId) {
         throw new ForbiddenException(
           'Implementing Agency users cannot query other organizations projects',
         );
@@ -304,6 +333,11 @@ export class ProjectsService {
             affectedHouseholds: true,
           },
         },
+        submissions: {
+          orderBy: { version: 'desc' },
+          take: 1,
+          include: { submittedBy: SUBMISSION_PERSON, decidedBy: SUBMISSION_PERSON },
+        },
       },
     });
 
@@ -336,12 +370,21 @@ export class ProjectsService {
       throw new ConflictException(`A project with code "${dto.code}" already exists`);
     }
 
-    // Determine Implementing Agency
+    // Determine Implementing Agency.
+    // Intended workflow: a PIA proposes; government officers scrutinise and
+    // approve. A project is NEVER silently registered under a government
+    // officer's own office (see NHAI-29 in docs/audit/DB_BASELINE_AND_ACCOUNT_RECONCILIATION.md).
     let implementingAgencyOrgId: string;
-    if (actor.accountType === AccountType.PIA_USER) {
+    if (isPiaActor(actor)) {
       implementingAgencyOrgId = actor.organizationId;
     } else {
-      implementingAgencyOrgId = dto.implementingAgencyOrgId || actor.organizationId;
+      if (!dto.implementingAgencyOrgId) {
+        throw new BadRequestException(
+          'Select the Project Implementing Agency (PIA) this proposal is registered for. ' +
+            'Projects are not registered under a government office as implementing agency.',
+        );
+      }
+      implementingAgencyOrgId = dto.implementingAgencyOrgId;
     }
 
     // Verify Implementing Agency exists and is active
@@ -353,14 +396,21 @@ export class ProjectsService {
         `Implementing Agency organization "${implementingAgencyOrgId}" does not exist`,
       );
     }
-    if (!targetAgency.isActive) {
+    // Both flags must agree: status is canonical, isActive is the legacy switch.
+    if (!targetAgency.isActive || targetAgency.status !== OrganizationStatus.ACTIVE) {
       throw new BadRequestException(
         `Implementing Agency organization "${targetAgency.name}" is not active`,
       );
     }
+    if (targetAgency.type !== OrganizationType.PROJECT_IMPLEMENTING_AGENCY) {
+      throw new BadRequestException(
+        `"${targetAgency.name}" is a ${targetAgency.type} and cannot be a project's implementing agency. ` +
+          'Only a Project Implementing Agency (PIA) organization can be.',
+      );
+    }
 
     // Validate Geographical Jurisdiction Scope for Creator
-    if (actor.accountType === AccountType.GOVERNMENT_OFFICER) {
+    if (!isPiaActor(actor)) {
       if (
         actorOrg.type === OrganizationType.STATE_AUTHORITY ||
         actor.role === UserRole.STATE_OFFICER
@@ -390,13 +440,20 @@ export class ProjectsService {
       }
     }
 
-    const created = await this.prisma.project.create({
+    // A project starts as a draft, or is submitted straight away. Every later
+    // stage is reached only through the reviewed lifecycle, never at creation.
+    const initialStatus = dto.status ?? ProjectStatus.DRAFT;
+    if (initialStatus !== ProjectStatus.DRAFT && initialStatus !== ProjectStatus.SUBMITTED) {
+      throw new BadRequestException('A new project can only start as DRAFT or SUBMITTED');
+    }
+    const created = await this.prisma.$transaction(async (tx) => {
+      const project = await tx.project.create({
       data: {
         code: dto.code.trim(),
         title: dto.title.trim(),
         description: dto.description?.trim() || null,
         category: dto.category || ProjectCategory.HIGHWAY,
-        status: dto.status || ProjectStatus.DRAFT,
+        status: initialStatus,
         implementingAgencyOrgId,
         state: dto.state.trim(),
         districts: dto.districts,
@@ -409,30 +466,12 @@ export class ProjectsService {
         metadata: dto.metadata || Prisma.JsonNull,
         isActive: true,
       },
-      include: {
-        implementingAgencyOrg: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            state: true,
-            district: true,
-          },
-        },
-        assignments: {
-          include: {
-            user: { select: { id: true, fullName: true, email: true } },
-          },
-        },
-        _count: {
-          select: {
-            parcels: true,
-            documents: true,
-            workflowTasks: true,
-            affectedHouseholds: true,
-          },
-        },
-      },
+      include: PROJECT_DETAIL_INCLUDE,
+      });
+      if (project.status === ProjectStatus.SUBMITTED) {
+        await this.applySubmissionBookkeeping(tx, project, ProjectStatus.SUBMITTED, actor);
+      }
+      return project;
     });
 
     await this.logAudit({
@@ -453,24 +492,13 @@ export class ProjectsService {
     this.logger.log(`Project "${created.title}" (${created.code}) created by actor ${actor.id}`);
 
     if (created.status === ProjectStatus.SUBMITTED && this.workflowService) {
+      const plan = this.buildRoutingPlan(created, ProjectStatus.SUBMITTED);
       try {
-        await this.workflowService.createRoutedTask({
-          projectId: created.id,
-          projectTitle: created.title,
-          projectCode: created.code,
-          projectState: created.state,
-          projectDistricts: created.districts as string[],
-          currentStage: ProjectStatus.SUBMITTED,
-          targetStage: ProjectStatus.UNDER_SCRUTINY,
-          taskType: 'SCRUTINY',
-          title: `Statutory Preliminary Scrutiny — ${created.code}`,
-          description: `Conduct Section 4 SIA / DPR preliminary boundary review for project ${created.title}`,
-          preferredRole: UserRole.LAND_ACQUISITION_OFFICER,
-          slaDays: 7,
-          priority: WorkflowPriority.HIGH,
-        });
+        for (const route of await this.workflowService.resolveRouting(plan, actor.id)) {
+          await this.workflowService.createRoutedTask(route, actor.id);
+        }
       } catch (err) {
-        this.logger.warn(`Could not automatically route scrutiny task for project ${created.id}: ${err}`);
+        this.logger.error(`Scrutiny task for new project ${created.id} failed: ${err}`);
       }
     }
 
@@ -500,6 +528,27 @@ export class ProjectsService {
     }
 
     await this.assertProjectAccess(existing, actor, actorOrg);
+
+    // What was submitted is what is reviewed. Once a proposal leaves DRAFT its
+    // agency cannot change it (an officer returns it for correction instead),
+    // and nobody can move it to another jurisdiction under its open tasks.
+    if (existing.status !== ProjectStatus.DRAFT) {
+      if (isPiaActor(actor)) {
+        throw new ForbiddenException(
+          'A submitted proposal cannot be edited. If it needs correction, the scrutiny officer returns it to you as a draft.',
+        );
+      }
+      const norm = (v: string) => v.trim().toLowerCase();
+      const currentDistricts = (Array.isArray(existing.districts) ? (existing.districts as string[]) : []).map(norm).sort();
+      const stateChanges = dto.state !== undefined && norm(dto.state) !== norm(existing.state);
+      const districtsChange =
+        dto.districts !== undefined && JSON.stringify(dto.districts.map(norm).sort()) !== JSON.stringify(currentDistricts);
+      if (stateChanges || districtsChange) {
+        throw new BadRequestException(
+          "A project's state and districts cannot change after it has been submitted",
+        );
+      }
+    }
 
     const updated = await this.prisma.project.update({
       where: { id },
@@ -618,6 +667,35 @@ export class ProjectsService {
     // 2. Validate Role-Specific Transition Authority
     this.assertStatusTransitionAuthority(currentStatus, targetStatus, actor, actorOrg);
 
+    // 2a. DRAFT belongs to the implementing agency. Officers send a submitted
+    //     proposal back only through return-for-correction, which records why.
+    if (targetStatus === ProjectStatus.DRAFT) {
+      if (!isPiaActor(actor) || actor.organizationId !== existing.implementingAgencyOrgId) {
+        throw new ForbiddenException(
+          'Only the implementing agency can take its own proposal back to draft. Officers use "return for correction".',
+        );
+      }
+      const awaiting = await this.prisma.projectSubmission.findFirst({
+        where: { projectId: id, outcome: ProjectSubmissionOutcome.PENDING },
+        select: { id: true },
+      });
+      if (awaiting) {
+        throw new ConflictException('This proposal is awaiting a government decision and cannot go back to draft');
+      }
+    }
+
+    // 2b. Stage-task gate: while the current stage has open tasks, only their
+    //     assignee may move the project (never the maker of the reviewed work).
+    const stageTask = this.workflowService
+      ? await this.workflowService.assertStageTaskHolder(existing, targetStatus, actor)
+      : null;
+
+    // 2c. Route the next stage's tasks BEFORE changing anything: if no officer
+    //     exists in the project's jurisdiction, the project does not move.
+    const routes = this.workflowService
+      ? await this.workflowService.resolveRouting(this.buildRoutingPlan(existing, targetStatus), actor.id)
+      : [];
+
     // 3. Validate Required Remarks for Rejection / Hold
     if (targetStatus === ProjectStatus.REJECTED && !dto.rejectionReason && !dto.remarks) {
       throw new BadRequestException(
@@ -631,36 +709,19 @@ export class ProjectsService {
       );
     }
 
-    const updated = await this.prisma.project.update({
-      where: { id },
-      data: {
-        status: targetStatus,
-      },
-      include: {
-        implementingAgencyOrg: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            state: true,
-            district: true,
-          },
-        },
-        assignments: {
-          where: { isActive: true },
-          include: {
-            user: { select: { id: true, fullName: true, email: true } },
-          },
-        },
-        _count: {
-          select: {
-            parcels: true,
-            documents: true,
-            workflowTasks: true,
-            affectedHouseholds: true,
-          },
-        },
-      },
+    const decisionRemarks = dto.rejectionReason || dto.holdReason || dto.remarks;
+    const updated = await this.prisma.$transaction(async (tx) => {
+      // Moves only from the status that was checked above: a concurrent
+      // decision on the same project makes this one fail instead of both.
+      const moved = await tx.project.updateMany({
+        where: { id, status: currentStatus },
+        data: { status: targetStatus },
+      });
+      if (moved.count !== 1) {
+        throw new ConflictException('The project changed while this decision was being made. Reload and try again.');
+      }
+      await this.applySubmissionBookkeeping(tx, existing, targetStatus, actor, decisionRemarks);
+      return tx.project.findUniqueOrThrow({ where: { id }, include: PROJECT_DETAIL_INCLUDE });
     });
 
     await this.logAudit({
@@ -682,143 +743,426 @@ export class ProjectsService {
       `Project "${existing.title}" status changed: ${currentStatus} -> ${targetStatus} by actor ${actor.id}`,
     );
 
-    // Trigger automated task routing on lifecycle milestone transitions
     if (this.workflowService) {
+      // The status change is already saved; a failure below is logged loudly
+      // (and shows as a missing task) but never silently reverses the decision.
       try {
-        if (targetStatus === ProjectStatus.SUBMITTED) {
-          await this.workflowService.createRoutedTask({
-            projectId: id,
-            projectTitle: existing.title,
-            projectCode: existing.code,
-            projectState: existing.state,
-            projectDistricts: existing.districts as string[],
-            currentStage: ProjectStatus.SUBMITTED,
-            targetStage: ProjectStatus.UNDER_SCRUTINY,
-            taskType: 'SCRUTINY',
-            title: `Statutory Preliminary Scrutiny — ${existing.code}`,
-            description: `Conduct Section 4 SIA / DPR preliminary boundary review for project ${existing.title}`,
-            preferredRole: UserRole.LAND_ACQUISITION_OFFICER,
-            slaDays: 7,
-            priority: WorkflowPriority.HIGH,
-          });
-        } else if (targetStatus === ProjectStatus.UNDER_SCRUTINY) {
-          // Spawn specialist tasks
-          await Promise.allSettled([
-            this.workflowService.createRoutedTask({
-              projectId: id,
-              projectTitle: existing.title,
-              projectCode: existing.code,
-              projectState: existing.state,
-              projectDistricts: existing.districts as string[],
-              currentStage: ProjectStatus.UNDER_SCRUTINY,
-              targetStage: ProjectStatus.DOCUMENT_VERIFICATION,
-              taskType: 'DOCUMENT_VERIFICATION',
-              title: `Cadastral & Title Document Verification — ${existing.code}`,
-              description: `Verify ownership titles, revenue records, and gazette notifications for ${existing.title}`,
-              preferredRole: UserRole.VERIFICATION_OFFICER,
-              slaDays: 14,
-              priority: WorkflowPriority.MEDIUM,
-            }),
-            this.workflowService.createRoutedTask({
-              projectId: id,
-              projectTitle: existing.title,
-              projectCode: existing.code,
-              projectState: existing.state,
-              projectDistricts: existing.districts as string[],
-              currentStage: ProjectStatus.UNDER_SCRUTINY,
-              taskType: 'SURVEY_VERIFICATION',
-              title: `Cadastral Survey & Boundary Verification — ${existing.code}`,
-              description: `Perform field survey and verify GIS spatial boundaries for ${existing.title}`,
-              preferredRole: UserRole.SURVEY_OFFICER,
-              slaDays: 14,
-              priority: WorkflowPriority.MEDIUM,
-            }),
-            this.workflowService.createRoutedTask({
-              projectId: id,
-              projectTitle: existing.title,
-              projectCode: existing.code,
-              projectState: existing.state,
-              projectDistricts: existing.districts as string[],
-              currentStage: ProjectStatus.UNDER_SCRUTINY,
-              taskType: 'REVENUE_VERIFICATION',
-              title: `Revenue Record & Landowner Verification — ${existing.code}`,
-              description: `Verify Record of Rights (RoR) and title authenticity for ${existing.title}`,
-              preferredRole: UserRole.REVENUE_OFFICER,
-              slaDays: 14,
-              priority: WorkflowPriority.MEDIUM,
-            }),
-          ]);
-        } else if (targetStatus === ProjectStatus.DOCUMENT_VERIFICATION) {
-          await this.workflowService.createRoutedTask({
-            projectId: id,
-            projectTitle: existing.title,
-            projectCode: existing.code,
-            projectState: existing.state,
-            projectDistricts: existing.districts as string[],
-            currentStage: ProjectStatus.DOCUMENT_VERIFICATION,
-            targetStage: ProjectStatus.DISTRICT_APPROVAL,
-            taskType: 'DISTRICT_APPROVAL',
-            title: `Collectorate Statutory Clearance — ${existing.code}`,
-            description: `Review verified records and accord Section 11/15 statutory clearance for ${existing.title}`,
-            preferredRole: UserRole.DISTRICT_OFFICER,
-            slaDays: 14,
-            priority: WorkflowPriority.HIGH,
-          });
-        } else if (targetStatus === ProjectStatus.AWARD_DECLARED) {
-          await this.workflowService.createRoutedTask({
-            projectId: id,
-            projectTitle: existing.title,
-            projectCode: existing.code,
-            projectState: existing.state,
-            projectDistricts: existing.districts as string[],
-            currentStage: ProjectStatus.AWARD_DECLARED,
-            targetStage: ProjectStatus.COMPENSATION_ASSESSED,
-            taskType: 'COMPENSATION_ASSESSMENT',
-            title: `Statutory Compensation Assessment Determination — ${existing.code}`,
-            description: `Calculate solatium, market value, and determine individual awards for ${existing.title}`,
-            preferredRole: UserRole.FINANCE_OFFICER,
-            slaDays: 21,
-            priority: WorkflowPriority.HIGH,
-          });
-        } else if (targetStatus === ProjectStatus.COMPENSATION_ASSESSED) {
-          await this.workflowService.createRoutedTask({
-            projectId: id,
-            projectTitle: existing.title,
-            projectCode: existing.code,
-            projectState: existing.state,
-            projectDistricts: existing.districts as string[],
-            currentStage: ProjectStatus.COMPENSATION_ASSESSED,
-            targetStage: ProjectStatus.COMPENSATION_DISBURSED,
-            taskType: 'COMPENSATION_DISBURSEMENT',
-            title: `PFMS Direct Benefit Disbursement — ${existing.code}`,
-            description: `Execute direct treasury disbursement to verified landholders for ${existing.title}`,
-            preferredRole: UserRole.FINANCE_OFFICER,
-            slaDays: 14,
-            priority: WorkflowPriority.HIGH,
-          });
-        } else if (targetStatus === ProjectStatus.COMPENSATION_DISBURSED) {
-          await this.workflowService.createRoutedTask({
-            projectId: id,
-            projectTitle: existing.title,
-            projectCode: existing.code,
-            projectState: existing.state,
-            projectDistricts: existing.districts as string[],
-            currentStage: ProjectStatus.COMPENSATION_DISBURSED,
-            targetStage: ProjectStatus.POSSESSION_COMPLETED,
-            taskType: 'POSSESSION',
-            title: `Section 38 Statutory Land Handover & Panchnama — ${existing.code}`,
-            description: `Conduct physical site possession and execute panchnama handover for ${existing.title}`,
-            preferredRole: UserRole.LAND_ACQUISITION_OFFICER,
-            slaDays: 30,
-            priority: WorkflowPriority.MEDIUM,
-          });
+        if (stageTask) {
+          await this.workflowService.settleStageTask(
+            stageTask,
+            targetStatus,
+            actor,
+            dto.remarks || dto.rejectionReason || dto.holdReason,
+          );
+        }
+        if (targetStatus === ProjectStatus.REJECTED) {
+          await this.workflowService.closeOtherStageTasks(
+            id,
+            currentStatus,
+            stageTask?.id ?? null,
+            actor,
+            'Closed: the project was rejected',
+          );
+        }
+        for (const route of routes) {
+          await this.workflowService.createRoutedTask(route, actor.id);
         }
       } catch (err) {
-        this.logger.warn(`Could not automatically route workflow task on status change: ${err}`);
+        this.logger.error(`Workflow task update after ${currentStatus} -> ${targetStatus} on ${id} failed: ${err}`);
       }
     }
 
     return this.mapToProjectDetailResponse(updated);
+  }
+
+  // ============================================================================
+  // 5b. SUBMISSIONS, RETURN FOR CORRECTION AND TIMELINE
+  // ============================================================================
+
+  /**
+   * Sends a submitted proposal that no officer has accepted yet back to its
+   * implementing agency as a draft. Only the officer holding the scrutiny task
+   * may do this, never the maker, and the reason is recorded and shown to the
+   * agency. The agency corrects it and submits a new version.
+   */
+  async returnForCorrection(
+    id: string,
+    dto: ReturnForCorrectionDto,
+    actor: AuthenticatedUser,
+  ): Promise<ProjectDetailResponseDto> {
+    if (actor.role === UserRole.VIEWER) {
+      throw new ForbiddenException('Viewers are not authorized to return proposals');
+    }
+    const remarks = (dto.remarks ?? '').trim();
+    if (!remarks) {
+      throw new BadRequestException('Say what must be corrected when returning a proposal');
+    }
+
+    const actorOrg = await this.getActorOrganization(actor.organizationId);
+    const existing = await this.prisma.project.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException(`Project with ID "${id}" not found`);
+    }
+    await this.assertProjectAccess(existing, actor, actorOrg);
+
+    // Same authority as accepting the proposal for scrutiny.
+    this.assertStatusTransitionAuthority(ProjectStatus.SUBMITTED, ProjectStatus.UNDER_SCRUTINY, actor, actorOrg);
+    if (existing.status !== ProjectStatus.SUBMITTED) {
+      throw new ConflictException(
+        `Only a submitted proposal that has not been accepted can be returned for correction; this one is ${existing.status}`,
+      );
+    }
+    const stageTask = this.workflowService
+      ? await this.workflowService.assertStageTaskHolder(existing, ProjectStatus.DRAFT, actor)
+      : null;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const moved = await tx.project.updateMany({
+        where: { id, status: ProjectStatus.SUBMITTED },
+        data: { status: ProjectStatus.DRAFT },
+      });
+      if (moved.count !== 1) {
+        throw new ConflictException('The project changed while this decision was being made. Reload and try again.');
+      }
+      await this.applySubmissionBookkeeping(tx, existing, ProjectStatus.DRAFT, actor, remarks);
+      return tx.project.findUniqueOrThrow({ where: { id }, include: PROJECT_DETAIL_INCLUDE });
+    });
+
+    await this.logAudit({
+      actorId: actor.id,
+      action: 'PROJECT_RETURNED_FOR_CORRECTION',
+      entityType: 'Project',
+      entityId: id,
+      organizationId: updated.implementingAgencyOrgId,
+      previousState: { status: ProjectStatus.SUBMITTED },
+      newState: { status: ProjectStatus.DRAFT, remarks },
+    });
+
+    if (this.workflowService) {
+      try {
+        if (stageTask) {
+          await this.workflowService.settleStageTask(stageTask, ProjectStatus.DRAFT, actor, remarks);
+        }
+        await this.workflowService.closeOtherStageTasks(
+          id,
+          ProjectStatus.SUBMITTED,
+          stageTask?.id ?? null,
+          actor,
+          'Closed: the proposal was returned for correction',
+        );
+      } catch (err) {
+        this.logger.error(`Workflow task update after return of ${id} failed: ${err}`);
+      }
+    }
+
+    // The reason is addressed to the agency, so it is included in full.
+    try {
+      const agencyUsers = await this.prisma.user.findMany({
+        where: { organizationId: existing.implementingAgencyOrgId, isActive: true },
+        select: { id: true },
+      });
+      if (agencyUsers.length) {
+        await this.prisma.notification.createMany({
+          data: agencyUsers.map((u) => ({
+            recipientId: u.id,
+            type: NotificationType.STATUS_CHANGE,
+            title: `Returned for correction: ${existing.code}`,
+            message: `Your proposal ${existing.code} was returned for correction. Reason: ${remarks}`,
+            entityType: 'PROJECT',
+            entityId: id,
+            linkUrl: `/dashboard/projects/${id}`,
+          })),
+        });
+      }
+    } catch (err) {
+      this.logger.error(`Return notification for ${id} failed: ${err}`);
+    }
+
+    this.logger.log(`Project ${existing.code} returned for correction by ${actor.id}`);
+    return this.mapToProjectDetailResponse(updated);
+  }
+
+  /** Every submission of a proposal and the decision taken on it. */
+  async getSubmissions(id: string, actor: AuthenticatedUser) {
+    const project = await this.prisma.project.findUnique({ where: { id } });
+    if (!project) {
+      throw new NotFoundException(`Project with ID "${id}" not found`);
+    }
+    await this.assertProjectAccess(project, actor);
+
+    const rows = await this.prisma.projectSubmission.findMany({
+      where: { projectId: id },
+      orderBy: { version: 'desc' },
+      include: { submittedBy: SUBMISSION_PERSON, decidedBy: SUBMISSION_PERSON },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      version: r.version,
+      outcome: r.outcome,
+      submittedAt: r.submittedAt,
+      submittedBy: r.submittedBy,
+      decidedAt: r.decidedAt,
+      decidedBy: r.decidedBy,
+      decisionRemarks: r.decisionRemarks,
+      snapshot: r.snapshot,
+    }));
+  }
+
+  /**
+   * One time-ordered account of the project: stage changes, submissions and
+   * their decisions, and every workflow task event. An implementing agency
+   * sees the events but not officers' internal task remarks.
+   */
+  async getTimeline(id: string, actor: AuthenticatedUser) {
+    const project = await this.prisma.project.findUnique({ where: { id } });
+    if (!project) {
+      throw new NotFoundException(`Project with ID "${id}" not found`);
+    }
+    await this.assertProjectAccess(project, actor);
+    const restricted = isPiaActor(actor);
+    const person = { select: { id: true, fullName: true, role: true } } as const;
+
+    const [audits, submissions, tasks] = await Promise.all([
+      this.prisma.auditLog.findMany({
+        where: { entityType: 'Project', entityId: id },
+        orderBy: { createdAt: 'asc' },
+        include: { actor: person },
+      }),
+      this.prisma.projectSubmission.findMany({
+        where: { projectId: id },
+        orderBy: { version: 'asc' },
+        include: { submittedBy: person, decidedBy: person },
+      }),
+      this.prisma.workflowTask.findMany({
+        where: { projectId: id },
+        select: {
+          id: true,
+          title: true,
+          taskType: true,
+          assignedRoleId: true,
+          history: { orderBy: { createdAt: 'asc' }, include: { performedBy: person } },
+        },
+      }),
+    ]);
+
+    type Person = { id: string; fullName: string; role: UserRole } | null | undefined;
+    const who = (p: Person) => (p ? { id: p.id, name: p.fullName, role: p.role } : null);
+    const events: {
+      at: Date;
+      category: 'STAGE' | 'RECORD' | 'SUBMISSION' | 'TASK';
+      type: string;
+      title: string;
+      actor: { id: string; name: string; role: UserRole } | null;
+      remarks: string | null;
+      fromStatus?: string | null;
+      toStatus?: string | null;
+      taskId?: string;
+      submissionVersion?: number;
+    }[] = [];
+
+    for (const a of audits) {
+      const prev = (a.previousState ?? {}) as Record<string, unknown>;
+      const next = (a.newState ?? {}) as Record<string, unknown>;
+      const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
+      if (a.action === 'UPDATE_PROJECT_STATUS' || a.action === 'PROJECT_RETURNED_FOR_CORRECTION') {
+        events.push({
+          at: a.createdAt,
+          category: 'STAGE',
+          type: a.action === 'PROJECT_RETURNED_FOR_CORRECTION' ? 'RETURNED_FOR_CORRECTION' : 'STATUS_CHANGED',
+          title:
+            a.action === 'PROJECT_RETURNED_FOR_CORRECTION'
+              ? 'Returned to the implementing agency for correction'
+              : `Stage changed from ${String(prev.status ?? '?')} to ${String(next.status ?? '?')}`,
+          actor: who(a.actor),
+          remarks: text(next.rejectionReason) ?? text(next.holdReason) ?? text(next.remarks),
+          fromStatus: (prev.status as string) ?? null,
+          toStatus: (next.status as string) ?? null,
+        });
+      } else if (a.action === 'CREATE_PROJECT' || a.action === 'UPDATE_PROJECT') {
+        events.push({
+          at: a.createdAt,
+          category: 'RECORD',
+          type: a.action === 'CREATE_PROJECT' ? 'CREATED' : 'DETAILS_UPDATED',
+          title: a.action === 'CREATE_PROJECT' ? 'Project registered' : 'Project details updated',
+          actor: who(a.actor),
+          remarks: null,
+        });
+      }
+    }
+
+    const outcomeTitle: Record<string, string> = {
+      ACCEPTED: 'accepted for scrutiny',
+      RETURNED: 'returned for correction',
+      REJECTED: 'rejected',
+    };
+    for (const sub of submissions) {
+      events.push({
+        at: sub.submittedAt,
+        category: 'SUBMISSION',
+        type: 'SUBMITTED',
+        title: `Proposal submitted (version ${sub.version})`,
+        actor: who(sub.submittedBy),
+        remarks: null,
+        submissionVersion: sub.version,
+      });
+      if (sub.outcome !== ProjectSubmissionOutcome.PENDING && sub.decidedAt) {
+        events.push({
+          at: sub.decidedAt,
+          category: 'SUBMISSION',
+          type: `SUBMISSION_${sub.outcome}`,
+          title: `Version ${sub.version} ${outcomeTitle[sub.outcome] ?? sub.outcome.toLowerCase()}`,
+          actor: who(sub.decidedBy),
+          remarks: sub.decisionRemarks,
+          submissionVersion: sub.version,
+        });
+      }
+    }
+
+    for (const task of tasks) {
+      for (const h of task.history) {
+        events.push({
+          at: h.createdAt,
+          category: 'TASK',
+          type: h.action,
+          title: `${task.title}: ${h.action.replace(/_/g, ' ').toLowerCase()}`,
+          actor: who(h.performedBy),
+          // Task remarks can be internal to government; agencies get the reason
+          // for a return through the submission and stage events instead.
+          remarks: restricted ? null : h.remarks,
+          fromStatus: h.fromStatus,
+          toStatus: h.toStatus,
+          taskId: task.id,
+        });
+      }
+    }
+
+    events.sort((x, y) => x.at.getTime() - y.at.getTime());
+    return { projectId: id, code: project.code, status: project.status, events };
+  }
+
+  /**
+   * Keeps the submission record in step with the project's status, inside the
+   * same transaction as the status change. Entering SUBMITTED opens a new
+   * version (unless one is already awaiting a decision, e.g. after a hold);
+   * leaving it records who accepted, returned or rejected that version.
+   */
+  private async applySubmissionBookkeeping(
+    tx: Tx,
+    project: { id: string; code: string; title: string; description: string | null; category: ProjectCategory; state: string; districts: unknown; totalAreaHectares: unknown; estimatedCompensationInr: unknown; spatialBounds: unknown; targetCompletionOn: Date | null; implementingAgencyOrgId: string; metadata: unknown },
+    toStatus: ProjectStatus,
+    actor: AuthenticatedUser,
+    remarks?: string,
+  ) {
+    const pending = await tx.projectSubmission.findFirst({
+      where: { projectId: project.id, outcome: ProjectSubmissionOutcome.PENDING },
+      orderBy: { version: 'desc' },
+    });
+
+    if (toStatus === ProjectStatus.SUBMITTED) {
+      if (pending) return;
+      const last = await tx.projectSubmission.findFirst({
+        where: { projectId: project.id },
+        orderBy: { version: 'desc' },
+        select: { version: true },
+      });
+      const documents = await tx.document.findMany({
+        where: { projectId: project.id, isActive: true },
+        select: { id: true, title: true, category: true, currentVersion: true, checksumSha256: true },
+        orderBy: { createdAt: 'asc' },
+      });
+      await tx.projectSubmission.create({
+        data: {
+          projectId: project.id,
+          version: (last?.version ?? 0) + 1,
+          submittedById: actor.id,
+          snapshot: {
+            code: project.code,
+            title: project.title,
+            description: project.description,
+            category: project.category,
+            state: project.state,
+            districts: project.districts,
+            totalAreaHectares: String(project.totalAreaHectares ?? '0'),
+            estimatedCompensationInr: String(project.estimatedCompensationInr ?? '0'),
+            targetCompletionOn: project.targetCompletionOn ? project.targetCompletionOn.toISOString() : null,
+            implementingAgencyOrgId: project.implementingAgencyOrgId,
+            spatialBounds: project.spatialBounds ?? null,
+            metadata: project.metadata ?? null,
+            documents,
+          } as Prisma.InputJsonValue,
+        },
+      });
+      return;
+    }
+
+    if (!pending || toStatus === ProjectStatus.ON_HOLD) return;
+    const outcome =
+      toStatus === ProjectStatus.REJECTED
+        ? ProjectSubmissionOutcome.REJECTED
+        : toStatus === ProjectStatus.DRAFT
+          ? ProjectSubmissionOutcome.RETURNED
+          : ProjectSubmissionOutcome.ACCEPTED;
+    await tx.projectSubmission.update({
+      where: { id: pending.id },
+      data: { outcome, decidedById: actor.id, decidedAt: new Date(), decisionRemarks: remarks ?? null },
+    });
+  }
+
+  /**
+   * Tasks opened when a project enters a stage. Roles follow the existing
+   * routing; wording is neutral and claims no statutory section.
+   */
+  private buildRoutingPlan(
+    project: { id: string; title: string; code: string; state: string; districts: unknown },
+    targetStatus: ProjectStatus,
+  ): RoutedTaskSpec[] {
+    const base = {
+      projectId: project.id,
+      projectTitle: project.title,
+      projectCode: project.code,
+      projectState: project.state,
+      projectDistricts: Array.isArray(project.districts) ? (project.districts as string[]) : [],
+    };
+    const t = (
+      currentStage: ProjectStatus,
+      targetStage: ProjectStatus | undefined,
+      taskType: string,
+      title: string,
+      description: string,
+      preferredRole: UserRole,
+      slaDays: number,
+      priority: WorkflowPriority,
+    ): RoutedTaskSpec => ({
+      ...base,
+      currentStage,
+      targetStage,
+      taskType,
+      title: `${title} — ${project.code}`,
+      description: `${description} for ${project.title}`,
+      preferredRole,
+      slaDays,
+      priority,
+    });
+    switch (targetStatus) {
+      case ProjectStatus.SUBMITTED:
+        return [t(ProjectStatus.SUBMITTED, ProjectStatus.UNDER_SCRUTINY, 'SCRUTINY', 'Preliminary scrutiny', 'Review the proposal and its supporting documents', UserRole.LAND_ACQUISITION_OFFICER, 7, WorkflowPriority.HIGH)];
+      case ProjectStatus.UNDER_SCRUTINY:
+        return [
+          t(ProjectStatus.UNDER_SCRUTINY, ProjectStatus.DOCUMENT_VERIFICATION, 'DOCUMENT_VERIFICATION', 'Document verification', 'Verify the title, revenue and supporting records', UserRole.VERIFICATION_OFFICER, 14, WorkflowPriority.MEDIUM),
+          t(ProjectStatus.UNDER_SCRUTINY, undefined, 'SURVEY_VERIFICATION', 'Survey and boundary verification', 'Survey the parcels and check their boundaries', UserRole.SURVEY_OFFICER, 14, WorkflowPriority.MEDIUM),
+          t(ProjectStatus.UNDER_SCRUTINY, undefined, 'REVENUE_VERIFICATION', 'Revenue record and landowner verification', 'Check the land records and landowner details', UserRole.REVENUE_OFFICER, 14, WorkflowPriority.MEDIUM),
+        ];
+      case ProjectStatus.DOCUMENT_VERIFICATION:
+        return [t(ProjectStatus.DOCUMENT_VERIFICATION, ProjectStatus.DISTRICT_APPROVAL, 'DISTRICT_APPROVAL', 'District review', 'Review the verified records', UserRole.DISTRICT_OFFICER, 14, WorkflowPriority.HIGH)];
+      case ProjectStatus.AWARD_DECLARED:
+        return [t(ProjectStatus.AWARD_DECLARED, ProjectStatus.COMPENSATION_ASSESSED, 'COMPENSATION_ASSESSMENT', 'Compensation assessment', 'Prepare the compensation assessment', UserRole.FINANCE_OFFICER, 21, WorkflowPriority.HIGH)];
+      case ProjectStatus.COMPENSATION_ASSESSED:
+        return [t(ProjectStatus.COMPENSATION_ASSESSED, ProjectStatus.COMPENSATION_DISBURSED, 'COMPENSATION_DISBURSEMENT', 'Compensation payment recording', 'Record payments to eligible landowners with evidence', UserRole.FINANCE_OFFICER, 14, WorkflowPriority.HIGH)];
+      case ProjectStatus.COMPENSATION_DISBURSED:
+        return [t(ProjectStatus.COMPENSATION_DISBURSED, ProjectStatus.POSSESSION_COMPLETED, 'POSSESSION', 'Possession proceedings', 'Record the possession proceedings and handover', UserRole.LAND_ACQUISITION_OFFICER, 30, WorkflowPriority.MEDIUM)];
+      default:
+        return [];
+    }
   }
 
   // ============================================================================
@@ -998,6 +1342,31 @@ export class ProjectsService {
       actor.accountType === AccountType.PIA_USER ||
       actor.role === UserRole.PROJECT_IMPLEMENTING_AGENCY;
 
+    // 0. Administrators manage users, organisations and jurisdictions. They
+    //    take no land-acquisition decisions, so no lifecycle move is theirs.
+    if (actor.role === UserRole.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Forbidden: Administrators cannot change a project lifecycle stage. The responsible officer must act.',
+      );
+    }
+
+    // 0b. An approval level is decided only by that level. A higher authority
+    //     cannot act for a lower one, and no other role can leave the stage.
+    const levelAuthority: Partial<Record<ProjectStatus, UserRole>> = {
+      [ProjectStatus.DISTRICT_APPROVAL]: UserRole.DISTRICT_OFFICER,
+      [ProjectStatus.STATE_APPROVAL]: UserRole.STATE_OFFICER,
+      [ProjectStatus.CENTRAL_APPROVAL]: UserRole.CENTRAL_OFFICER,
+    };
+    const levelRole = levelAuthority[fromStatus];
+    if (levelRole && actor.role !== levelRole) {
+      throw new ForbiddenException(
+        `Forbidden: Only the ${levelRole} can decide a project at ${fromStatus}`,
+      );
+    }
+    if (levelRole) {
+      return;
+    }
+
     // 1. Strict PIA Enforcement:
     // PIA accounts are purely applicants. They can only submit DRAFT -> SUBMITTED
     // or withdraw/hold their draft (DRAFT -> ON_HOLD).
@@ -1006,6 +1375,14 @@ export class ProjectsService {
       if (
         fromStatus === ProjectStatus.DRAFT &&
         (toStatus === ProjectStatus.SUBMITTED || toStatus === ProjectStatus.ON_HOLD)
+      ) {
+        return;
+      }
+      // Taking its own paused or rejected proposal back to draft. Any new
+      // submission is reviewed from the start (see updateStatus for checks).
+      if (
+        toStatus === ProjectStatus.DRAFT &&
+        (fromStatus === ProjectStatus.ON_HOLD || fromStatus === ProjectStatus.REJECTED)
       ) {
         return;
       }
@@ -1026,7 +1403,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1044,7 +1420,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1061,7 +1436,6 @@ export class ProjectsService {
         UserRole.LAND_ACQUISITION_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1076,7 +1450,6 @@ export class ProjectsService {
       const allowedRoles: UserRole[] = [
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1090,7 +1463,6 @@ export class ProjectsService {
     if (toStatus === ProjectStatus.CENTRAL_APPROVAL) {
       const allowedRoles: UserRole[] = [
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1107,7 +1479,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1124,7 +1495,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1142,7 +1512,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1159,7 +1528,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1177,7 +1545,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1194,7 +1561,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1212,7 +1578,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1229,7 +1594,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1246,7 +1610,6 @@ export class ProjectsService {
         UserRole.DISTRICT_OFFICER,
         UserRole.STATE_OFFICER,
         UserRole.CENTRAL_OFFICER,
-        UserRole.SUPER_ADMIN,
       ];
       if (!allowedRoles.includes(actor.role)) {
         throw new ForbiddenException(
@@ -1310,6 +1673,17 @@ export class ProjectsService {
         assignedAt: a.assignedAt,
         isActive: a.isActive,
       })),
+      latestSubmission: p.submissions?.[0]
+        ? {
+            version: p.submissions[0].version,
+            outcome: p.submissions[0].outcome,
+            submittedAt: p.submissions[0].submittedAt,
+            submittedBy: p.submissions[0].submittedBy ?? null,
+            decidedAt: p.submissions[0].decidedAt ?? null,
+            decidedBy: p.submissions[0].decidedBy ?? null,
+            decisionRemarks: p.submissions[0].decisionRemarks ?? null,
+          }
+        : null,
     };
   }
 

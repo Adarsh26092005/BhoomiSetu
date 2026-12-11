@@ -85,7 +85,7 @@ export function SpatialAnalyticsPanel({
                         <div className="rounded-xl border border-ink-200 bg-ink-50/40 p-4 space-y-3">
                             <div className="flex items-center justify-between">
                                 <span className="font-bold text-ink-800 flex items-center gap-1.5">
-                                    <Layers className="h-4 w-4 text-terracotta-600" />
+                                    <Layers className="h-4 w-4 text-brand-600" />
                                     <span>Parcel Status Distribution</span>
                                 </span>
                                 <span className="font-mono text-[11px] text-ink-500">{totalParcels} Plots</span>
@@ -175,7 +175,7 @@ export function SpatialAnalyticsPanel({
                             </div>
                             <div className="h-2 w-full rounded-full bg-ink-200 overflow-hidden">
                                 <div
-                                    className="h-full bg-terracotta-700 rounded-full"
+                                    className="h-full bg-brand-700 rounded-full"
                                     style={{ width: `${totalParcels > 0 ? (possessedCount / totalParcels) * 100 : 0}%` }}
                                 />
                             </div>
@@ -186,7 +186,7 @@ export function SpatialAnalyticsPanel({
                     <div className="rounded-xl border border-ink-200 bg-paper overflow-hidden space-y-2">
                         <div className="p-3 bg-ink-50/60 border-b border-ink-100 flex items-center justify-between">
                             <span className="font-bold text-ink-900 flex items-center gap-1.5">
-                                <MapPin className="h-4 w-4 text-terracotta-600" />
+                                <MapPin className="h-4 w-4 text-brand-600" />
                                 <span>District Revenue Jurisdiction Progress</span>
                             </span>
                             <span className="font-mono text-[11px] text-ink-500">{districts.length} Districts</span>

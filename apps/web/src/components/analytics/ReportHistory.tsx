@@ -12,7 +12,7 @@ export function ReportHistory({ reports }: ReportHistoryProps) {
             <div className="p-4 border-b border-ink-100 flex items-center justify-between bg-ink-50/40">
                 <div className="space-y-0.5">
                     <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-terracotta-600" />
+                        <Clock className="h-4 w-4 text-brand-600" />
                         <span>Statutory Dossier & Parliamentary Digest Archive</span>
                     </h3>
                     <p className="text-[11px] text-ink-500">

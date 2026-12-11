@@ -180,7 +180,7 @@ export function OfficerRegisterPage() {
       {/* Sovereign Top Bar */}
       <div className="bg-ink-900 text-paper px-4 py-2 text-xs flex items-center justify-between border-b border-ink-800">
         <div className="flex items-center gap-2">
-          <span className="font-bold tracking-wider text-[11px] text-terracotta-400">
+          <span className="font-bold tracking-wider text-[11px] text-brand-400">
             भारत सरकार | GOVERNMENT OF INDIA
           </span>
           <span className="hidden sm:inline text-ink-400">•</span>
@@ -206,7 +206,7 @@ export function OfficerRegisterPage() {
             <span>Back to Officer Sign In</span>
           </Button>
 
-          <span className="text-xs font-semibold px-2.5 py-1 rounded bg-terracotta-100 text-terracotta-800 border border-terracotta-200">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded bg-brand-100 text-brand-800 border border-brand-200">
             Government Officer Portal
           </span>
         </div>
@@ -306,7 +306,7 @@ export function OfficerRegisterPage() {
               {/* SECTION 1: Officer Personal & Contact Details */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-ink-900 border-b border-ink-100 pb-2">
-                  <User className="h-4 w-4 text-terracotta-600" />
+                  <User className="h-4 w-4 text-brand-600" />
                   <span>1. Officer Profile & Official Credentials</span>
                 </div>
 
@@ -319,7 +319,7 @@ export function OfficerRegisterPage() {
                       type="text"
                       {...register('fullName')}
                       placeholder="e.g. Shri Anand Kumar Verma"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.fullName && (
                       <p className="text-[11px] text-rust-600">{errors.fullName.message}</p>
@@ -334,7 +334,7 @@ export function OfficerRegisterPage() {
                       type="email"
                       {...register('email')}
                       placeholder="officer.name@revenue.state.gov.in"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.email && (
                       <p className="text-[11px] text-rust-600">{errors.email.message}</p>
@@ -349,7 +349,7 @@ export function OfficerRegisterPage() {
                       type="tel"
                       {...register('phone')}
                       placeholder="+91-9876543210"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.phone && (
                       <p className="text-[11px] text-rust-600">{errors.phone.message}</p>
@@ -364,7 +364,7 @@ export function OfficerRegisterPage() {
                       type="text"
                       {...register('employeeId')}
                       placeholder="e.g. GOV-REV-2026-8941"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.employeeId && (
                       <p className="text-[11px] text-rust-600">{errors.employeeId.message}</p>
@@ -376,7 +376,7 @@ export function OfficerRegisterPage() {
               {/* SECTION 2: Government Department & Jurisdiction */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-ink-900 border-b border-ink-100 pb-2">
-                  <Building className="h-4 w-4 text-terracotta-600" />
+                  <Building className="h-4 w-4 text-brand-600" />
                   <span>2. Department, Jurisdiction & Tier</span>
                 </div>
 
@@ -389,7 +389,7 @@ export function OfficerRegisterPage() {
                       type="text"
                       {...register('designation')}
                       placeholder="e.g. Special Land Acquisition Officer (SLAO) / Deputy Collector"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.designation && (
                       <p className="text-[11px] text-rust-600">{errors.designation.message}</p>
@@ -404,7 +404,7 @@ export function OfficerRegisterPage() {
                       type="text"
                       {...register('departmentName')}
                       placeholder="e.g. Department of Revenue & Land Records, Govt of Maharashtra"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.departmentName && (
                       <p className="text-[11px] text-rust-600">{errors.departmentName.message}</p>
@@ -417,7 +417,7 @@ export function OfficerRegisterPage() {
                     </label>
                     <select
                       {...register('organizationType')}
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                       <option value="DISTRICT_AUTHORITY">District Authority (Collectorate / SLAO Office)</option>
                       <option value="STATE_AUTHORITY">State Authority (Directorate / Revenue Secretariat)</option>
@@ -449,7 +449,7 @@ export function OfficerRegisterPage() {
                       type="text"
                       {...register('officeAddress')}
                       placeholder="e.g. Collectorate Compound, Civil Lines, Nagpur - 440001"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.officeAddress && (
                       <p className="text-[11px] text-rust-600">{errors.officeAddress.message}</p>
@@ -461,7 +461,7 @@ export function OfficerRegisterPage() {
               {/* SECTION 3: Requested Statutory Role */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-ink-900 border-b border-ink-100 pb-2">
-                  <Shield className="h-4 w-4 text-terracotta-600" />
+                  <Shield className="h-4 w-4 text-brand-600" />
                   <span>3. Statutory Role Request</span>
                 </div>
 
@@ -471,7 +471,7 @@ export function OfficerRegisterPage() {
                   </label>
                   <select
                     {...register('requestedRole')}
-                    className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                    className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   >
                     {CANONICAL_GOV_ROLES.map((r) => (
                       <option key={r.value} value={r.value}>
@@ -488,7 +488,7 @@ export function OfficerRegisterPage() {
               {/* SECTION 4: Security Credentials */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-sm font-bold text-ink-900 border-b border-ink-100 pb-2">
-                  <Lock className="h-4 w-4 text-terracotta-600" />
+                  <Lock className="h-4 w-4 text-brand-600" />
                   <span>4. Account Access Security</span>
                 </div>
 
@@ -501,7 +501,7 @@ export function OfficerRegisterPage() {
                       type="password"
                       {...register('password')}
                       placeholder="••••••••••••"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.password && (
                       <p className="text-[11px] text-rust-600">{errors.password.message}</p>
@@ -516,7 +516,7 @@ export function OfficerRegisterPage() {
                       type="password"
                       {...register('confirmPassword')}
                       placeholder="••••••••••••"
-                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                      className="h-9 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {errors.confirmPassword && (
                       <p className="text-[11px] text-rust-600">
@@ -557,7 +557,7 @@ export function OfficerRegisterPage() {
 
       {/* Sovereign Footer */}
       <footer className="border-t border-ink-200 bg-ink-50 py-4 text-center text-xs text-ink-500">
-        <p>© 2026 National Land Acquisition & Management System (NLAMS) • SIH26016</p>
+        <p>© 2026 National Land Acquisition & Management System (NLAMS)</p>
       </footer>
     </div>
   );

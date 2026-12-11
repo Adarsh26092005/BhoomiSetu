@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEmail,
@@ -21,6 +22,7 @@ export class OfficerRegisterDto {
     example: 'anand.verma@revenue.maharashtra.gov.in',
     description: 'Official government email address (.gov.in or .nic.in preferred)',
   })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail({}, { message: 'Please provide a valid official government email address' })
   @IsNotEmpty({ message: 'Official email is required' })
   email!: string;

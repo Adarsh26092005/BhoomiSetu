@@ -42,7 +42,7 @@ export function SiteVerificationPanel({ record }: SiteVerificationPanelProps) {
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-terracotta-600" />
+                    <MapPin className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         On-Ground Site Demarcation & Verification
                     </h3>
@@ -122,7 +122,7 @@ export function SiteVerificationPanel({ record }: SiteVerificationPanelProps) {
                     onClick={() => setIsModalOpen(true)}
                     className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                 >
-                    <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+                    <MapPin className="h-3.5 w-3.5 text-brand-600" />
                     <span>{hasVerification ? 'Update Site Inspection' : 'Record Site Verification'}</span>
                 </Button>
             </div>
@@ -149,7 +149,7 @@ export function SiteVerificationPanel({ record }: SiteVerificationPanelProps) {
                                     value={visitDate}
                                     onChange={(e) => setVisitDate(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -160,7 +160,7 @@ export function SiteVerificationPanel({ record }: SiteVerificationPanelProps) {
                                     value={officer}
                                     onChange={(e) => setOfficer(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -169,7 +169,7 @@ export function SiteVerificationPanel({ record }: SiteVerificationPanelProps) {
                                 <select
                                     value={result}
                                     onChange={(e) => setResult(e.target.value as SiteVerificationResult)}
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     <option value="VERIFIED">VERIFIED (Boundary Clear & Pegged)</option>
                                     <option value="REQUIRES_REVIEW">REQUIRES_REVIEW (Minor Overlap / Culvert)</option>
@@ -184,7 +184,7 @@ export function SiteVerificationPanel({ record }: SiteVerificationPanelProps) {
                                     onChange={(e) => setObservations(e.target.value)}
                                     rows={3}
                                     required
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -195,7 +195,7 @@ export function SiteVerificationPanel({ record }: SiteVerificationPanelProps) {
                                     onChange={(e) => setRemarks(e.target.value)}
                                     placeholder="Enter additional inspection notes or survey team details..."
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

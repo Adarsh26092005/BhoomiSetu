@@ -28,7 +28,7 @@ export function ResettlementSiteCard({ site, relocationRequired }: ResettlementS
         return (
             <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 border-b border-ink-100 pb-3">
-                    <Home className="h-4 w-4 text-terracotta-600" />
+                    <Home className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Resettlement Site Allotment
                     </h3>
@@ -44,13 +44,13 @@ export function ResettlementSiteCard({ site, relocationRequired }: ResettlementS
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <Home className="h-4 w-4 text-terracotta-600" />
+                    <Home className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Designated Resettlement Site
                     </h3>
                 </div>
 
-                <span className="font-mono text-xs font-bold text-terracotta-700 bg-terracotta-50 px-2 py-0.5 rounded border border-terracotta-200">
+                <span className="font-mono text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">
                     {site.siteReference}
                 </span>
             </div>
@@ -59,7 +59,7 @@ export function ResettlementSiteCard({ site, relocationRequired }: ResettlementS
                 <div className="sm:col-span-2">
                     <dt className="text-ink-400 font-medium text-[11px]">Township Site Location</dt>
                     <dd className="font-semibold text-ink-900 mt-0.5 flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-terracotta-600 shrink-0" />
+                        <MapPin className="h-3.5 w-3.5 text-brand-600 shrink-0" />
                         <span>{site.location}</span>
                     </dd>
                 </div>

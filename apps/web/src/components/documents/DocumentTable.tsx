@@ -21,7 +21,7 @@ export function DocumentTable({ documents, onResetFilters, isFiltered = false }:
                 return <FileText className="h-4 w-4 text-rust-600" />
             case 'GEOJSON':
             case 'DWG':
-                return <FileCode className="h-4 w-4 text-terracotta-600" />
+                return <FileCode className="h-4 w-4 text-brand-600" />
             case 'XLSX':
                 return <FileSpreadsheet className="h-4 w-4 text-signal-600" />
             case 'IMAGE':
@@ -42,7 +42,7 @@ export function DocumentTable({ documents, onResetFilters, isFiltered = false }:
         return (
             <div className="rounded-xl border border-ink-200 bg-paper p-12 text-center shadow-xs space-y-4">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-100 text-ink-500">
-                    <SearchX className="h-7 w-7 text-terracotta-600" />
+                    <SearchX className="h-7 w-7 text-brand-600" />
                 </div>
                 <div className="space-y-1">
                     <h3 className="text-base font-bold text-ink-900">No Statutory Documents Found</h3>
@@ -98,7 +98,7 @@ export function DocumentTable({ documents, onResetFilters, isFiltered = false }:
                                             <div className="flex h-6 w-6 items-center justify-center rounded bg-ink-100 shrink-0">
                                                 {getFileIcon(doc.fileType)}
                                             </div>
-                                            <span className="font-semibold text-xs text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                                            <span className="font-semibold text-xs text-ink-900 group-hover:text-brand-700 transition-colors">
                                                 {doc.title}
                                             </span>
                                         </div>
@@ -117,7 +117,7 @@ export function DocumentTable({ documents, onResetFilters, isFiltered = false }:
 
                                 {/* Scheme / Parcel */}
                                 <td className="py-3.5 px-4 text-ink-700 font-mono text-xs">
-                                    <span className="font-bold text-ink-900 block">{doc.projectId}</span>
+                                    <span className="font-bold text-ink-900 block" title={doc.projectTitle}>{doc.projectCode ?? doc.projectId}</span>
                                     <span className="text-[10px] text-ink-500 block">
                                         {doc.surveyNumber ?? (doc.parcelId ? `Plot: ${doc.parcelId}` : 'Scheme Level')}
                                     </span>

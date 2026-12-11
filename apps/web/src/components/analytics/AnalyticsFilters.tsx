@@ -30,7 +30,7 @@ export function AnalyticsFilters({
         <div className="rounded-xl border border-ink-200 bg-paper p-4 shadow-xs space-y-3.5 text-xs">
             <div className="flex items-center justify-between border-b border-ink-100 pb-2.5">
                 <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-terracotta-600" />
+                    <Filter className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-800">
                         Multi-Sector Analytics Query Filter
                     </h3>
@@ -54,13 +54,13 @@ export function AnalyticsFilters({
                 {/* 1. Scheme */}
                 <div className="space-y-1">
                     <label className="text-[11px] font-semibold text-ink-700 flex items-center gap-1">
-                        <Building2 className="h-3 w-3 text-terracotta-600" />
+                        <Building2 className="h-3 w-3 text-brand-600" />
                         <span>Scheme / Corridor</span>
                     </label>
                     <select
                         value={filters.projectId}
                         onChange={(e) => handleChange('projectId', e.target.value)}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none"
                     >
                         <option value="ALL">All National Schemes</option>
                         {availableProjects.map((p) => (
@@ -80,7 +80,7 @@ export function AnalyticsFilters({
                     <select
                         value={filters.state}
                         onChange={(e) => handleChange('state', e.target.value)}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none"
                     >
                         <option value="ALL">All States</option>
                         {availableStates.map((s) => (
@@ -98,7 +98,7 @@ export function AnalyticsFilters({
                     <select
                         value={filters.district}
                         onChange={(e) => handleChange('district', e.target.value)}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none"
                     >
                         <option value="ALL">All Districts</option>
                         {availableDistricts.map((d) => (
@@ -116,7 +116,7 @@ export function AnalyticsFilters({
                     <select
                         value={filters.projectStatus}
                         onChange={(e) => handleChange('projectStatus', e.target.value as ProjectStatus | 'ALL')}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none"
                     >
                         <option value="ALL">All Lifecycle Stages</option>
                         {Object.entries(PROJECT_STATUS_META).map(([k, m]) => (
@@ -134,7 +134,7 @@ export function AnalyticsFilters({
                     <select
                         value={filters.compensationStatus}
                         onChange={(e) => handleChange('compensationStatus', e.target.value)}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none"
                     >
                         <option value="ALL">All DBT Statuses</option>
                         <option value="PAID">Disbursed (Paid)</option>
@@ -146,13 +146,13 @@ export function AnalyticsFilters({
                 {/* 6. Possession & R&R Status */}
                 <div className="space-y-1">
                     <label className="text-[11px] font-semibold text-ink-700 flex items-center gap-1">
-                        <Flag className="h-3 w-3 text-terracotta-600" />
+                        <Flag className="h-3 w-3 text-brand-600" />
                         <span>Physical Possession</span>
                     </label>
                     <select
                         value={filters.possessionStatus}
                         onChange={(e) => handleChange('possessionStatus', e.target.value)}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none"
                     >
                         <option value="ALL">All Possession Stages</option>
                         <option value="POSSESSION_TAKEN">Possession Taken</option>

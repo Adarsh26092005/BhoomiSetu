@@ -32,7 +32,7 @@ export function GisFilters({
         <div className="rounded-xl border border-ink-200 bg-paper p-4 shadow-xs space-y-4 text-xs">
             <div className="flex items-center justify-between border-b border-ink-100 pb-2.5">
                 <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-terracotta-600" />
+                    <Filter className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-800">
                         Spatial Query Filters
                     </h3>
@@ -56,13 +56,13 @@ export function GisFilters({
                 {/* 1. Project / Scheme */}
                 <div className="space-y-1">
                     <label className="text-[11px] font-semibold text-ink-700 flex items-center gap-1">
-                        <Building2 className="h-3 w-3 text-terracotta-600" />
+                        <Building2 className="h-3 w-3 text-brand-600" />
                         <span>Scheme / Corridor</span>
                     </label>
                     <select
                         value={filters.projectId}
                         onChange={(e) => handleChange('projectId', e.target.value)}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Acquisition Schemes</option>
                         {availableProjects.map((p) => (
@@ -82,7 +82,7 @@ export function GisFilters({
                         <select
                             value={filters.state}
                             onChange={(e) => handleChange('state', e.target.value)}
-                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="ALL">All States</option>
                             {availableStates.map((s) => (
@@ -92,7 +92,7 @@ export function GisFilters({
                         <select
                             value={filters.district}
                             onChange={(e) => handleChange('district', e.target.value)}
-                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="ALL">All Districts</option>
                             {availableDistricts.map((d) => (
@@ -110,7 +110,7 @@ export function GisFilters({
                     <select
                         value={filters.village}
                         onChange={(e) => handleChange('village', e.target.value)}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Villages</option>
                         {availableVillages.map((v) => (
@@ -128,7 +128,7 @@ export function GisFilters({
                     <select
                         value={filters.parcelStatus}
                         onChange={(e) => handleChange('parcelStatus', e.target.value as ParcelStatus | 'ALL')}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Parcel Stages</option>
                         {Object.entries(PARCEL_STATUS_META).map(([k, m]) => (
@@ -146,7 +146,7 @@ export function GisFilters({
                     <select
                         value={filters.landType}
                         onChange={(e) => handleChange('landType', e.target.value as LandType | 'ALL')}
-                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-8 w-full rounded-md border border-ink-200 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Land Classifications</option>
                         <option value="AGRICULTURAL">Agricultural</option>
@@ -167,7 +167,7 @@ export function GisFilters({
                         <select
                             value={filters.compensationStatus}
                             onChange={(e) => handleChange('compensationStatus', e.target.value)}
-                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1 text-[11px] text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1 text-[11px] text-ink-900 focus:border-brand-500 focus:outline-none"
                         >
                             <option value="ALL">Award: Any</option>
                             <option value="PAID">Disbursed</option>
@@ -176,7 +176,7 @@ export function GisFilters({
                         <select
                             value={filters.possessionStatus}
                             onChange={(e) => handleChange('possessionStatus', e.target.value)}
-                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1 text-[11px] text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                            className="h-8 w-full rounded-md border border-ink-200 bg-paper px-1 text-[11px] text-ink-900 focus:border-brand-500 focus:outline-none"
                         >
                             <option value="ALL">Handover: Any</option>
                             <option value="POSSESSION_TAKEN">Taken</option>

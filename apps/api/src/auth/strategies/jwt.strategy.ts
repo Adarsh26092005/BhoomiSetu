@@ -4,6 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../../database/prisma.service';
 import { AuthenticatedUser, JwtAccessPayload } from '../interfaces/jwt-payload.interface';
+import { ACCOUNT_BLOCK_MESSAGES, getAccountBlockReason } from '../account-status';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
@@ -36,6 +37,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         organizationId: true,
         avatarUrl: true,
         isActive: true,
+        organization: { select: { status: true } },
       },
     });
 
@@ -43,10 +45,17 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       throw new UnauthorizedException('User does not exist');
     }
 
-    if (!user.isActive) {
-      throw new UnauthorizedException('User account is deactivated');
+    // Same rule as login/refresh: a deactivated user, or a user whose
+    // organisation is pending/suspended/rejected, loses access immediately,
+    // even while holding an unexpired access token.
+    const blockReason = getAccountBlockReason(user, user.organization);
+    if (blockReason) {
+      throw new UnauthorizedException(
+        blockReason === 'USER_INACTIVE' ? 'User account is deactivated' : ACCOUNT_BLOCK_MESSAGES[blockReason],
+      );
     }
 
-    return user;
+    const { organization: _organization, ...authenticatedUser } = user;
+    return authenticatedUser;
   }
 }

@@ -38,7 +38,7 @@ export function ParcelDetailHeader({ parcel }: ParcelDetailHeaderProps) {
                             {parcel.surveyNumber}
                         </span>
                         <StatusBadge status={parcel.status} type="parcel" />
-                        <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[11px] font-bold text-terracotta-800 border border-terracotta-200">
+                        <span className="rounded bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-800 border border-brand-200">
                             {parcel.landType.replace('_', ' ')}
                         </span>
                     </div>
@@ -52,14 +52,14 @@ export function ParcelDetailHeader({ parcel }: ParcelDetailHeaderProps) {
                         <button
                             type="button"
                             onClick={() => navigate(ROUTES.projectDetail(parcel.projectId))}
-                            className="flex items-center gap-1 font-semibold text-terracotta-700 hover:underline"
+                            className="flex items-center gap-1 font-semibold text-brand-700 hover:underline"
                         >
                             <Landmark className="h-3.5 w-3.5" />
                             <span>Scheme: {parcel.projectId}</span>
                         </button>
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+                            <MapPin className="h-3.5 w-3.5 text-brand-600" />
                             <span>
                                 {parcel.village}, {parcel.tehsil ?? 'Circle'}, {parcel.district}, {parcel.state}
                             </span>
@@ -79,9 +79,9 @@ export function ParcelDetailHeader({ parcel }: ParcelDetailHeaderProps) {
                         variant="outline"
                         size="sm"
                         onClick={() => navigate(`${ROUTES.gis}?parcelId=${parcel.id}`)}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50"
                     >
-                        <Map className="h-3.5 w-3.5 text-terracotta-600" />
+                        <Map className="h-3.5 w-3.5 text-brand-600" />
                         <span>View on GIS</span>
                     </Button>
 
@@ -112,9 +112,9 @@ export function ParcelDetailHeader({ parcel }: ParcelDetailHeaderProps) {
                         variant="outline"
                         size="sm"
                         onClick={() => navigate(`${ROUTES.possession}?parcelId=${parcel.id}`)}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50"
                     >
-                        <Flag className="h-3.5 w-3.5 text-terracotta-600" />
+                        <Flag className="h-3.5 w-3.5 text-brand-600" />
                         <span>Possession</span>
                     </Button>
                 </div>

@@ -92,7 +92,7 @@ export function AttentionRequired({ projects }: AttentionRequiredProps) {
                             <button
                                 type="button"
                                 onClick={() => navigate(ROUTES.projectDetail(project.id))}
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-700 hover:text-terracotta-900 group-hover:underline self-end sm:self-center shrink-0 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900 group-hover:underline self-end sm:self-center shrink-0 cursor-pointer"
                             >
                                 <span>Review Case</span>
                                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

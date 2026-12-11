@@ -10,8 +10,7 @@ import {
     Clock,
     FileStack,
     MapPin,
-    FileSpreadsheet,
-} from 'lucide-react'
+    FileSpreadsheet, FlaskConical } from 'lucide-react'
 
 // Hooks
 import {
@@ -166,6 +165,18 @@ export function AnalyticsPage() {
 
     return (
         <div className="space-y-5 pb-10">
+            <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900" role="alert">
+                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <div className="space-y-1">
+                    <p className="font-bold">Analytics prototype — figures are not from the NLAMS database.</p>
+                    <p>
+                        Every chart, KPI and generated report on this page is computed in the browser from bundled sample fixtures to
+                        demonstrate the planned reporting views. Do not cite these numbers. Live, server-computed counts are on the
+                        Dashboard, Projects, GIS and module registers.
+                    </p>
+                </div>
+            </div>
+
             {/* 1. Header */}
             <AnalyticsHeader
                 period={filters.period}
@@ -200,7 +211,7 @@ export function AnalyticsPage() {
                             onClick={() => handleTabChange(t.id)}
                             className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                                 isActive
-                                    ? 'bg-terracotta-700 text-paper shadow-xs'
+                                    ? 'bg-brand-700 text-paper shadow-xs'
                                     : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900'
                             }`}
                         >

@@ -45,20 +45,20 @@ export function AcquisitionProgress({ projects }: AcquisitionProgressProps) {
                 <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                         <span className="flex items-center gap-1.5 font-semibold text-ink-900">
-                            <MapPin className="h-4 w-4 text-terracotta-600" />
+                            <MapPin className="h-4 w-4 text-brand-600" />
                             <span>Physical Land Possession Taken</span>
                         </span>
                         <div className="font-mono text-xs font-bold text-ink-900">
                             <span>{formatArea(totalLandAcquiredHa)}</span>
                             <span className="text-ink-400 font-normal"> / {formatArea(totalLandProposedHa)}</span>
-                            <span className="ml-2 rounded bg-terracotta-50 px-1.5 py-0.5 text-terracotta-700 font-sans text-[10px]">
+                            <span className="ml-2 rounded bg-brand-50 px-1.5 py-0.5 text-brand-700 font-sans text-[10px]">
                                 {landProgressPercent}%
                             </span>
                         </div>
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-ink-100">
                         <div
-                            className="h-full rounded-full bg-terracotta-600 transition-all duration-500"
+                            className="h-full rounded-full bg-brand-600 transition-all duration-500"
                             style={{ width: `${Math.max(4, Math.min(100, landProgressPercent))}%` }}
                         />
                     </div>
@@ -99,7 +99,7 @@ export function AcquisitionProgress({ projects }: AcquisitionProgressProps) {
                 </div>
 
                 <div className="rounded-lg border border-ink-200 bg-ink-50/50 p-3 flex items-start gap-2.5">
-                    <MapPin className="h-4 w-4 text-terracotta-600 shrink-0 mt-0.5" />
+                    <MapPin className="h-4 w-4 text-brand-600 shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
                         <p className="font-semibold text-ink-900">Cadastral Boundary Mapping</p>
                         <p className="text-[11px] text-ink-500">7,715 survey plots linked to state revenue spatial vector layers.</p>

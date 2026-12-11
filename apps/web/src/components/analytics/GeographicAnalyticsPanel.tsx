@@ -17,7 +17,7 @@ export function GeographicAnalyticsPanel({ districts }: GeographicAnalyticsPanel
             <div className="p-4 border-b border-ink-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-ink-50/40">
                 <div className="space-y-0.5">
                     <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-terracotta-600" />
+                        <MapPin className="h-4 w-4 text-brand-600" />
                         <span>State & District Revenue Jurisdiction Performance Matrix</span>
                     </h3>
                     <p className="text-[11px] text-ink-500">
@@ -30,9 +30,9 @@ export function GeographicAnalyticsPanel({ districts }: GeographicAnalyticsPanel
                     variant="outline"
                     size="sm"
                     onClick={() => navigate(ROUTES.gis)}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50 cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50 cursor-pointer"
                 >
-                    <Map className="h-3.5 w-3.5 text-terracotta-600" />
+                    <Map className="h-3.5 w-3.5 text-brand-600" />
                     <span>Open National GIS Map</span>
                 </Button>
             </div>
@@ -56,7 +56,7 @@ export function GeographicAnalyticsPanel({ districts }: GeographicAnalyticsPanel
                             <tr key={d.district} className="hover:bg-ink-50/50 transition-colors">
                                 <td className="py-2.5 px-3 font-semibold text-ink-900">
                                     <div className="flex items-center gap-1.5">
-                                        <MapPin className="h-3.5 w-3.5 text-terracotta-600 shrink-0" />
+                                        <MapPin className="h-3.5 w-3.5 text-brand-600 shrink-0" />
                                         <span>{d.district}, {d.state}</span>
                                     </div>
                                 </td>
@@ -86,7 +86,7 @@ export function GeographicAnalyticsPanel({ districts }: GeographicAnalyticsPanel
                                         variant="outline"
                                         size="sm"
                                         onClick={() => navigate(`${ROUTES.gis}?district=${d.district}`)}
-                                        className="h-7 px-2 text-[11px] font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/40 flex items-center gap-1 ml-auto cursor-pointer"
+                                        className="h-7 px-2 text-[11px] font-semibold text-brand-700 border-brand-200 bg-brand-50/40 flex items-center gap-1 ml-auto cursor-pointer"
                                     >
                                         <span>Open in GIS</span>
                                         <ExternalLink className="h-3 w-3" />

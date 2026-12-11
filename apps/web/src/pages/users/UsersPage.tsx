@@ -137,7 +137,7 @@ export function UsersPage() {
           role === 'SUPER_ADMIN'
             ? 'bg-ink-900 text-paper border-ink-950'
             : isGov
-            ? 'bg-terracotta-50 text-terracotta-800 border-terracotta-200'
+            ? 'bg-brand-50 text-brand-800 border-brand-200'
             : role === 'PROJECT_IMPLEMENTING_AGENCY'
             ? 'bg-slate-100 text-slate-800 border-slate-300'
             : 'bg-ink-50 text-ink-700 border-ink-200'
@@ -154,7 +154,7 @@ export function UsersPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-ink-200 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-terracotta-600 uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider">
             <Users className="h-4 w-4" /> Administration & Role Management
           </div>
           <h1 className="text-xl font-bold tracking-tight text-ink-900 mt-0.5">
@@ -252,7 +252,7 @@ export function UsersPage() {
                 setRoleFilter('ALL');
                 setStatusFilter('ALL');
               }}
-              className="text-xs font-semibold text-terracotta-600 hover:text-terracotta-800 px-2 py-1"
+              className="text-xs font-semibold text-brand-600 hover:text-brand-800 px-2 py-1"
             >
               Clear Filters
             </button>
@@ -306,7 +306,7 @@ export function UsersPage() {
                     onClick={() => navigate(ROUTES.userDetail(user.id))}
                   >
                     <td className="py-3 px-4">
-                      <div className="font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                      <div className="font-bold text-ink-900 group-hover:text-brand-700 transition-colors">
                         {user.fullName}
                       </div>
                       <div className="text-[11px] text-ink-500">{user.designation}</div>
@@ -359,7 +359,7 @@ export function UsersPage() {
           <div className="bg-paper border border-ink-200 rounded-md shadow-xl max-w-lg w-full overflow-hidden">
             <div className="bg-ink-900 text-paper p-4 px-6 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-terracotta-400" />
+                <Users className="h-4 w-4 text-brand-400" />
                 <h3 className="text-sm font-bold">Provision Officer / User Account</h3>
               </div>
               <button

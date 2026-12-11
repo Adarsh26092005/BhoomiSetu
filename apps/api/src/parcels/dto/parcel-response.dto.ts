@@ -41,6 +41,8 @@ export class ParcelDetailResponseDto extends ParcelResponseDto {
     landownerId: string;
     fullName: string;
     fatherOrSpouseName?: string | null;
+    /** True when the caller may not see owner identity (names are replaced by a neutral label). */
+    identityRestricted?: boolean;
     ownershipPercentage: number;
     eligibleAreaHectares: number;
     verificationStatus: string;

@@ -11,7 +11,7 @@ export function AwardInformationCard({ record }: AwardInformationCardProps) {
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <Award className="h-4 w-4 text-terracotta-600" />
+                    <Award className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Gazette Award & Competent Authority
                     </h3>
@@ -41,7 +41,7 @@ export function AwardInformationCard({ record }: AwardInformationCardProps) {
                 <div className="sm:col-span-2">
                     <dt className="text-ink-400 font-medium text-[11px]">Award Authority / Competent Officer</dt>
                     <dd className="font-semibold text-ink-900 mt-0.5 flex items-center gap-1">
-                        <UserCheck className="h-3.5 w-3.5 text-terracotta-600" />
+                        <UserCheck className="h-3.5 w-3.5 text-brand-600" />
                         <span>{record.awardAuthority ?? record.assessingOfficer ?? 'Competent Authority LAO'}</span>
                     </dd>
                 </div>

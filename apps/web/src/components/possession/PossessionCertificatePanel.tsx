@@ -44,7 +44,7 @@ export function PossessionCertificatePanel({ record }: PossessionCertificatePane
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <Award className="h-4 w-4 text-terracotta-600" />
+                    <Award className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Form 22 Possession Handover Certificate
                     </h3>
@@ -94,7 +94,7 @@ export function PossessionCertificatePanel({ record }: PossessionCertificatePane
                 <div className="p-5 text-center text-xs text-ink-500 bg-ink-50 rounded-lg border border-ink-100 space-y-1">
                     <p>Form 22 certificate is issued once physical possession is completed on the ground.</p>
                     {isTaken && (
-                        <p className="text-terracotta-700 font-semibold">Physical possession is complete. You can now register the Form 22 certificate.</p>
+                        <p className="text-brand-700 font-semibold">Physical possession is complete. You can now register the Form 22 certificate.</p>
                     )}
                 </div>
             )}
@@ -144,7 +144,7 @@ export function PossessionCertificatePanel({ record }: PossessionCertificatePane
                                     value={certRef}
                                     onChange={(e) => setCertRef(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -155,7 +155,7 @@ export function PossessionCertificatePanel({ record }: PossessionCertificatePane
                                     onChange={(e) => setRemarks(e.target.value)}
                                     placeholder="Enter certificate attestation memo details..."
                                     rows={3}
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

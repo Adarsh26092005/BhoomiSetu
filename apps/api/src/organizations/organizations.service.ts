@@ -33,6 +33,12 @@ import { ApprovalDecisionDto } from '../jurisdiction/dto/jurisdiction.dto';
 
 const BCRYPT_SALT_ROUNDS = 12;
 
+// Registration requests that are still awaiting a decision.
+const OPEN_APPROVAL_STATUSES: ApprovalRequestStatus[] = [
+  ApprovalRequestStatus.PENDING,
+  ApprovalRequestStatus.ON_HOLD,
+];
+
 @Injectable()
 export class OrganizationsService {
   private readonly logger = new Logger(OrganizationsService.name);
@@ -526,6 +532,9 @@ export class OrganizationsService {
           type: dto.organizationType,
           state: dto.state ? { equals: dto.state, mode: 'insensitive' } : null,
           district: dto.district ? { equals: dto.district, mode: 'insensitive' } : null,
+          // Never attach a new applicant to a rejected or suspended organisation:
+          // approving them would otherwise silently re-activate it.
+          status: { in: [OrganizationStatus.ACTIVE, OrganizationStatus.PENDING_APPROVAL] },
         },
         include: {
           _count: {
@@ -776,9 +785,22 @@ export class OrganizationsService {
       );
     }
 
-    if (request.status !== ApprovalRequestStatus.PENDING) {
+    if (
+      request.status !== ApprovalRequestStatus.PENDING &&
+      request.status !== ApprovalRequestStatus.ON_HOLD
+    ) {
       throw new BadRequestException(
-        `Approval request is not in PENDING status (current: ${request.status})`,
+        `Only requests in PENDING or ON_HOLD status can be approved (current: ${request.status})`,
+      );
+    }
+
+    if (
+      request.organization &&
+      (request.organization.status === OrganizationStatus.SUSPENDED ||
+        request.organization.status === OrganizationStatus.REJECTED)
+    ) {
+      throw new BadRequestException(
+        `Cannot approve: the linked organization is ${request.organization.status}. Re-activate the organization first.`,
       );
     }
 
@@ -798,7 +820,9 @@ export class OrganizationsService {
         },
       });
 
-      // 2. Activate User if Officer registration
+      // 2. Activate the applicant (officer, or PIA primary user). Only the
+      //    requester is activated: other users in the same organisation keep
+      //    whatever status an administrator gave them.
       if (request.requesterUserId) {
         await tx.user.update({
           where: { id: request.requesterUserId },
@@ -806,8 +830,12 @@ export class OrganizationsService {
         });
       }
 
-      // 3. Activate Organization if PIA or pending Gov Org
-      if (request.organizationId) {
+      // 3. Activate the organisation only if it is still awaiting approval.
+      //    An already-ACTIVE organisation is left untouched.
+      if (
+        request.organizationId &&
+        request.organization?.status === OrganizationStatus.PENDING_APPROVAL
+      ) {
         await tx.organization.update({
           where: { id: request.organizationId },
           data: {
@@ -815,17 +843,6 @@ export class OrganizationsService {
             isActive: true,
           },
         });
-
-        // If PIA or Land Acquisition registration, also activate any primary users
-        if (
-          request.requestType === ApprovalRequestType.PIA_REGISTRATION ||
-          request.requestType === ApprovalRequestType.LAND_ACQUISITION_REQUEST
-        ) {
-          await tx.user.updateMany({
-            where: { organizationId: request.organizationId },
-            data: { isActive: true },
-          });
-        }
       }
 
       // 4. Record Audit Log
@@ -1050,15 +1067,25 @@ export class OrganizationsService {
         },
       });
 
-      // Activate the initial administrative user(s) created during registration
-      await tx.user.updateMany({
-        where: { organizationId: id },
-        data: { isActive: true },
+      // Activate only the applicant(s) of this organisation's open registration
+      // requests, not every user in the organisation.
+      const openRequests = await tx.approvalRequest.findMany({
+        where: { organizationId: id, status: { in: OPEN_APPROVAL_STATUSES } },
+        select: { requesterUserId: true },
       });
+      const applicantIds = openRequests
+        .map((r) => r.requesterUserId)
+        .filter((uid): uid is string => !!uid);
+      if (applicantIds.length > 0) {
+        await tx.user.updateMany({
+          where: { id: { in: applicantIds }, organizationId: id },
+          data: { isActive: true },
+        });
+      }
 
-      // Update any pending ApprovalRequest for this org
+      // Close any open ApprovalRequest for this org
       await tx.approvalRequest.updateMany({
-        where: { organizationId: id, status: ApprovalRequestStatus.PENDING },
+        where: { organizationId: id, status: { in: OPEN_APPROVAL_STATUSES } },
         data: {
           status: ApprovalRequestStatus.APPROVED,
           reviewedAt: new Date(),
@@ -1113,9 +1140,9 @@ export class OrganizationsService {
         },
       });
 
-      // Update any pending ApprovalRequest for this org
+      // Close any open ApprovalRequest for this org
       await tx.approvalRequest.updateMany({
-        where: { organizationId: id, status: ApprovalRequestStatus.PENDING },
+        where: { organizationId: id, status: { in: OPEN_APPROVAL_STATUSES } },
         data: {
           status: ApprovalRequestStatus.REJECTED,
           reviewedAt: new Date(),
@@ -1168,11 +1195,10 @@ export class OrganizationsService {
         },
       });
 
-      // Deactivate all users in suspended organization
-      await tx.user.updateMany({
-        where: { organizationId: id },
-        data: { isActive: false },
-      });
+      // Users are NOT individually deactivated. Organisation status is
+      // enforced at login, token refresh and on every request (see
+      // auth/account-status.ts), so suspension takes effect immediately and
+      // re-activation restores exactly the users who were active before.
 
       await tx.auditLog.create({
         data: {

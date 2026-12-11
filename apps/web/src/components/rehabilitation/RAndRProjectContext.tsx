@@ -19,7 +19,7 @@ export function RAndRProjectContext({ record }: RAndRProjectContextProps) {
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4 text-terracotta-600" />
+                    <Building2 className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Acquisition Scheme Context
                     </h3>
@@ -31,7 +31,7 @@ export function RAndRProjectContext({ record }: RAndRProjectContextProps) {
                 <div className="sm:col-span-2">
                     <dt className="text-ink-400 font-medium text-[11px]">Scheme Title & Code</dt>
                     <dd className="font-semibold text-ink-900 text-xs mt-0.5">
-                        <strong className="font-mono text-terracotta-700">{record.projectCode}</strong> — {record.projectName}
+                        <strong className="font-mono text-brand-700">{record.projectCode}</strong> — {record.projectName}
                     </dd>
                 </div>
 
@@ -45,7 +45,7 @@ export function RAndRProjectContext({ record }: RAndRProjectContextProps) {
                 <div>
                     <dt className="text-ink-400 font-medium text-[11px]">State & Districts</dt>
                     <dd className="font-semibold text-ink-900 mt-0.5 flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+                        <MapPin className="h-3.5 w-3.5 text-brand-600" />
                         <span>{project ? `${project.districts.join(', ')}, ${project.state}` : `${record.district}, ${record.state}`}</span>
                     </dd>
                 </div>

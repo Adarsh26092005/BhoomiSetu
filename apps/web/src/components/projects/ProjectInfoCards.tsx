@@ -17,7 +17,7 @@ export function ProjectInfoCards({ project }: ProjectInfoCardsProps) {
             {/* 1. General & Agency Overview */}
             <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-ink-100 pb-3">
-                    <Building className="h-4 w-4 text-terracotta-600" />
+                    <Building className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Proponent & Administrative Scope
                     </h3>
@@ -56,7 +56,7 @@ export function ProjectInfoCards({ project }: ProjectInfoCardsProps) {
             {/* 2. Spatial & Geographic Scope */}
             <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
                 <div className="flex items-center gap-2 border-b border-ink-100 pb-3">
-                    <Globe className="h-4 w-4 text-terracotta-600" />
+                    <Globe className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Geospatial & Cadastral Coverage
                     </h3>
@@ -89,7 +89,7 @@ export function ProjectInfoCards({ project }: ProjectInfoCardsProps) {
 
                     <div className="sm:col-span-2 pt-2 border-t border-ink-100 flex items-center justify-between text-[11px] text-ink-500">
                         <span className="flex items-center gap-1">
-                            <Layers className="h-3.5 w-3.5 text-terracotta-600" />
+                            <Layers className="h-3.5 w-3.5 text-brand-600" />
                             <span>Spatial Cadastral Overlay: Active</span>
                         </span>
                         <span className="font-mono text-signal-700 font-semibold">100% Vectorized</span>
@@ -181,7 +181,7 @@ export function ProjectInfoCards({ project }: ProjectInfoCardsProps) {
 
                     <div className="sm:col-span-2 pt-2 border-t border-ink-100 flex items-center justify-between text-[11px] text-ink-500">
                         <span className="flex items-center gap-1">
-                            <Scale className="h-3.5 w-3.5 text-terracotta-600" />
+                            <Scale className="h-3.5 w-3.5 text-brand-600" />
                             <span>Statutory Timeline Adherence</span>
                         </span>
                         <span className="font-mono text-ink-700 font-semibold">On Schedule</span>

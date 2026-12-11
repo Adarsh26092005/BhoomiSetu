@@ -147,6 +147,11 @@ describe('Authentication, Authorization & RBAC (e2e)', () => {
       auditLog: {
         create: jest.fn().mockResolvedValue({ id: 'audit-001' }),
       },
+      // Login reads an inactive user's latest approval request to tell
+      // "pending approval" apart from "deactivated" (see src/auth/account-status.ts).
+      approvalRequest: {
+        findFirst: jest.fn().mockResolvedValue(null),
+      },
       $transaction: jest.fn((cb) => cb(mockPrismaService)),
       user: {
         findUnique: jest.fn().mockImplementation(({ where }) => {

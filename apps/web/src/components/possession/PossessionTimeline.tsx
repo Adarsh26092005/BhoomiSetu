@@ -10,7 +10,7 @@ export function PossessionTimeline({ timeline }: PossessionTimelineProps) {
     const getActionIcon = (action: string) => {
         if (action.includes('CERTIFICATE')) return <Award className="h-4 w-4 text-signal-600" />
         if (action.includes('POSSESSION_TAKEN') || action.includes('TAKEN')) return <Flag className="h-4 w-4 text-signal-600" />
-        if (action.includes('SITE') || action.includes('VERIFICATION')) return <MapPin className="h-4 w-4 text-terracotta-600" />
+        if (action.includes('SITE') || action.includes('VERIFICATION')) return <MapPin className="h-4 w-4 text-brand-600" />
         if (action.includes('NOTICE')) return <FileText className="h-4 w-4 text-ink-600" />
         if (action.includes('SCHEDULE')) return <Calendar className="h-4 w-4 text-amber-600" />
         if (action.includes('HOLD')) return <PauseCircle className="h-4 w-4 text-rust-600" />

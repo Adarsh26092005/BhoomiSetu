@@ -16,6 +16,7 @@ import { PrismaService } from '../database/prisma.service';
 
 describe('OrganizationsService (Unit)', () => {
   let service: OrganizationsService;
+  let jurisdiction: JurisdictionService;
   let prisma: any;
 
   const mockOrg = {
@@ -123,6 +124,7 @@ describe('OrganizationsService (Unit)', () => {
     }).compile();
 
     service = module.get<OrganizationsService>(OrganizationsService);
+    jurisdiction = module.get<JurisdictionService>(JurisdictionService);
   });
 
   afterEach(() => {
@@ -401,6 +403,8 @@ describe('OrganizationsService (Unit)', () => {
         status: OrganizationStatus.ACTIVE,
       });
 
+      prisma.approvalRequest.findMany.mockResolvedValue([{ requesterUserId: 'pia-applicant-1' }]);
+
       const result = await service.approvePia(
         mockPendingPiaOrg.id,
         { remarks: 'Statutory incorporation documents verified.' },
@@ -408,10 +412,9 @@ describe('OrganizationsService (Unit)', () => {
       );
 
       expect(result.status).toBe(OrganizationStatus.ACTIVE);
+      // Only the applicant is activated, never every user in the organisation.
       expect(prisma.user.updateMany).toHaveBeenCalledWith({
-        where: {
-          organizationId: mockPendingPiaOrg.id,
-        },
+        where: { id: { in: ['pia-applicant-1'] }, organizationId: mockPendingPiaOrg.id },
         data: { isActive: true },
       });
       expect(prisma.auditLog.create).toHaveBeenCalledWith(
@@ -494,6 +497,69 @@ describe('OrganizationsService (Unit)', () => {
       );
 
       expect(result.status).toBe(OrganizationStatus.ACTIVE);
+    });
+  });
+
+  describe('approval state machine (login reliability fixes)', () => {
+    const actor: any = { id: 'admin-1', email: 'admin@nlams.gov.in', role: UserRole.SUPER_ADMIN };
+    const baseRequest = {
+      id: 'req-1',
+      requestType: 'OFFICER_REGISTRATION',
+      requesterUserId: 'officer-1',
+      organizationId: 'org-1',
+      metadata: {},
+    };
+
+    beforeEach(() => {
+      jest.spyOn(jurisdiction, 'resolveEffectiveScope').mockResolvedValue({} as any);
+      jest.spyOn(jurisdiction, 'canAccessApprovalRequest').mockReturnValue(true);
+      prisma.approvalRequest.update.mockResolvedValue({ id: 'req-1', status: 'APPROVED' });
+    });
+
+    it('an ON_HOLD request can be approved (was a dead end before)', async () => {
+      prisma.approvalRequest.findUnique.mockResolvedValue({
+        ...baseRequest,
+        status: 'ON_HOLD',
+        organization: { status: OrganizationStatus.PENDING_APPROVAL },
+      });
+      await service.approveApprovalRequest('req-1', {} as any, actor);
+      expect(prisma.user.update).toHaveBeenCalledWith({ where: { id: 'officer-1' }, data: { isActive: true } });
+      expect(prisma.organization.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { status: OrganizationStatus.ACTIVE, isActive: true } }),
+      );
+    });
+
+    it('approving an officer into an already ACTIVE organisation does not rewrite it', async () => {
+      prisma.approvalRequest.findUnique.mockResolvedValue({
+        ...baseRequest,
+        status: 'PENDING',
+        organization: { status: OrganizationStatus.ACTIVE },
+      });
+      await service.approveApprovalRequest('req-1', {} as any, actor);
+      expect(prisma.organization.update).not.toHaveBeenCalled();
+      expect(prisma.user.updateMany).not.toHaveBeenCalled();
+    });
+
+    it.each([OrganizationStatus.SUSPENDED, OrganizationStatus.REJECTED])(
+      'refuses to approve into a %s organisation (no silent re-activation)',
+      async (status) => {
+        prisma.approvalRequest.findUnique.mockResolvedValue({
+          ...baseRequest,
+          status: 'PENDING',
+          organization: { status },
+        });
+        await expect(service.approveApprovalRequest('req-1', {} as any, actor)).rejects.toThrow(
+          BadRequestException,
+        );
+        expect(prisma.user.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it('suspending an organisation no longer deactivates its users', async () => {
+      prisma.organization.findUnique.mockResolvedValue(mockOrg);
+      prisma.organization.update.mockResolvedValue({ ...mockOrg, status: OrganizationStatus.SUSPENDED });
+      await service.suspend(mockOrg.id, { suspensionReason: 'Audit' } as any, 'admin-1');
+      expect(prisma.user.updateMany).not.toHaveBeenCalled();
     });
   });
 });

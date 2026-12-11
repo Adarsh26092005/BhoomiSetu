@@ -10,6 +10,19 @@ import type {
 } from '@/types';
 import { apiClient } from './api-client';
 
+export interface ProjectTimelineEntry {
+  at: string;
+  category: 'STAGE' | 'RECORD' | 'SUBMISSION' | 'TASK';
+  type: string;
+  title: string;
+  actor: { id: string; name: string; role: string } | null;
+  remarks: string | null;
+  fromStatus?: string | null;
+  toStatus?: string | null;
+  taskId?: string;
+  submissionVersion?: number;
+}
+
 function mapBackendToAcquisitionProject(raw: any): AcquisitionProject {
   const agencyName =
     typeof raw.implementingAgency === 'object' && raw.implementingAgency?.name
@@ -125,14 +138,8 @@ export const projectsService = {
     const res = await apiClient.get<any>('/projects/summary');
     if (res?.totalProjects !== undefined) return res;
     if (res?.data?.totalProjects !== undefined) return res.data;
-    return {
-      totalProjects: 0,
-      inStatutoryProcess: 0,
-      completedHandover: 0,
-      totalAreaHectares: 0,
-      totalEstimatedCompensationInr: 0,
-      totalDisbursedCompensationInr: 0,
-    };
+    // Never substitute zeros for a response we do not understand.
+    throw new Error('Unexpected response from /projects/summary');
   },
 
   async getKpiSummary(): Promise<KpiSummary[]> {
@@ -143,38 +150,42 @@ export const projectsService = {
         : 0;
 
     return [
-      { label: 'Active Statutory Projects', value: summary.inStatutoryProcess, unit: 'COUNT', trend: 'UP', deltaPercent: 8 },
-      { label: 'Total Land Under Acquisition', value: summary.totalAreaHectares, unit: 'HECTARE', trend: 'UP', deltaPercent: 5 },
-      { label: 'Completed Handover Projects', value: summary.completedHandover, unit: 'COUNT', trend: 'UP', deltaPercent: 12 },
+      { label: 'Active Statutory Projects', value: summary.inStatutoryProcess, unit: 'COUNT' },
+      { label: 'Total Land Under Acquisition', value: summary.totalAreaHectares, unit: 'HECTARE' },
+      { label: 'Completed Handover Projects', value: summary.completedHandover, unit: 'COUNT' },
       {
         label: 'Statutory Compensation Disbursed',
         value: summary.totalDisbursedCompensationInr,
         unit: 'INR',
-        trend: 'UP',
+        // No historical series exists, so no trend is shown; this is share of estimate disbursed.
         deltaPercent: percentDisbursed,
       },
     ];
   },
 
   async getActivity(id: string): Promise<any[]> {
-    try {
-      const res = await apiClient.get<any>(`/projects/${id}/activity`);
-      if (Array.isArray(res)) return res;
-      if (Array.isArray(res?.data)) return res.data;
-    } catch {
-      return [];
-    }
+    const res = await apiClient.get<any>(`/projects/${id}/activity`);
+    if (Array.isArray(res)) return res;
+    if (Array.isArray(res?.data)) return res.data;
     return [];
   },
 
+  /** Stage changes, submissions and task events, oldest first (GET /projects/:id/timeline). */
+  async getTimeline(id: string): Promise<ProjectTimelineEntry[]> {
+    const res = await apiClient.get<any>(`/projects/${id}/timeline`);
+    const events = res?.events ?? res?.data?.events;
+    return Array.isArray(events) ? events : [];
+  },
+
+  /** The scrutiny officer sends a submitted, not yet accepted, proposal back to its agency. */
+  async returnForCorrection(id: string, remarks: string): Promise<unknown> {
+    return apiClient.post<any>(`/projects/${id}/return-for-correction`, { remarks });
+  },
+
   async getAssignments(id: string): Promise<any[]> {
-    try {
-      const res = await apiClient.get<any>(`/projects/${id}/assignments`);
-      if (Array.isArray(res)) return res;
-      if (Array.isArray(res?.data)) return res.data;
-    } catch {
-      return [];
-    }
+    const res = await apiClient.get<any>(`/projects/${id}/assignments`);
+    if (Array.isArray(res)) return res;
+    if (Array.isArray(res?.data)) return res.data;
     return [];
   },
 };

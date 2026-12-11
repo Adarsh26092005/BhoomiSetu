@@ -29,7 +29,7 @@ export function ParcelAnalyticsPanel() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-ink-100 pb-3">
                 <div className="space-y-0.5">
                     <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                        <Layers className="h-4 w-4 text-terracotta-600" />
+                        <Layers className="h-4 w-4 text-brand-600" />
                         <span>Cadastral Parcel Classification & Land Use Matrix</span>
                     </h3>
                     <p className="text-[11px] text-ink-500">

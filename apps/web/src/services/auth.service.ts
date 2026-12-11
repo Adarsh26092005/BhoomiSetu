@@ -1,9 +1,10 @@
 import { apiClient } from './api-client';
+import { useAuthStore } from '@/store/auth.store';
 import type { AuthSession, EffectiveJurisdictionScope, LoginPayload } from '@/types';
 
 export const authService = {
-  async getMyScope(): Promise<EffectiveJurisdictionScope> {
-    return apiClient.get<EffectiveJurisdictionScope>('/jurisdiction/my-scope');
+  async getMyScope(authToken?: string): Promise<EffectiveJurisdictionScope> {
+    return apiClient.get<EffectiveJurisdictionScope>('/jurisdiction/my-scope', { authToken });
   },
 
   async login(payload: LoginPayload): Promise<AuthSession> {
@@ -14,14 +15,11 @@ export const authService = {
     try {
       const res = await apiClient.post<any>('/auth/login', payload);
 
-      // Save token temporarily so subsequent scope request is authenticated
-      if (res.accessToken) {
-        localStorage.setItem('nlams_access_token', res.accessToken);
-      }
-
       let effectiveScope: EffectiveJurisdictionScope | null = null;
       try {
-        effectiveScope = await this.getMyScope();
+        // The new token is passed explicitly; nothing is written to storage
+        // until the session is committed to the auth store.
+        effectiveScope = await this.getMyScope(res.accessToken);
       } catch (scopeErr) {
         console.warn('Could not retrieve effective jurisdiction scope immediately:', scopeErr);
       }
@@ -58,13 +56,18 @@ export const authService = {
     }
   },
 
+  /** Revokes the server-side refresh session. Local state is cleared by the caller. */
   async logout(): Promise<void> {
+    const refreshToken = useAuthStore.getState().session?.tokens?.refreshToken;
     try {
-      await apiClient.post('/auth/logout');
+      await apiClient.post('/auth/logout', refreshToken ? { refreshToken } : undefined);
     } catch {
-      // Ignore logout errors
-    } finally {
-      localStorage.removeItem('nlams_access_token');
+      // Already-expired sessions cannot be revoked server-side; that is fine.
     }
+  },
+
+  /** Confirms a restored session is still valid (refreshes or signs out via api-client). */
+  async verifySession(): Promise<void> {
+    await apiClient.get('/auth/me');
   },
 };

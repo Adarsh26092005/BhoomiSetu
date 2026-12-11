@@ -28,7 +28,7 @@ export function ParcelTimeline({ parcel }: ParcelTimelineProps) {
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Completed</span>
                     </span>
-                    <span className="flex items-center gap-1 text-terracotta-700 font-medium">
+                    <span className="flex items-center gap-1 text-brand-700 font-medium">
                         <Clock className="h-3.5 w-3.5" />
                         <span>Active Stage</span>
                     </span>
@@ -69,7 +69,7 @@ export function ParcelTimeline({ parcel }: ParcelTimelineProps) {
                                 className={cn(
                                     'absolute -left-6 sm:-left-8 top-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 text-xs transition-transform group-hover:scale-110',
                                     isCompleted && 'bg-signal-600 border-signal-600 text-paper',
-                                    isCurrent && 'bg-terracotta-600 border-terracotta-600 text-paper shadow-md ring-4 ring-terracotta-100',
+                                    isCurrent && 'bg-brand-600 border-brand-600 text-paper shadow-md ring-4 ring-brand-100',
                                     isUpcoming && 'bg-paper border-ink-300 text-ink-400',
                                 )}
                             >
@@ -87,7 +87,7 @@ export function ParcelTimeline({ parcel }: ParcelTimelineProps) {
                                 className={cn(
                                     'rounded-lg border p-3 sm:p-4 transition-colors',
                                     isCurrent
-                                        ? 'border-terracotta-300 bg-terracotta-50/40 shadow-xs'
+                                        ? 'border-brand-300 bg-brand-50/40 shadow-xs'
                                         : isCompleted
                                             ? 'border-ink-200 bg-paper'
                                             : 'border-dashed border-ink-200 bg-ink-50/30 opacity-75',
@@ -99,7 +99,7 @@ export function ParcelTimeline({ parcel }: ParcelTimelineProps) {
                                             Stage {idx + 1}: {meta?.label ?? stageKey}
                                         </span>
                                         {isCurrent && (
-                                            <span className="rounded bg-terracotta-600 px-1.5 py-0.2 text-[10px] font-bold text-paper uppercase tracking-wider">
+                                            <span className="rounded bg-brand-600 px-1.5 py-0.2 text-[10px] font-bold text-paper uppercase tracking-wider">
                                                 Current Status
                                             </span>
                                         )}

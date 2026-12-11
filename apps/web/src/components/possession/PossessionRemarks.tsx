@@ -1,3 +1,5 @@
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
+import { ActionUnavailable } from '@/components/ui/data-state'
 import * as React from 'react'
 import { MessageSquare, Send, User, Loader2 } from 'lucide-react'
 import type { PossessionRemark } from '@/types'
@@ -47,13 +49,14 @@ export function PossessionRemarks({ possessionId, remarks }: PossessionRemarksPr
             </div>
 
             {/* Add Remark Form */}
+            {SERVER_WRITES_ENABLED ? (
             <form onSubmit={handleSubmit} className="space-y-2">
                 <textarea
                     value={remarkText}
                     onChange={(e) => setRemarkText(e.target.value)}
                     placeholder="Add an operational handover observation or field update..."
                     rows={2}
-                    className="w-full rounded-md border border-ink-300 bg-paper p-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                    className="w-full rounded-md border border-ink-300 bg-paper p-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 <div className="flex justify-end">
                     <Button
@@ -68,6 +71,9 @@ export function PossessionRemarks({ possessionId, remarks }: PossessionRemarksPr
                     </Button>
                 </div>
             </form>
+            ) : (
+                <ActionUnavailable action="Adding a remark" module="possession" />
+            )}
 
             {/* Remarks List */}
             <div className="space-y-3 pt-2 border-t border-ink-100">

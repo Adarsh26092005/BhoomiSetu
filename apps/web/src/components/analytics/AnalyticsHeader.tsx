@@ -33,11 +33,11 @@ export function AnalyticsHeader({
                         <span>Executive Decision Support</span>
                     </span>
                     <span className="font-mono text-[10px] text-ink-500">
-                        SIH-2026 • Statutory RFCTLARR Monitoring
+                        RFCTLARR Act, 2013 monitoring
                     </span>
                 </div>
                 <h1 className="text-xl font-bold text-ink-950 flex items-center gap-2">
-                    <BarChart3 className="h-6 w-6 text-terracotta-600" />
+                    <BarChart3 className="h-6 w-6 text-brand-600" />
                     <span>National Analytics & Executive Intelligence</span>
                 </h1>
                 <p className="text-xs text-ink-600 max-w-3xl">

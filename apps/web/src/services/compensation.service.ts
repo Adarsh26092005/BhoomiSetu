@@ -1,225 +1,115 @@
-import { MOCK_COMPENSATION_RECORDS } from '@/mock/compensation'
-import type { CompensationRecord, CompensationPaymentStatus } from '@/types'
+import { apiClient } from './api-client'
+import { day, personName, qs, unavailable, type PageResponse } from './server-actions'
+import type { CompensationRecord } from '@/types'
 
-const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== 'false'
+const MODULE = 'compensation'
 
-function delay<T>(value: T, ms = 300): Promise<T> {
-    return new Promise((resolve) => setTimeout(() => resolve(value), ms))
+function mapAssessment(a: any): CompensationRecord {
+    return {
+        id: a.id,
+        projectId: a.project?.id,
+        projectCode: a.project?.code ?? '',
+        projectName: a.project?.title ?? '',
+        parcelId: a.parcel?.id,
+        surveyNumber: a.parcel?.surveyNumber ?? '',
+        awardId: a.awardId ?? undefined,
+        awardDate: day(a.awardDate),
+        awardAuthority: a.awardAuthority ?? undefined,
+        assessmentId: a.assessmentNumber,
+        landownerCount: a.entitlements?.length ?? a._count?.entitlements ?? 0,
+        landAreaHectares: a.landAreaHectares,
+        landClassification: a.landClassification,
+        assessmentStatus: a.assessmentStatus,
+        paymentStatus: a.paymentStatus,
+        totalMarketValueInr: a.totalMarketValueInr,
+        solatiumAmountInr: a.solatiumAmountInr,
+        additionalCompensationInr: a.additionalCompensationInr,
+        statutoryBenefitsInr: a.statutoryBenefitsInr,
+        deductionsInr: a.deductionsInr,
+        totalAssessedAmountInr: a.totalAssessedAmountInr,
+        totalPayableAmountInr: a.totalPayableAmountInr,
+        amountDisbursedInr: a.amountDisbursedInr,
+        amountPendingInr: a.amountPendingInr,
+        assessmentDate: day(a.assessmentDate) ?? day(a.createdAt) ?? '',
+        awardDeclaredDate: day(a.awardDeclaredDate),
+        approvedDate: day(a.approvedDate),
+        lastUpdatedAt: a.updatedAt,
+        assessingOfficer: a.assessingOfficer ? personName(a.assessingOfficer) : undefined,
+        remarks: a.remarks ?? undefined,
+        isSynthetic: Boolean(a.metadata?.disclaimer),
+        landowners: (a.entitlements ?? []).map((e: any) => ({
+            id: e.id,
+            compensationId: a.id,
+            parcelId: e.parcelId,
+            landownerId: e.landownerId,
+            displayName: e.landowner?.fullName ?? '—',
+            ownershipShare: e.ownershipShare,
+            eligibleAreaHectares: e.eligibleAreaHectares,
+            marketValueShareInr: e.marketValueShareInr,
+            solatiumShareInr: e.solatiumShareInr,
+            additionalBenefitsInr: e.additionalBenefitsInr,
+            deductionsInr: e.deductionsInr,
+            payableAmountInr: e.payableAmountInr,
+            disbursedAmountInr: e.disbursedAmountInr,
+            pendingAmountInr: e.pendingAmountInr,
+            paymentStatus: e.paymentStatus,
+            bankReferenceMasked: e.bankReferenceMasked ?? '—',
+            remarks: e.remarks ?? undefined,
+        })),
+        transactions: (a.transactions ?? []).map((t: any) => ({
+            id: t.id,
+            compensationId: a.id,
+            landownerId: t.landownerId ?? undefined,
+            transactionReference: t.transactionReference,
+            date: day(t.transactedAt) ?? '',
+            amountInr: t.amountInr,
+            paymentStatus: t.paymentStatus,
+            recordedBy: personName(t.recordedBy),
+            remarks: t.remarks ?? undefined,
+        })),
+        // No compensation-specific event log exists server-side; the audit trail is the source of history.
+        timeline: [],
+    }
 }
-
-let compensationState: CompensationRecord[] = [...MOCK_COMPENSATION_RECORDS]
 
 export const compensationService = {
     async list(projectId?: string, parcelId?: string): Promise<CompensationRecord[]> {
-        if (USE_MOCKS) {
-            let filtered = [...compensationState]
-            if (projectId) {
-                filtered = filtered.filter((c) => c.projectId === projectId)
-            }
-            if (parcelId) {
-                filtered = filtered.filter((c) => c.parcelId === parcelId)
-            }
-            return delay(filtered)
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+        const res = await apiClient.get<PageResponse<any>>(`/compensation${qs({ projectId, parcelId, limit: 100 })}`)
+        return res.items.map(mapAssessment)
     },
 
     async getById(id: string): Promise<CompensationRecord | undefined> {
-        if (USE_MOCKS) {
-            return delay(compensationState.find((c) => c.id === id))
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+        return mapAssessment(await apiClient.get<any>(`/compensation/${id}`))
     },
 
     async getByProjectId(projectId: string): Promise<CompensationRecord[]> {
-        if (USE_MOCKS) {
-            return delay(compensationState.filter((c) => c.projectId === projectId))
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+        return this.list(projectId)
     },
 
     async getByParcelId(parcelId: string): Promise<CompensationRecord | undefined> {
-        if (USE_MOCKS) {
-            return delay(compensationState.find((c) => c.parcelId === parcelId))
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+        const [first] = await this.list(undefined, parcelId)
+        return first ? this.getById(first.id) : undefined
     },
 
-    async approveAssessment(id: string, remarks?: string): Promise<CompensationRecord> {
-        if (USE_MOCKS) {
-            const record = compensationState.find((c) => c.id === id)
-            if (!record) throw new Error(`Compensation record ${id} not found`)
-
-            const updated: CompensationRecord = {
-                ...record,
-                assessmentStatus: 'PAYMENT_APPROVED',
-                paymentStatus: 'APPROVED',
-                approvedDate: new Date().toISOString().split('T')[0],
-                lastUpdatedAt: new Date().toISOString().split('T')[0],
-                remarks: remarks || record.remarks,
-                timeline: [
-                    ...record.timeline,
-                    {
-                        id: `t-${Date.now()}`,
-                        compensationId: id,
-                        timestamp: new Date().toISOString(),
-                        actor: 'Anand Kumar (LAO Officer)',
-                        role: 'LAND_ACQUISITION_OFFICER',
-                        organization: 'DISTRICT_AUTHORITY',
-                        action: 'ASSESSMENT_APPROVED',
-                        remarks: remarks || 'Compensation assessment approved and cleared for payment disbursement',
-                    },
-                ],
-            }
-            compensationState = compensationState.map((c) => (c.id === id ? updated : c))
-            return delay(updated, 400)
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+    // Write actions: no server endpoint exists. Nothing is approved or paid.
+    async approveAssessment(_id: string, _remarks?: string): Promise<CompensationRecord> {
+        return unavailable('Approving an assessment', MODULE)
     },
-
-    async returnAssessment(id: string, remarks: string): Promise<CompensationRecord> {
-        if (USE_MOCKS) {
-            const record = compensationState.find((c) => c.id === id)
-            if (!record) throw new Error(`Compensation record ${id} not found`)
-
-            const updated: CompensationRecord = {
-                ...record,
-                assessmentStatus: 'UNDER_ASSESSMENT',
-                lastUpdatedAt: new Date().toISOString().split('T')[0],
-                remarks,
-                timeline: [
-                    ...record.timeline,
-                    {
-                        id: `t-${Date.now()}`,
-                        compensationId: id,
-                        timestamp: new Date().toISOString(),
-                        actor: 'Anand Kumar (LAO Officer)',
-                        role: 'LAND_ACQUISITION_OFFICER',
-                        organization: 'DISTRICT_AUTHORITY',
-                        action: 'ASSESSMENT_RETURNED_FOR_REVIEW',
-                        remarks,
-                    },
-                ],
-            }
-            compensationState = compensationState.map((c) => (c.id === id ? updated : c))
-            return delay(updated, 400)
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+    async returnAssessment(_id: string, _remarks: string): Promise<CompensationRecord> {
+        return unavailable('Returning an assessment', MODULE)
     },
-
-    async placeOnHold(id: string, remarks: string): Promise<CompensationRecord> {
-        if (USE_MOCKS) {
-            const record = compensationState.find((c) => c.id === id)
-            if (!record) throw new Error(`Compensation record ${id} not found`)
-
-            const updated: CompensationRecord = {
-                ...record,
-                assessmentStatus: 'ON_HOLD',
-                paymentStatus: 'ON_HOLD',
-                holdReason: remarks,
-                lastUpdatedAt: new Date().toISOString().split('T')[0],
-                timeline: [
-                    ...record.timeline,
-                    {
-                        id: `t-${Date.now()}`,
-                        compensationId: id,
-                        timestamp: new Date().toISOString(),
-                        actor: 'Anand Kumar (LAO Officer)',
-                        role: 'LAND_ACQUISITION_OFFICER',
-                        organization: 'DISTRICT_AUTHORITY',
-                        action: 'PAYMENT_PLACED_ON_HOLD',
-                        remarks,
-                    },
-                ],
-            }
-            compensationState = compensationState.map((c) => (c.id === id ? updated : c))
-            return delay(updated, 400)
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+    async placeOnHold(_id: string, _remarks: string): Promise<CompensationRecord> {
+        return unavailable('Placing an assessment on hold', MODULE)
     },
-
-    async resumeReview(id: string, remarks?: string): Promise<CompensationRecord> {
-        if (USE_MOCKS) {
-            const record = compensationState.find((c) => c.id === id)
-            if (!record) throw new Error(`Compensation record ${id} not found`)
-
-            const updated: CompensationRecord = {
-                ...record,
-                assessmentStatus: 'UNDER_ASSESSMENT',
-                paymentStatus: 'PENDING',
-                holdReason: undefined,
-                lastUpdatedAt: new Date().toISOString().split('T')[0],
-                timeline: [
-                    ...record.timeline,
-                    {
-                        id: `t-${Date.now()}`,
-                        compensationId: id,
-                        timestamp: new Date().toISOString(),
-                        actor: 'Anand Kumar (LAO Officer)',
-                        role: 'LAND_ACQUISITION_OFFICER',
-                        organization: 'DISTRICT_AUTHORITY',
-                        action: 'PAYMENT_REVIEW_RESUMED',
-                        remarks: remarks || 'Stay lifted / review resumed for payment processing',
-                    },
-                ],
-            }
-            compensationState = compensationState.map((c) => (c.id === id ? updated : c))
-            return delay(updated, 400)
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+    async resumeReview(_id: string, _remarks?: string): Promise<CompensationRecord> {
+        return unavailable('Resuming an assessment review', MODULE)
     },
-
     async recordDisbursement(
-        id: string,
-        amountInr: number,
-        transactionReference: string,
-        remarks?: string,
+        _id: string,
+        _amountInr: number,
+        _transactionReference: string,
+        _remarks?: string,
     ): Promise<CompensationRecord> {
-        if (USE_MOCKS) {
-            const record = compensationState.find((c) => c.id === id)
-            if (!record) throw new Error(`Compensation record ${id} not found`)
-
-            const newDisbursed = record.amountDisbursedInr + amountInr
-            const newPending = Math.max(0, record.totalPayableAmountInr - newDisbursed)
-            const newPaymentStatus: CompensationPaymentStatus =
-                newPending === 0 ? 'DISBURSED' : 'PARTIALLY_DISBURSED'
-
-            const newTxn = {
-                id: `txn-${Date.now()}`,
-                compensationId: id,
-                transactionReference: transactionReference || `PFMS-${Date.now().toString().slice(-6)}`,
-                date: new Date().toISOString().split('T')[0],
-                amountInr,
-                paymentStatus: newPaymentStatus,
-                recordedBy: 'Anand Kumar (LAO Officer)',
-                remarks: remarks || `Disbursement of ₹${amountInr.toLocaleString('en-IN')}`,
-            }
-
-            const updated: CompensationRecord = {
-                ...record,
-                amountDisbursedInr: newDisbursed,
-                amountPendingInr: newPending,
-                paymentStatus: newPaymentStatus,
-                assessmentStatus: newPending === 0 ? 'DISBURSED' : 'PARTIALLY_DISBURSED',
-                lastUpdatedAt: new Date().toISOString().split('T')[0],
-                transactions: [newTxn, ...record.transactions],
-                timeline: [
-                    ...record.timeline,
-                    {
-                        id: `t-${Date.now()}`,
-                        compensationId: id,
-                        timestamp: new Date().toISOString(),
-                        actor: 'Anand Kumar (LAO Officer)',
-                        role: 'LAND_ACQUISITION_OFFICER',
-                        organization: 'DISTRICT_AUTHORITY',
-                        action: newPending === 0 ? 'FULL_DISBURSEMENT_RECORDED' : 'PARTIAL_DISBURSEMENT_RECORDED',
-                        remarks: `Recorded disbursement of ₹${amountInr.toLocaleString('en-IN')}. Ref: ${newTxn.transactionReference}`,
-                    },
-                ],
-            }
-            compensationState = compensationState.map((c) => (c.id === id ? updated : c))
-            return delay(updated, 500)
-        }
-        throw new Error('Live API not yet connected — set VITE_USE_MOCKS=true')
+        return unavailable('Recording a disbursement', MODULE)
     },
 }

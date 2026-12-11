@@ -84,12 +84,34 @@ The API will start at:
 ## 🧪 Testing
 
 ```bash
-# End-to-end tests
-npm run test:e2e --prefix apps/api
-
 # Unit tests
 npm run test --prefix apps/api
+
+# Real-database integration tests (login lifecycle, approvals, jurisdiction).
+# Rebuilds an isolated "nlams_test" schema; your "public" data is never touched.
+npm run test:integration --prefix apps/api
+
+# Legacy "e2e" suites (in-memory mocks, no database)
+npm run test:e2e --prefix apps/api
 ```
+
+> Type-check with the API's own compiler: `apps/api/node_modules/.bin/tsc --noEmit -p apps/api/tsconfig.json`.
+> Running `npx tsc` from the repo root picks up TypeScript 6 and fails on the `baseUrl` deprecation.
+
+## 🔐 Login troubleshooting
+
+```bash
+# Read-only report of accounts that cannot log in, and why
+npm run auth:doctor --prefix apps/api
+
+# Apply the only automatic repair (PIA users created with the wrong accountType)
+npm run auth:doctor --prefix apps/api -- --fix
+```
+
+- Do **not** create a new account when login fails. Run the doctor first.
+- The seed (`npx prisma db seed`) is create-only. Re-running it never changes existing passwords, activation, roles or organisations. It refuses to run with `NODE_ENV=production`.
+- Seeded development accounts are listed in `prisma/seed.ts`. They are no longer pre-filled on the login pages.
+- Root-cause analysis: [docs/audit/AUTH_LOGIN_ROOT_CAUSE.md](../../docs/audit/AUTH_LOGIN_ROOT_CAUSE.md)
 
 ---
 

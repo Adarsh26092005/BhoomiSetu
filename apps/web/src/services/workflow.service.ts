@@ -1,14 +1,11 @@
 import { apiClient } from './api-client';
-import { MOCK_WORKFLOW_TASKS } from '@/mock/workflow';
 import type {
   WorkflowTask,
-  ProjectStatus,
   UserRole,
   OrganizationType,
   WorkflowActionType,
 } from '@/types';
 
-const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 
 function mapBackendToWorkflowTask(raw: any): WorkflowTask {
   return {
@@ -22,8 +19,13 @@ function mapBackendToWorkflowTask(raw: any): WorkflowTask {
     title: raw.title || 'Statutory Action Item',
     description: raw.description || '',
     assignedRole: (raw.assignedRoleId || raw.assignedOfficer?.role || 'LAND_ACQUISITION_OFFICER') as UserRole,
-    assignedOfficer: raw.assignedOfficer?.fullName || 'Assigned Competent Authority',
-    assignedOrganization: (raw.assignedOrg?.type || raw.assignedOrg?.name || 'DISTRICT_AUTHORITY') as OrganizationType,
+    // A queued task has no officer yet: say so instead of implying one exists.
+    assignedOfficer:
+      raw.assignedOfficer?.fullName ||
+      (raw.assignedOfficerId ? 'Assigned officer' : 'Unassigned: awaiting an administrator'),
+    assignedOfficerId: raw.assignedOfficerId || raw.assignedOfficer?.id || undefined,
+    isUnassigned: !raw.assignedOfficerId && !raw.assignedOfficer,
+    assignedOrganization: (raw.assignedOrg?.type || raw.assignedOrg?.name || (raw.assignedOfficerId ? 'DISTRICT_AUTHORITY' : 'Not yet assigned')) as OrganizationType,
     status: raw.status || 'PENDING',
     priority: raw.priority || 'MEDIUM',
     createdAt: raw.createdAt ? new Date(raw.createdAt).toISOString() : new Date().toISOString(),
@@ -62,191 +64,69 @@ function mapBackendToWorkflowTask(raw: any): WorkflowTask {
   };
 }
 
-let mockWorkflowState: WorkflowTask[] = [...MOCK_WORKFLOW_TASKS];
+/**
+ * Workflow tasks come only from the API. A failed request surfaces as an error
+ * in the UI; it never falls back to sample tasks.
+ */
+function unwrap(res: any): WorkflowTask {
+  return mapBackendToWorkflowTask(res?.data?.id ? res.data : res);
+}
 
 export const workflowService = {
-  async list(projectId?: string): Promise<WorkflowTask[]> {
-    if (USE_MOCKS) {
-      let filtered = [...mockWorkflowState];
-      if (projectId) {
-        filtered = filtered.filter((w) => w.projectId === projectId);
-      }
-      return filtered;
-    }
+  /** Filtered, paginated task query (server applies jurisdiction scope). */
+  async query(params: { assignedOfficerId?: string; status?: string; projectId?: string; limit?: number; page?: number }): Promise<{ items: WorkflowTask[]; total: number }> {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') q.set(k, String(v));
+    const res = await apiClient.get<any>(`/workflow/tasks?${q.toString()}`);
+    const items = (res?.items ?? []).map(mapBackendToWorkflowTask);
+    return { items, total: res?.total ?? items.length };
+  },
 
-    try {
-      const url = projectId ? `/workflow/tasks?projectId=${projectId}` : '/workflow/tasks';
-      const res = await apiClient.get<any>(url);
-      const rawList = res?.items || (Array.isArray(res) ? res : res?.data?.items || []);
-      return rawList.map(mapBackendToWorkflowTask);
-    } catch {
-      // Fallback for mock preview
-      let filtered = [...mockWorkflowState];
-      if (projectId) {
-        filtered = filtered.filter((w) => w.projectId === projectId);
-      }
-      return filtered;
-    }
+  async list(projectId?: string): Promise<WorkflowTask[]> {
+    const url = projectId ? `/workflow/tasks?projectId=${encodeURIComponent(projectId)}&limit=100` : '/workflow/tasks?limit=100';
+    const res = await apiClient.get<any>(url);
+    const rawList = res?.items || (Array.isArray(res) ? res : res?.data?.items || []);
+    return rawList.map(mapBackendToWorkflowTask);
   },
 
   async getById(id: string): Promise<WorkflowTask | undefined> {
-    if (USE_MOCKS) {
-      return mockWorkflowState.find((w) => w.id === id);
-    }
-
-    try {
-      const res = await apiClient.get<any>(`/workflow/tasks/${id}`);
-      if (res?.id) return mapBackendToWorkflowTask(res);
-      if (res?.data?.id) return mapBackendToWorkflowTask(res.data);
-    } catch {
-      return mockWorkflowState.find((w) => w.id === id);
-    }
-
-    return mockWorkflowState.find((w) => w.id === id);
+    return unwrap(await apiClient.get<any>(`/workflow/tasks/${id}`));
   },
 
+  /** The project's open task, or undefined when none is open (a 200 with no body). */
   async getByProjectId(projectId: string): Promise<WorkflowTask | undefined> {
-    if (USE_MOCKS) {
-      return mockWorkflowState.find((w) => w.projectId === projectId);
-    }
-
-    try {
-      const res = await apiClient.get<any>(`/workflow/projects/${projectId}/active-task`);
-      if (res?.id) return mapBackendToWorkflowTask(res);
-      if (res?.data?.id) return mapBackendToWorkflowTask(res.data);
-    } catch {
-      return mockWorkflowState.find((w) => w.projectId === projectId);
-    }
-
-    return mockWorkflowState.find((w) => w.projectId === projectId);
+    const res = await apiClient.get<any>(`/workflow/projects/${projectId}/active-task`);
+    return res?.id || res?.data?.id ? unwrap(res) : undefined;
   },
 
   async approve(id: string, remarks?: string): Promise<WorkflowTask> {
-    if (USE_MOCKS) {
-      const task = mockWorkflowState.find((w) => w.id === id);
-      if (!task) throw new Error(`Workflow task ${id} not found`);
-      const nextStage: ProjectStatus = task.targetStage || 'COMPLETED';
-      const updated: WorkflowTask = {
-        ...task,
-        status: 'COMPLETED',
-        slaStatus: 'COMPLETED',
-        completedAt: new Date().toISOString().split('T')[0],
-        remarks: remarks || task.remarks,
-        history: [
-          ...task.history,
-          {
-            id: `h-${Date.now()}`,
-            workflowTaskId: id,
-            action: 'COMPLETED',
-            fromStatus: task.currentStage,
-            toStatus: nextStage,
-            performedBy: 'Authorized Officer',
-            performedByRole: task.assignedRole,
-            organization: 'GOVERNMENT_AUTHORITY',
-            timestamp: new Date().toISOString(),
-            remarks: remarks || `Completed task for ${task.currentStage}`,
-          },
-        ],
-      };
-      mockWorkflowState = mockWorkflowState.map((w) => (w.id === id ? updated : w));
-      return updated;
-    }
-
-    const res = await apiClient.post<any>(`/workflow/tasks/${id}/complete`, { remarks });
-    if (res?.id) return mapBackendToWorkflowTask(res);
-    if (res?.data?.id) return mapBackendToWorkflowTask(res.data);
-    return res;
+    return unwrap(await apiClient.post<any>(`/workflow/tasks/${id}/complete`, { remarks }));
   },
 
   async reject(id: string, remarks: string): Promise<WorkflowTask> {
-    if (USE_MOCKS) {
-      const task = mockWorkflowState.find((w) => w.id === id);
-      if (!task) throw new Error(`Workflow task ${id} not found`);
-      const updated: WorkflowTask = {
-        ...task,
-        status: 'REJECTED',
-        remarks: remarks || 'Rejected by Competent Authority',
-        history: [
-          ...task.history,
-          {
-            id: `h-${Date.now()}`,
-            workflowTaskId: id,
-            action: 'REJECTED',
-            fromStatus: task.currentStage,
-            toStatus: 'REJECTED',
-            performedBy: 'Authorized Officer',
-            performedByRole: task.assignedRole,
-            organization: 'GOVERNMENT_AUTHORITY',
-            timestamp: new Date().toISOString(),
-            remarks,
-          },
-        ],
-      };
-      mockWorkflowState = mockWorkflowState.map((w) => (w.id === id ? updated : w));
-      return updated;
-    }
-
-    const res = await apiClient.post<any>(`/workflow/tasks/${id}/reject`, { remarks });
-    if (res?.id) return mapBackendToWorkflowTask(res);
-    if (res?.data?.id) return mapBackendToWorkflowTask(res.data);
-    return res;
+    return unwrap(await apiClient.post<any>(`/workflow/tasks/${id}/reject`, { remarks }));
   },
 
   async putOnHold(id: string, remarks: string): Promise<WorkflowTask> {
-    if (USE_MOCKS) {
-      const task = mockWorkflowState.find((w) => w.id === id);
-      if (!task) throw new Error(`Workflow task ${id} not found`);
-      const updated: WorkflowTask = {
-        ...task,
-        status: 'ON_HOLD',
-        remarks: remarks || 'Placed on hold',
-        history: [
-          ...task.history,
-          {
-            id: `h-${Date.now()}`,
-            workflowTaskId: id,
-            action: 'HOLD',
-            fromStatus: task.currentStage,
-            toStatus: 'ON_HOLD',
-            performedBy: 'Authorized Officer',
-            performedByRole: task.assignedRole,
-            organization: 'GOVERNMENT_AUTHORITY',
-            timestamp: new Date().toISOString(),
-            remarks,
-          },
-        ],
-      };
-      mockWorkflowState = mockWorkflowState.map((w) => (w.id === id ? updated : w));
-      return updated;
-    }
-
-    const res = await apiClient.post<any>(`/workflow/tasks/${id}/hold`, { remarks });
-    if (res?.id) return mapBackendToWorkflowTask(res);
-    if (res?.data?.id) return mapBackendToWorkflowTask(res.data);
-    return res;
+    return unwrap(await apiClient.post<any>(`/workflow/tasks/${id}/hold`, { remarks }));
   },
 
   async reassign(
     id: string,
-    newOfficer: string,
+    newOfficerId: string,
     _newRole?: UserRole,
     _newOrg?: OrganizationType | string,
     remarks?: string,
   ): Promise<WorkflowTask> {
-    const res = await apiClient.patch<any>(`/workflow/tasks/${id}/reassign`, {
-      newOfficerId: newOfficer,
-      remarks,
-    });
-    if (res?.id) return mapBackendToWorkflowTask(res);
-    if (res?.data?.id) return mapBackendToWorkflowTask(res.data);
-    return res;
+    return unwrap(await apiClient.patch<any>(`/workflow/tasks/${id}/reassign`, { newOfficerId, remarks }));
   },
 
-  async addComment(id: string, comment: string): Promise<WorkflowTask> {
-    const res = await apiClient.post<any>(`/workflow/tasks/${id}/comments`, {
-      comment,
-      isInternalOnly: true,
-    });
-    return res;
+  /** Administrator assigns a queued (unassigned) task; a reason is required. */
+  async assignQueued(id: string, officerId: string, remarks: string): Promise<unknown> {
+    return apiClient.post<any>(`/workflow/tasks/${id}/assign`, { officerId, remarks });
+  },
+
+  async addComment(id: string, comment: string, isInternalOnly = true): Promise<unknown> {
+    return apiClient.post<any>(`/workflow/tasks/${id}/comments`, { comment, isInternalOnly });
   },
 };

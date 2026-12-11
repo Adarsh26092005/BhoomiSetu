@@ -13,6 +13,12 @@ import { UsersModule } from './users/users.module';
 import { ProjectsModule } from './projects/projects.module';
 import { ParcelsModule } from './parcels/parcels.module';
 import { WorkflowModule } from './workflow/workflow.module';
+import { DocumentsModule } from './documents/documents.module';
+import { AuditModule } from './audit/audit.module';
+import { CompensationModule } from './compensation/compensation.module';
+import { PossessionModule } from './possession/possession.module';
+import { RehabilitationModule } from './rehabilitation/rehabilitation.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 
@@ -33,6 +39,12 @@ import { RolesGuard } from './auth/guards/roles.guard';
     ProjectsModule,
     ParcelsModule,
     WorkflowModule,
+    DocumentsModule,
+    AuditModule,
+    CompensationModule,
+    PossessionModule,
+    RehabilitationModule,
+    NotificationsModule,
   ],
   providers: [
     {

@@ -167,7 +167,7 @@ export function DisbursementPanel({ record }: DisbursementPanelProps) {
                                     value={currentAmount}
                                     onChange={(e) => setDisburseAmount(Number(e.target.value))}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs font-mono font-bold text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs font-mono font-bold text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                                 <span className="text-[10px] text-ink-400">
                                     Format: {formatINR(currentAmount)}
@@ -181,7 +181,7 @@ export function DisbursementPanel({ record }: DisbursementPanelProps) {
                                     value={txnRef}
                                     onChange={(e) => setTxnRef(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs font-mono text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs font-mono text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -192,7 +192,7 @@ export function DisbursementPanel({ record }: DisbursementPanelProps) {
                                     onChange={(e) => setRemarks(e.target.value)}
                                     placeholder="Enter treasury voucher number or batch disbursement details..."
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

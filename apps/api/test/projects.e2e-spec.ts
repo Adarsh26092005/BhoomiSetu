@@ -200,6 +200,14 @@ describe('Projects Management Module (e2e)', () => {
 
     const mockPrismaService = {
       user: {
+        // Routing lookup: a Land Acquisition Officer serving Kolar.
+        findFirst: jest.fn().mockImplementation(({ where }) =>
+          Promise.resolve(
+            where?.role === UserRole.LAND_ACQUISITION_OFFICER
+              ? { id: 'usr-lao-kolar', fullName: 'Kolar LAO', role: where.role, organizationId: 'org-dist-kolar', isActive: true }
+              : null,
+          ),
+        ),
         findUnique: jest.fn().mockImplementation(({ where: { id, email } }) => {
           let u: any = null;
           if (id) {
@@ -234,6 +242,25 @@ describe('Projects Management Module (e2e)', () => {
         findUnique: jest.fn().mockImplementation(({ where: { id } }) => {
           return Promise.resolve(orgsDb.get(id) || null);
         }),
+      },
+      // Workflow routing: submission routes a scrutiny task to an officer of
+      // the project's district before the status may change.
+      workflowTask: {
+        findMany: jest.fn().mockResolvedValue([]),
+        create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: 'task-e2e-1', ...data })),
+        update: jest.fn().mockImplementation(({ where: { id }, data }) => Promise.resolve({ id, ...data })),
+      },
+      notification: {
+        create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: 'note-e2e-1', ...data })),
+      },
+      // Phase B: submission records written in the same transaction as the move.
+      projectSubmission: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: 'sub-e2e-1', ...data })),
+        update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+      },
+      document: {
+        findMany: jest.fn().mockResolvedValue([]),
       },
       project: {
         findUnique: jest.fn().mockImplementation(({ where: { id, code } }) => {
@@ -364,6 +391,18 @@ describe('Projects Management Module (e2e)', () => {
         findMany: jest.fn().mockImplementation(() => Promise.resolve(auditLogs)),
       },
     };
+    const mockProjects = mockPrismaService.project as any;
+    // Conditional move (optimistic lock) and re-read used by updateStatus.
+    mockProjects.updateMany = jest.fn().mockImplementation(({ where, data }) => {
+      const project = projectsDb.get(where.id);
+      if (!project || (where.status && project.status !== where.status)) return Promise.resolve({ count: 0 });
+      const updated = { ...project, ...data, updatedAt: new Date() };
+      projectsDb.set(updated.id, updated);
+      projectsDb.set(updated.code, updated);
+      return Promise.resolve({ count: 1 });
+    });
+    mockProjects.findUniqueOrThrow = jest.fn().mockImplementation((args) => mockProjects.findUnique(args));
+    (mockPrismaService as any).$transaction = jest.fn((cb) => cb(mockPrismaService));
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],

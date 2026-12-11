@@ -116,7 +116,7 @@ export function RelocationProgressPanel({ record }: RelocationProgressPanelProps
 
                 <div>
                     <dt className="text-ink-400 font-medium text-[11px]">Resettlement Site Reference</dt>
-                    <dd className="font-mono font-bold text-terracotta-700 mt-0.5 flex items-center gap-1">
+                    <dd className="font-mono font-bold text-brand-700 mt-0.5 flex items-center gap-1">
                         <Home className="h-3.5 w-3.5" />
                         <span>{record.resettlementSite?.siteReference ?? 'None Allocated'}</span>
                     </dd>
@@ -191,7 +191,7 @@ export function RelocationProgressPanel({ record }: RelocationProgressPanelProps
                                     value={relocationDate}
                                     onChange={(e) => setRelocationDate(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -202,7 +202,7 @@ export function RelocationProgressPanel({ record }: RelocationProgressPanelProps
                                     value={siteRef}
                                     onChange={(e) => setSiteRef(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -213,7 +213,7 @@ export function RelocationProgressPanel({ record }: RelocationProgressPanelProps
                                     value={location}
                                     onChange={(e) => setLocation(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -224,7 +224,7 @@ export function RelocationProgressPanel({ record }: RelocationProgressPanelProps
                                     onChange={(e) => setScheduleRemarks(e.target.value)}
                                     placeholder="Enter transport vehicle allocation or transit support notes..."
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -264,7 +264,7 @@ export function RelocationProgressPanel({ record }: RelocationProgressPanelProps
                                     value={completionDate}
                                     onChange={(e) => setCompletionDate(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -275,7 +275,7 @@ export function RelocationProgressPanel({ record }: RelocationProgressPanelProps
                                     onChange={(e) => setCompleteRemarks(e.target.value)}
                                     rows={3}
                                     required
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

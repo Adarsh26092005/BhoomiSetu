@@ -383,7 +383,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
               {project.code}
             </span>
             <StatusBadge status={project.status} />
-            <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[11px] font-bold text-terracotta-800 border border-terracotta-200">
+            <span className="rounded bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-800 border border-brand-200">
               {project.category.replace('_', ' ')}
             </span>
           </div>
@@ -399,7 +399,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+              <MapPin className="h-3.5 w-3.5 text-brand-600" />
               <span>
                 {project.districts.join(', ')}, {project.state}
               </span>
@@ -419,9 +419,9 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
             variant="outline"
             size="sm"
             onClick={() => navigate(`${ROUTES.parcels}?projectId=${project.id}`)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 hover:text-terracotta-900 border-terracotta-200 bg-terracotta-50/50"
+            className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-900 border-brand-200 bg-brand-50/50"
           >
-            <Layers className="h-3.5 w-3.5 text-terracotta-600" />
+            <Layers className="h-3.5 w-3.5 text-brand-600" />
             <span>View Parcels ({project.parcelCount})</span>
           </Button>
 
@@ -430,9 +430,9 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
             variant="outline"
             size="sm"
             onClick={() => navigate(`${ROUTES.gis}?projectId=${project.id}`)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50"
+            className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50"
           >
-            <Map className="h-3.5 w-3.5 text-terracotta-600" />
+            <Map className="h-3.5 w-3.5 text-brand-600" />
             <span>View on GIS</span>
           </Button>
 
@@ -463,9 +463,9 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
             variant="outline"
             size="sm"
             onClick={() => navigate(`${ROUTES.possession}?projectId=${project.id}`)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50"
+            className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50"
           >
-            <Flag className="h-3.5 w-3.5 text-terracotta-600" />
+            <Flag className="h-3.5 w-3.5 text-brand-600" />
             <span>Possession</span>
           </Button>
 
@@ -476,7 +476,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
             onClick={() => navigate(`${ROUTES.rehabilitation}?projectId=${project.id}`)}
             className="flex items-center gap-1.5 text-xs font-semibold text-ink-800 border-ink-300 bg-ink-100"
           >
-            <HeartHandshake className="h-3.5 w-3.5 text-terracotta-600" />
+            <HeartHandshake className="h-3.5 w-3.5 text-brand-600" />
             <span>R&R</span>
           </Button>
         </div>
@@ -488,7 +488,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
           <div className="relative w-full max-w-lg bg-paper rounded-xl border border-ink-200 shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-ink-200 bg-ink-50/70">
               <div className="flex items-center gap-2">
-                <GitBranch className="h-4 w-4 text-terracotta-600" />
+                <GitBranch className="h-4 w-4 text-brand-600" />
                 <h3 className="text-sm font-bold text-ink-900">Transition Project Statutory Stage</h3>
               </div>
               <button
@@ -520,7 +520,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value as ProjectStatus)}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                   required
                 >
                   {possibleTransitions.map((s) => (
@@ -566,7 +566,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
                   placeholder="Official administrative endorsement remarks or gazette reference..."
-                  className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none"
+                  className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none"
                 />
               </div>
 

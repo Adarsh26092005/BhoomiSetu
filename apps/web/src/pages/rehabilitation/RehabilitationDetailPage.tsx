@@ -1,3 +1,6 @@
+import { RequestErrorState } from '@/components/ui/data-state'
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
+import { ActionUnavailable } from '@/components/ui/data-state'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, HeartHandshake, Loader2 } from 'lucide-react'
 import { useRAndRCase } from '@/hooks/use-rehabilitation'
@@ -27,15 +30,19 @@ import { Button } from '@/components/ui/button'
 export function RehabilitationDetailPage() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
-    const { data: record, isLoading } = useRAndRCase(id)
+    const { data: record, isLoading, isError, error, refetch } = useRAndRCase(id)
 
     if (isLoading) {
         return (
             <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-                <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
                 <p className="text-xs font-semibold">Loading Statutory R&R Dossier...</p>
             </div>
         )
+    }
+
+    if (isError && (error as { statusCode?: number } | null)?.statusCode !== 404) {
+        return <RequestErrorState error={error} notFoundTitle="R&R case not found" onRetry={() => void refetch()} />
     }
 
     if (!record) {
@@ -79,12 +86,18 @@ export function RehabilitationDetailPage() {
                 {/* Left 8 Cols: Household, Eligibility, Entitlements, Benefits, Relocation, Verification, Completion, Timeline, Remarks */}
                 <div className="space-y-6 lg:col-span-8">
                     <AffectedHouseholdCard household={record.household} />
-                    <RAndREligibilityPanel record={record} />
+                    {SERVER_WRITES_ENABLED && <RAndREligibilityPanel record={record} />}
                     <RAndREntitlementPanel record={record} />
                     <RAndRBenefitsPanel record={record} />
-                    <RelocationProgressPanel record={record} />
-                    <PostRelocationVerificationPanel record={record} />
-                    <RAndRCompletionPanel record={record} />
+                    {SERVER_WRITES_ENABLED ? (
+                        <>
+                            <RelocationProgressPanel record={record} />
+                            <PostRelocationVerificationPanel record={record} />
+                            <RAndRCompletionPanel record={record} />
+                        </>
+                    ) : (
+                        <ActionUnavailable action="Eligibility review, relocation, verification and case completion" module="R&R" />
+                    )}
                     <RAndRTimeline timeline={record.timeline} />
                     <RAndRRemarks rAndRCaseId={record.id} remarks={record.remarksList} />
                 </div>

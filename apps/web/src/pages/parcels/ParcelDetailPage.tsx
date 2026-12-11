@@ -19,7 +19,7 @@ export function ParcelDetailPage() {
     if (isLoading) {
         return (
             <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-                <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
                 <p className="text-xs font-semibold">Loading Cadastral Parcel Dossier...</p>
             </div>
         )

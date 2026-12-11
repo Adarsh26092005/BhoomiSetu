@@ -55,7 +55,7 @@ export function GisToolbar({
         <header className="rounded-xl border border-ink-200 bg-paper p-3 sm:p-4 shadow-xs flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Title & Coordinate Viewport Indicator */}
             <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-terracotta-700 text-paper shadow-xs shrink-0">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-700 text-paper shadow-xs shrink-0">
                     <Map className="h-5 w-5" />
                 </div>
                 <div>
@@ -63,13 +63,13 @@ export function GisToolbar({
                         <h1 className="text-sm sm:text-base font-bold text-ink-900 leading-tight">
                             GIS Cadastral Map & Spatial Intelligence
                         </h1>
-                        <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[10px] font-bold text-terracotta-800 border border-terracotta-200 uppercase tracking-wider hidden sm:inline-block">
+                        <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-800 border border-brand-200 uppercase tracking-wider hidden sm:inline-block">
                             National Land Registry
                         </span>
                     </div>
                     <div className="flex items-center gap-2 text-[11px] text-ink-500 font-mono mt-0.5">
                         <span className="flex items-center gap-1">
-                            <Navigation className="h-3 w-3 text-terracotta-600" />
+                            <Navigation className="h-3 w-3 text-brand-600" />
                             <span>{viewport.lat.toFixed(4)}° N, {viewport.lng.toFixed(4)}° E</span>
                         </span>
                         <span>•</span>

@@ -11,7 +11,7 @@ export function AnalyticsMapPreview() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-ink-100 pb-3">
                 <div className="space-y-0.5">
                     <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                        <Map className="h-4 w-4 text-terracotta-600" />
+                        <Map className="h-4 w-4 text-brand-600" />
                         <span>Spatial Cadastral Intelligence & PostGIS Vector Preview</span>
                     </h3>
                     <p className="text-[11px] text-ink-500">
@@ -50,7 +50,7 @@ export function AnalyticsMapPreview() {
 
                 <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-700/80 z-10 text-[11px] text-slate-300">
                     <div className="flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-terracotta-400" />
+                        <MapPin className="h-3.5 w-3.5 text-brand-400" />
                         <span>Karnataka, Haryana, Telangana, Gujarat, TN, Rajasthan</span>
                     </div>
                     <div className="flex items-center gap-1.5">

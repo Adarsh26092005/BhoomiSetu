@@ -14,12 +14,23 @@ const prisma = new PrismaClient();
 const BCRYPT_SALT_ROUNDS = 12;
 const DEFAULT_DEV_PASSWORD = process.env.SEED_DEFAULT_PASSWORD || 'DevAdmin@NLAMS2026!';
 
+/**
+ * SAFETY CONTRACT (see docs/audit/AUTH_LOGIN_ROOT_CAUSE.md, RC3)
+ * - Refuses to run when NODE_ENV=production.
+ * - Accounts, organisations and super-admin assignments are CREATE-ONLY:
+ *   re-running the seed never changes an existing password, isActive flag,
+ *   role, organisation or approval state. Running it twice is a no-op for them.
+ * - All seeded people and organisations are synthetic development data.
+ */
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_SEED_IN_PRODUCTION !== 'true') {
+    throw new Error('Refusing to seed: NODE_ENV=production. Demo seed data must never be loaded into production.');
+  }
   console.log('🌱 Starting NLAMS Development Database Seeding (DEVELOPMENT ONLY)...');
 
   const defaultPasswordHash = await bcrypt.hash(DEFAULT_DEV_PASSWORD, BCRYPT_SALT_ROUNDS);
-  const kaAdminPasswordHash = await bcrypt.hash('NLAMS@KA2026#Admin', BCRYPT_SALT_ROUNDS);
-  const mhAdminPasswordHash = await bcrypt.hash('NLAMS@MH2026#Admin', BCRYPT_SALT_ROUNDS);
+  const kaAdminPasswordHash = await bcrypt.hash(process.env.SEED_KA_ADMIN_PASSWORD || 'NLAMS@KA2026#Admin', BCRYPT_SALT_ROUNDS);
+  const mhAdminPasswordHash = await bcrypt.hash(process.env.SEED_MH_ADMIN_PASSWORD || 'NLAMS@MH2026#Admin', BCRYPT_SALT_ROUNDS);
 
   // ============================================================================
   // 1. Create Core Administrative Organizations
@@ -197,16 +208,7 @@ async function main() {
   // ============================================================================
   const kaSuperAdmin = await prisma.user.upsert({
     where: { email: 'ka.superadmin@nlams.gov.in' },
-    update: {
-      fullName: 'Karnataka Area Super Admin',
-      phone: '+91-9000000001',
-      role: UserRole.SUPER_ADMIN,
-      accountType: AccountType.GOVERNMENT_OFFICER,
-      designation: 'Super Admin',
-      organizationId: stateAuthorityKarnataka.id,
-      passwordHash: kaAdminPasswordHash,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'u1000000-0000-4000-a000-000000000091',
       email: 'ka.superadmin@nlams.gov.in',
@@ -225,14 +227,7 @@ async function main() {
     where: { userId: kaSuperAdmin.id, administrativeAreaId: karnatakaArea.id },
   });
   if (existingKaAssignment) {
-    await prisma.superAdminAssignment.update({
-      where: { id: existingKaAssignment.id },
-      data: {
-        jurisdictionLevel: AdminJurisdictionLevel.STATE_AREA,
-        isPrimary: true,
-        isActive: true,
-      },
-    });
+    // Existing assignment is left exactly as an administrator configured it.
   } else {
     await prisma.superAdminAssignment.create({
       data: {
@@ -248,16 +243,7 @@ async function main() {
 
   const mhSuperAdmin = await prisma.user.upsert({
     where: { email: 'mh.superadmin@nlams.gov.in' },
-    update: {
-      fullName: 'Maharashtra Area Super Admin',
-      phone: '+91-9000000002',
-      role: UserRole.SUPER_ADMIN,
-      accountType: AccountType.GOVERNMENT_OFFICER,
-      designation: 'Super Admin',
-      organizationId: stateAuthorityMaha.id,
-      passwordHash: mhAdminPasswordHash,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'u1000000-0000-4000-a000-000000000092',
       email: 'mh.superadmin@nlams.gov.in',
@@ -276,14 +262,7 @@ async function main() {
     where: { userId: mhSuperAdmin.id, administrativeAreaId: maharashtraArea.id },
   });
   if (existingMhAssignment) {
-    await prisma.superAdminAssignment.update({
-      where: { id: existingMhAssignment.id },
-      data: {
-        jurisdictionLevel: AdminJurisdictionLevel.STATE_AREA,
-        isPrimary: true,
-        isActive: true,
-      },
-    });
+    // Existing assignment is left exactly as an administrator configured it.
   } else {
     await prisma.superAdminAssignment.create({
       data: {
@@ -410,15 +389,7 @@ async function main() {
       organizationId: centralMinistry.id,
     },
     // Karnataka Regional Officers
-    {
-      id: 'u1000000-0000-4000-a000-000000000021',
-      email: 'ka.pia.officer@nlams.gov.in',
-      fullName: 'Karnataka PIA Project Director (Dev)',
-      phone: '+91-9800000021',
-      role: UserRole.PROJECT_IMPLEMENTING_AGENCY,
-      designation: 'Executive Director (Projects - KRDCL)',
-      organizationId: districtAuthorityBlr.id,
-    },
+    // ka.pia.officer@nlams.gov.in is created by demo-seed.ts in its PIA organisation.
     {
       id: 'u1000000-0000-4000-a000-000000000022',
       email: 'ka.lao.officer@nlams.gov.in',
@@ -496,15 +467,7 @@ async function main() {
   for (const user of seedUsers) {
     const createdUser = await prisma.user.upsert({
       where: { email: user.email },
-      update: {
-        fullName: user.fullName,
-        phone: user.phone,
-        role: user.role,
-        designation: user.designation,
-        organizationId: user.organizationId,
-        passwordHash: defaultPasswordHash,
-        isActive: true,
-      },
+      update: {},
       create: {
         id: user.id,
         email: user.email,
@@ -512,6 +475,10 @@ async function main() {
         fullName: user.fullName,
         phone: user.phone,
         role: user.role,
+        accountType:
+          user.role === UserRole.PROJECT_IMPLEMENTING_AGENCY
+            ? AccountType.PIA_USER
+            : AccountType.GOVERNMENT_OFFICER,
         designation: user.designation,
         organizationId: user.organizationId,
         isActive: true,
@@ -524,15 +491,7 @@ async function main() {
         where: { userId: createdUser.id },
       });
       if (existingCentralAssignment) {
-        await prisma.superAdminAssignment.update({
-          where: { id: existingCentralAssignment.id },
-          data: {
-            jurisdictionLevel: AdminJurisdictionLevel.CENTRAL,
-            administrativeAreaId: null,
-            isPrimary: true,
-            isActive: true,
-          },
-        });
+        // Existing assignment is left exactly as an administrator configured it.
       } else {
         await prisma.superAdminAssignment.create({
           data: {

@@ -9,80 +9,135 @@ import {
   Wallet,
   ClipboardCheck,
   Home,
-  Sparkles,
   BarChart3,
   Bell,
   ShieldCheck,
-  Settings,
+  UserCircle2,
   Building2,
   UserCheck2,
   Users,
 } from 'lucide-react';
 import { ROUTES } from './routes';
+import type { UserRole } from '@/types';
 
 export interface NavItem {
   label: string;
+  /** Label used for implementing-agency (PIA) users, where the wording differs. */
+  piaLabel?: string;
   path: string;
   icon: LucideIcon;
-  badge?: string;
-  roles?: string[];
+  /** Roles that see this entry. Omitted = every signed-in role. */
+  roles?: UserRole[];
+  /** Hide from implementing-agency users. */
+  hideForPia?: boolean;
+  /** Which live counter to show next to the entry, if any. */
+  counter?: 'pendingApprovals' | 'unreadNotifications' | 'myOpenTasks';
 }
 
-export const ADMIN_NAV: NavItem[] = [
+export interface NavGroup {
+  label: string;
+  piaLabel?: string;
+  items: NavItem[];
+}
+
+const GOVT_OPERATIONS: UserRole[] = [
+  'SUPER_ADMIN',
+  'CENTRAL_OFFICER',
+  'STATE_OFFICER',
+  'DISTRICT_OFFICER',
+  'LAND_ACQUISITION_OFFICER',
+  'SURVEY_OFFICER',
+  'REVENUE_OFFICER',
+  'VERIFICATION_OFFICER',
+  'FINANCE_OFFICER',
+  'R_AND_R_OFFICER',
+  'VIEWER',
+];
+
+/**
+ * Menu visibility is a convenience only: every page's data comes from
+ * jurisdiction-scoped APIs, and the server rejects anything the role may not do.
+ */
+export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Organizations',
-    path: ROUTES.organizations,
-    icon: Building2,
-    roles: ['SUPER_ADMIN'],
+    label: 'Overview',
+    items: [{ label: 'Dashboard', path: ROUTES.dashboard, icon: LayoutGrid }],
   },
   {
-    label: 'Approvals & History',
-    path: ROUTES.piaApprovals,
-    icon: UserCheck2,
-    badge: 'Queue',
-    roles: ['SUPER_ADMIN'],
+    label: 'Land acquisition',
+    piaLabel: 'My acquisitions',
+    items: [
+      { label: 'Projects', piaLabel: 'My projects', path: ROUTES.projects, icon: Landmark },
+      { label: 'Land parcels', path: ROUTES.parcels, icon: MapPinned },
+      { label: 'GIS cadastre', path: ROUTES.gis, icon: Map },
+      { label: 'Documents', piaLabel: 'Project documents', path: ROUTES.documents, icon: FileStack },
+      {
+        label: 'Workflow & approvals',
+        piaLabel: 'Approval status',
+        path: ROUTES.workflow,
+        icon: GitBranch,
+        counter: 'myOpenTasks',
+      },
+    ],
   },
   {
-    label: 'Users Directory',
-    path: ROUTES.users,
-    icon: Users,
-    roles: ['SUPER_ADMIN', 'CENTRAL_OFFICER', 'STATE_OFFICER'],
+    label: 'Award & resettlement',
+    piaLabel: 'Award status',
+    items: [
+      { label: 'Compensation', piaLabel: 'Compensation status', path: ROUTES.compensation, icon: Wallet },
+      { label: 'Possession', piaLabel: 'Possession status', path: ROUTES.possession, icon: ClipboardCheck },
+      { label: 'Rehabilitation (R&R)', path: ROUTES.rehabilitation, icon: Home, hideForPia: true },
+    ],
+  },
+  {
+    label: 'Insight & compliance',
+    piaLabel: 'Account',
+    items: [
+      { label: 'Analytics (prototype)', path: ROUTES.analytics, icon: BarChart3, roles: GOVT_OPERATIONS },
+      { label: 'Notifications', path: ROUTES.notifications, icon: Bell, counter: 'unreadNotifications' },
+      { label: 'Audit trail', piaLabel: 'Activity history', path: ROUTES.audit, icon: ShieldCheck },
+      { label: 'My account', path: ROUTES.settings, icon: UserCircle2 },
+    ],
+  },
+  {
+    label: 'Administration',
+    items: [
+      { label: 'Organisations', path: ROUTES.organizations, icon: Building2, roles: ['SUPER_ADMIN'] },
+      {
+        label: 'Access requests',
+        path: ROUTES.piaApprovals,
+        icon: UserCheck2,
+        roles: ['SUPER_ADMIN'],
+        counter: 'pendingApprovals',
+      },
+      { label: 'Users', path: ROUTES.users, icon: Users, roles: ['SUPER_ADMIN', 'CENTRAL_OFFICER', 'STATE_OFFICER'] },
+    ],
   },
 ];
 
-export const PRIMARY_NAV: NavItem[] = [
-  { label: 'Overview', path: ROUTES.dashboard, icon: LayoutGrid },
-  { label: 'Projects', path: ROUTES.projects, icon: Landmark },
-  { label: 'Land Parcels', path: ROUTES.parcels, icon: MapPinned },
-  { label: 'GIS Cadastre', path: ROUTES.gis, icon: Map },
-  { label: 'Documents', path: ROUTES.documents, icon: FileStack },
-  { label: 'Workflow & Approvals', path: ROUTES.workflow, icon: GitBranch },
-  { label: 'Compensation', path: ROUTES.compensation, icon: Wallet },
-  { label: 'Possession', path: ROUTES.possession, icon: ClipboardCheck },
-  { label: 'Rehabilitation & R&R', path: ROUTES.rehabilitation, icon: Home },
-  { label: 'AI Assistant', path: ROUTES.aiAssistant, icon: Sparkles, badge: 'AI' },
-];
+export function visibleNav(role: UserRole | undefined, isPia: boolean): NavGroup[] {
+  return NAV_GROUPS.map((g) => ({
+    ...g,
+    label: isPia && g.piaLabel ? g.piaLabel : g.label,
+    items: g.items
+      .filter((i) => !(isPia && i.hideForPia))
+      .filter((i) => !i.roles || (role && i.roles.includes(role)))
+      .map((i) => ({ ...i, label: isPia && i.piaLabel ? i.piaLabel : i.label })),
+  })).filter((g) => g.items.length > 0);
+}
 
-export const PIA_PRIMARY_NAV: NavItem[] = [
-  { label: 'Overview', path: ROUTES.dashboard, icon: LayoutGrid },
-  { label: 'My Projects', path: ROUTES.projects, icon: Landmark },
-  { label: 'Land Parcels', path: ROUTES.parcels, icon: MapPinned },
-  { label: 'GIS Cadastre', path: ROUTES.gis, icon: Map },
-  { label: 'Project Documents', path: ROUTES.documents, icon: FileStack },
-  { label: 'Approval Status', path: ROUTES.workflow, icon: GitBranch },
-  { label: 'Compensation Status', path: ROUTES.compensation, icon: Wallet },
-  { label: 'Possession Status', path: ROUTES.possession, icon: ClipboardCheck },
-  { label: 'AI Assistant', path: ROUTES.aiAssistant, icon: Sparkles, badge: 'AI' },
-];
-
-export const SECONDARY_NAV: NavItem[] = [
-  { label: 'Analytics & Reports', path: ROUTES.analytics, icon: BarChart3 },
-  { label: 'Notifications', path: ROUTES.notifications, icon: Bell, badge: '4' },
-  { label: 'Audit Trail', path: ROUTES.audit, icon: ShieldCheck },
-  { label: 'Settings', path: ROUTES.settings, icon: Settings },
-];
-
-export const PIA_SECONDARY_NAV: NavItem[] = [
-  { label: 'Notifications', path: ROUTES.notifications, icon: Bell },
-  { label: 'Organization Profile', path: ROUTES.settings, icon: Settings },
-];
+/** Human-readable role names for headers, badges and dashboards. */
+export const ROLE_LABELS: Record<UserRole, string> = {
+  SUPER_ADMIN: 'Super Administrator',
+  CENTRAL_OFFICER: 'Central Officer',
+  STATE_OFFICER: 'State Officer',
+  DISTRICT_OFFICER: 'District Officer',
+  PROJECT_IMPLEMENTING_AGENCY: 'Implementing Agency',
+  LAND_ACQUISITION_OFFICER: 'Land Acquisition Officer',
+  SURVEY_OFFICER: 'Survey Officer',
+  REVENUE_OFFICER: 'Revenue Officer',
+  VERIFICATION_OFFICER: 'Verification Officer',
+  FINANCE_OFFICER: 'Finance Officer',
+  R_AND_R_OFFICER: 'R&R Officer',
+  VIEWER: 'Viewer (read-only)',
+};

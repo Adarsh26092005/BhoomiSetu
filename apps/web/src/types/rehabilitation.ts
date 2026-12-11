@@ -141,6 +141,12 @@ export interface RAndRRemark {
 
 export interface RAndRCase {
     id: string
+    caseNumber?: string
+    completionPercentage?: number
+    benefitsApprovedInr?: number
+    benefitsDeliveredInr?: number
+    /** Seeded demo record (metadata carries the DEMO / ILLUSTRATIVE disclaimer). */
+    isSynthetic?: boolean
     projectId: string
     projectName: string
     projectCode: string

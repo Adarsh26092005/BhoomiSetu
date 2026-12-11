@@ -95,7 +95,7 @@ export function ParcelsPage() {
     if (isLoading) {
         return (
             <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-                <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
                 <p className="text-xs font-semibold">Loading Cadastral Land Parcel Register...</p>
             </div>
         )
@@ -111,7 +111,7 @@ export function ParcelsPage() {
                             <div className="flex h-7 w-7 items-center justify-center rounded bg-ink-900 text-paper">
                                 <Layers className="h-4 w-4" />
                             </div>
-                            <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[10px] font-bold text-terracotta-800 border border-terracotta-200 uppercase tracking-wider">
+                            <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-800 border border-brand-200 uppercase tracking-wider">
                                 CADASTRAL & REVENUE REGISTER
                             </span>
                         </div>
@@ -136,8 +136,8 @@ export function ParcelsPage() {
                         <Layers className="h-3.5 w-3.5 text-ink-600" />
                         <span>Enrolled Plots: {totalCount}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-terracotta-50 px-2.5 py-1 text-xs font-semibold text-terracotta-900 border border-terracotta-200">
-                        <MapPin className="h-3.5 w-3.5 text-terracotta-700" />
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-900 border border-brand-200">
+                        <MapPin className="h-3.5 w-3.5 text-brand-700" />
                         <span>Survey Area: {formatArea(totalAreaHa)}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-signal-50 px-2.5 py-1 text-xs font-semibold text-signal-900 border border-signal-200">

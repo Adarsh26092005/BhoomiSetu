@@ -22,16 +22,13 @@ export function LandingPage() {
       {/* Top Sovereign Bar */}
       <div className="bg-ink-900 text-paper px-4 py-2 text-xs flex items-center justify-between border-b border-ink-800">
         <div className="flex items-center gap-2">
-          <span className="font-bold tracking-wider text-[11px] text-terracotta-400">
+          <span className="font-bold tracking-wider text-[11px] text-brand-400">
             भारत सरकार | GOVERNMENT OF INDIA
           </span>
           <span className="hidden sm:inline text-ink-400">•</span>
           <span className="hidden sm:inline text-ink-300">
             Ministry of Rural Development & Department of Land Resources
           </span>
-        </div>
-        <div className="flex items-center gap-3 text-[11px] text-ink-300">
-          <span>SIH 2026 (SIH26016)</span>
         </div>
       </div>
 
@@ -45,7 +42,7 @@ export function LandingPage() {
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-extrabold tracking-tight text-ink-900">NLAMS</span>
-                <span className="rounded bg-terracotta-50 px-1.5 py-0.2 text-[10px] font-bold text-terracotta-700 border border-terracotta-200">
+                <span className="rounded bg-brand-50 px-1.5 py-0.2 text-[10px] font-bold text-brand-700 border border-brand-200">
                   NATIONAL PORTAL
                 </span>
               </div>
@@ -96,8 +93,8 @@ export function LandingPage() {
         <section className="relative overflow-hidden border-b border-ink-200 bg-gradient-to-b from-ink-50/60 to-paper py-12 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-terracotta-200 bg-terracotta-50 px-3 py-1 text-xs font-semibold text-terracotta-800">
-                <Sparkles className="h-3.5 w-3.5 text-terracotta-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
+                <Sparkles className="h-3.5 w-3.5 text-brand-600" />
                 <span>LARR Act 2013 & Direct Benefit Transfer Compliant</span>
               </div>
 
@@ -114,7 +111,7 @@ export function LandingPage() {
             <div className="mt-12 pt-8 border-t border-ink-200">
               <div className="mb-6 space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-widest text-terracotta-700">
+                  <span className="text-xs font-bold uppercase tracking-widest text-brand-700">
                     ACCESS NLAMS
                   </span>
                   <span className="h-px flex-1 bg-ink-200" />
@@ -129,13 +126,13 @@ export function LandingPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {/* 1. Government Officer Card */}
-                <div className="rounded-xl border border-terracotta-200 bg-gradient-to-br from-paper to-terracotta-50/40 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+                <div className="rounded-xl border border-brand-200 bg-gradient-to-br from-paper to-brand-50/40 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-terracotta-700 text-paper font-bold shadow-xs">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-700 text-paper font-bold shadow-xs">
                         <Shield className="h-6 w-6" />
                       </div>
-                      <span className="rounded-full bg-terracotta-100 px-2.5 py-0.5 text-[10px] font-bold text-terracotta-800 border border-terracotta-300">
+                      <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-[10px] font-bold text-brand-800 border border-brand-300">
                         GOVERNMENT
                       </span>
                     </div>
@@ -149,15 +146,15 @@ export function LandingPage() {
 
                     <div className="text-[11px] text-ink-500 space-y-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-terracotta-600" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
                         <span>Statutory Scrutiny & Approvals</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-terracotta-600" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
                         <span>Cadastral Survey & Title Verification</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-terracotta-600" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
                         <span>Award Declaration & DBT Disbursement</span>
                       </div>
                     </div>
@@ -168,7 +165,7 @@ export function LandingPage() {
                       variant="primary"
                       size="md"
                       onClick={() => navigate(ROUTES.loginOfficer)}
-                      className="w-full flex items-center justify-center gap-2 text-xs font-semibold bg-terracotta-700 hover:bg-terracotta-800"
+                      className="w-full flex items-center justify-center gap-2 text-xs font-semibold bg-brand-700 hover:bg-brand-800"
                     >
                       <span>Sign In as Government Officer</span>
                       <ArrowRight className="h-4 w-4" />
@@ -177,7 +174,7 @@ export function LandingPage() {
                       <button
                         type="button"
                         onClick={() => navigate(ROUTES.registerOfficer)}
-                        className="text-[11px] font-semibold text-terracotta-700 hover:underline"
+                        className="text-[11px] font-semibold text-brand-700 hover:underline"
                       >
                         Request Officer Access →
                       </button>
@@ -302,7 +299,7 @@ export function LandingPage() {
             <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-lg border border-ink-200 bg-paper p-5 shadow-xs">
                 <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-100 text-ink-800 mb-3">
-                  <Building2 className="h-5 w-5 text-terracotta-600" />
+                  <Building2 className="h-5 w-5 text-brand-600" />
                 </div>
                 <h3 className="text-sm font-bold text-ink-900">17-Stage Lifecycle</h3>
                 <p className="mt-1 text-xs text-ink-500">
@@ -312,7 +309,7 @@ export function LandingPage() {
 
               <div className="rounded-lg border border-ink-200 bg-paper p-5 shadow-xs">
                 <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-100 text-ink-800 mb-3">
-                  <MapPin className="h-5 w-5 text-terracotta-600" />
+                  <MapPin className="h-5 w-5 text-brand-600" />
                 </div>
                 <h3 className="text-sm font-bold text-ink-900">GIS Cadastral Mapping</h3>
                 <p className="mt-1 text-xs text-ink-500">
@@ -322,7 +319,7 @@ export function LandingPage() {
 
               <div className="rounded-lg border border-ink-200 bg-paper p-5 shadow-xs">
                 <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-100 text-ink-800 mb-3">
-                  <Shield className="h-5 w-5 text-terracotta-600" />
+                  <Shield className="h-5 w-5 text-brand-600" />
                 </div>
                 <h3 className="text-sm font-bold text-ink-900">12 Role RBAC & Audit</h3>
                 <p className="mt-1 text-xs text-ink-500">
@@ -332,7 +329,7 @@ export function LandingPage() {
 
               <div className="rounded-lg border border-ink-200 bg-paper p-5 shadow-xs">
                 <div className="flex h-9 w-9 items-center justify-center rounded-md bg-ink-100 text-ink-800 mb-3">
-                  <Sparkles className="h-5 w-5 text-terracotta-600" />
+                  <Sparkles className="h-5 w-5 text-brand-600" />
                 </div>
                 <h3 className="text-sm font-bold text-ink-900">AI Delay Prediction</h3>
                 <p className="mt-1 text-xs text-ink-500">
@@ -347,7 +344,7 @@ export function LandingPage() {
       {/* Portal Footer */}
       <footer className="border-t border-ink-200 bg-ink-50 py-8 text-xs text-ink-500">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 National Land Acquisition & Management System (NLAMS) • SIH26016</p>
+          <p>© 2026 National Land Acquisition & Management System (NLAMS)</p>
           <p className="flex items-center gap-1">
             <Globe className="h-3.5 w-3.5 text-ink-400" />
             <span>Designed for National Infrastructure & Sovereign Development</span>

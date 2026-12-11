@@ -22,7 +22,7 @@ export function AcquisitionTrendChart({ data }: AcquisitionTrendChartProps) {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-ink-100 pb-3">
                 <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                        <TrendingUp className="h-4 w-4 text-terracotta-600" />
+                        <TrendingUp className="h-4 w-4 text-brand-600" />
                         <h3 className="text-sm font-bold text-ink-900">
                             National Land Acquisition & Handover Velocity
                         </h3>

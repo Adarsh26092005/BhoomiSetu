@@ -1,3 +1,4 @@
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
 import * as React from 'react'
 import { FileText, Send, CheckCircle2, Calendar, Loader2 } from 'lucide-react'
 import type { PossessionRecord } from '@/types'
@@ -61,7 +62,7 @@ export function PossessionNoticeCard({ record }: PossessionNoticeCardProps) {
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-terracotta-600" />
+                    <FileText className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Form 21 Statutory Possession Notice
                     </h3>
@@ -105,7 +106,7 @@ export function PossessionNoticeCard({ record }: PossessionNoticeCardProps) {
 
             {/* Action buttons */}
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-ink-100">
-                {isReady && (
+                {SERVER_WRITES_ENABLED && isReady && (
                     <Button
                         type="button"
                         variant="primary"
@@ -119,7 +120,7 @@ export function PossessionNoticeCard({ record }: PossessionNoticeCardProps) {
                     </Button>
                 )}
 
-                {isPrepared && (
+                {SERVER_WRITES_ENABLED && isPrepared && (
                     <Button
                         type="button"
                         variant="primary"
@@ -163,7 +164,7 @@ export function PossessionNoticeCard({ record }: PossessionNoticeCardProps) {
                                     value={noticeRef}
                                     onChange={(e) => setNoticeRef(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -174,7 +175,7 @@ export function PossessionNoticeCard({ record }: PossessionNoticeCardProps) {
                                     onChange={(e) => setRemarks(e.target.value)}
                                     placeholder="Enter details of 15-day eviction timeline and handover terms..."
                                     rows={3}
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

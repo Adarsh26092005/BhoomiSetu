@@ -1,6 +1,5 @@
-import { FileText, ShieldCheck, Download, Eye, Lock, FileCode, FileSpreadsheet } from 'lucide-react'
+import { FileText, Eye, FileCode, FileSpreadsheet } from 'lucide-react'
 import type { ProjectDocument } from '@/types'
-import { Button } from '@/components/ui/button'
 
 interface DocumentPreviewProps {
     document: ProjectDocument
@@ -21,15 +20,10 @@ export function DocumentPreview({ document }: DocumentPreviewProps) {
                     <div>
                         <h3 className="text-sm font-bold text-ink-900">Statutory Document Preview</h3>
                         <p className="text-[11px] text-ink-500">
-                            Secure preview surface with cryptographic integrity verification
+                            File details held in the document register
                         </p>
                     </div>
                 </div>
-
-                <span className="inline-flex items-center gap-1 rounded bg-signal-50 px-2 py-0.5 text-[10px] font-semibold text-signal-700 border border-signal-200">
-                    <ShieldCheck className="h-3 w-3" />
-                    <span>Integrity Verified</span>
-                </span>
             </div>
 
             {/* Document Preview Canvas */}
@@ -46,7 +40,7 @@ export function DocumentPreview({ document }: DocumentPreviewProps) {
                         {isPDF ? (
                             <FileText className="h-8 w-8 text-rust-400" />
                         ) : isGeoJSON ? (
-                            <FileCode className="h-8 w-8 text-terracotta-400" />
+                            <FileCode className="h-8 w-8 text-brand-400" />
                         ) : isSpreadsheet ? (
                             <FileSpreadsheet className="h-8 w-8 text-signal-400" />
                         ) : (
@@ -80,30 +74,6 @@ export function DocumentPreview({ document }: DocumentPreviewProps) {
                             </span>
                         </div>
                     </div>
-
-                    <div className="pt-2 flex items-center gap-2">
-                        <Button
-                            type="button"
-                            variant="primary"
-                            size="sm"
-                            onClick={() => alert(`Simulated secure document opening for ${document.fileName}. Presigned MinIO/S3 streaming will activate in the backend release.`)}
-                            className="flex items-center gap-1.5 text-xs font-semibold"
-                        >
-                            <Download className="h-3.5 w-3.5" />
-                            <span>Download Statutory Copy</span>
-                        </Button>
-                    </div>
-                </div>
-
-                {/* Bottom Watermark bar */}
-                <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px] font-mono text-ink-400">
-                    <span className="flex items-center gap-1">
-                        <Lock className="h-3 w-3 text-signal-400" />
-                        <span>Storage Tier: MinIO/S3 Encrypted</span>
-                    </span>
-                    <span className="text-ink-500">
-                        SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-                    </span>
                 </div>
             </div>
         </div>

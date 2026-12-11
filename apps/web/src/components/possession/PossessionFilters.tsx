@@ -59,7 +59,7 @@ export function PossessionFilters({
                         value={filters.search}
                         onChange={(e) => onFilterChange({ ...filters, search: e.target.value })}
                         placeholder="Search possession ID, survey no, plot, officer, village..."
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {filters.search && (
                         <button
@@ -83,7 +83,7 @@ export function PossessionFilters({
                                 possessionStatus: e.target.value as PossessionStatus | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Possession Stages ({totalRecords})</option>
                         {Object.entries(POSSESSION_STATUS_META).map(([statusKey, meta]) => (
@@ -104,7 +104,7 @@ export function PossessionFilters({
                                 possessionType: e.target.value as PossessionType | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Handover Types</option>
                         {Object.entries(POSSESSION_TYPE_META).map(([typeKey, meta]) => (
@@ -120,7 +120,7 @@ export function PossessionFilters({
                     <select
                         value={filters.projectId}
                         onChange={(e) => onFilterChange({ ...filters, projectId: e.target.value })}
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Schemes</option>
                         {availableProjects.map((p) => (
@@ -136,7 +136,7 @@ export function PossessionFilters({
                     <select
                         value={filters.district}
                         onChange={(e) => onFilterChange({ ...filters, district: e.target.value })}
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Districts</option>
                         {availableDistricts.map((d) => (
@@ -152,7 +152,7 @@ export function PossessionFilters({
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ink-100 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1.5 text-ink-500 font-semibold text-[11px] uppercase tracking-wider">
-                        <Filter className="h-3 w-3 text-terracotta-600" />
+                        <Filter className="h-3 w-3 text-brand-600" />
                         <span>Active Filter:</span>
                     </div>
 
@@ -212,7 +212,7 @@ export function PossessionFilters({
                         <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-terracotta-700 hover:text-terracotta-900 underline ml-1 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:text-brand-900 underline ml-1 cursor-pointer"
                         >
                             <RotateCcw className="h-3 w-3" />
                             <span>Reset Filters</span>

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, Landmark, Layers, Loader2, Plus } from 'lucide-react';
 import { useProjects, useProjectSummaryMetrics } from '@/hooks/use-projects';
 import { ProjectFilters, type ProjectFilterValues } from '@/components/projects/ProjectFilters';
@@ -9,12 +10,21 @@ import { Button } from '@/components/ui/button';
 export function ProjectsPage() {
   const [isNewProjectModalOpen, setIsNewProjectModalOpen] = React.useState(false);
 
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get('q') ?? '';
   const [filters, setFilters] = React.useState<ProjectFilterValues>({
-    search: '',
+    search: urlQuery,
     status: 'ALL',
     state: 'ALL',
     category: 'ALL',
   });
+
+  // Keep the filter in step with the global header search (?q=…).
+  const [lastUrlQuery, setLastUrlQuery] = React.useState(urlQuery);
+  if (urlQuery !== lastUrlQuery) {
+    setLastUrlQuery(urlQuery);
+    setFilters((f) => ({ ...f, search: urlQuery }));
+  }
 
   const { data: projectsData, isLoading, error } = useProjects({
     search: filters.search || undefined,
@@ -40,7 +50,7 @@ export function ProjectsPage() {
   if (isLoading) {
     return (
       <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-        <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
         <p className="text-xs font-semibold">Loading National Projects Register...</p>
       </div>
     );
@@ -65,7 +75,7 @@ export function ProjectsPage() {
               <div className="flex h-7 w-7 items-center justify-center rounded bg-ink-900 text-paper">
                 <Landmark className="h-4 w-4" />
               </div>
-              <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[10px] font-bold text-terracotta-800 border border-terracotta-200 uppercase tracking-wider">
+              <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-800 border border-brand-200 uppercase tracking-wider">
                 STATUTORY PROJECT REPOSITORY
               </span>
             </div>

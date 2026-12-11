@@ -1,13 +1,28 @@
 /**
- * Thin fetch wrapper around the future NestJS API.
+ * Thin fetch wrapper around the NestJS API. Every service goes through
+ * `apiClient`, never `fetch` directly.
  *
- * The rest of the app never imports `fetch` directly — every service goes
- * through `apiClient`, so swapping the mock services (see src/mock and
- * src/services) for real HTTP calls later is a one-file change per domain,
- * not a rewrite.
+ * Session handling (docs/audit/AUTH_LOGIN_ROOT_CAUSE.md, RC1 and RC6):
+ * - The access token comes ONLY from the persisted auth store.
+ * - On a 401 from a protected endpoint the client refreshes the tokens once
+ *   (one shared refresh for concurrent requests) and retries the request.
+ * - If refresh fails, the session is cleared and the login page shows why,
+ *   instead of the app staying "logged in" while every call fails.
  */
+import { useAuthStore } from '@/store/auth.store'
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3001/api/v1'
+
+const AUTH_NOTICE_KEY = 'nlams_auth_notice'
+const LEGACY_TOKEN_KEY = 'nlams_access_token'
+
+// Remove the old duplicate token key left by earlier builds; it used to
+// override the store's token and could leak a previous user's token.
+try {
+    localStorage.removeItem(LEGACY_TOKEN_KEY)
+} catch {
+    /* storage unavailable */
+}
 
 export class ApiClientError extends Error {
     constructor(
@@ -21,21 +36,81 @@ export class ApiClientError extends Error {
 
 interface RequestOptions extends RequestInit {
     authToken?: string
+    /** Internal: set on the retry after a refresh so we never loop. */
+    _isRetry?: boolean
+}
+
+/** Shows a one-time message on the next login screen (e.g. session expired). */
+export function setAuthNotice(message: string) {
+    try {
+        sessionStorage.setItem(AUTH_NOTICE_KEY, message)
+    } catch {
+        /* storage unavailable */
+    }
+}
+
+export function consumeAuthNotice(): string | null {
+    try {
+        const message = sessionStorage.getItem(AUTH_NOTICE_KEY)
+        sessionStorage.removeItem(AUTH_NOTICE_KEY)
+        return message
+    } catch {
+        return null
+    }
+}
+
+// Endpoints where a 401 means "bad credentials", not "expired session".
+const NO_REFRESH_PATHS = ['/auth/login', '/auth/refresh', '/auth/logout']
+
+let refreshInFlight: Promise<string | null> | null = null
+
+async function refreshAccessToken(): Promise<string | null> {
+    const refreshToken = useAuthStore.getState().session?.tokens?.refreshToken
+    if (!refreshToken) {
+        endSession('Your session has expired. Please sign in again.')
+        return null
+    }
+
+    const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+    }).catch(() => null)
+
+    if (!response || !response.ok) {
+        const body = response ? await response.json().catch(() => null) : null
+        endSession(
+            body?.message && !/refresh|session/i.test(body.message)
+                ? body.message
+                : 'Your session has expired. Please sign in again.',
+        )
+        return null
+    }
+
+    const tokens = await response.json()
+    useAuthStore.getState().updateTokens(tokens.accessToken, tokens.refreshToken)
+    return tokens.accessToken as string
+}
+
+function sharedRefresh(): Promise<string | null> {
+    if (!refreshInFlight) {
+        refreshInFlight = refreshAccessToken().finally(() => {
+            refreshInFlight = null
+        })
+    }
+    return refreshInFlight
+}
+
+function endSession(message: string) {
+    if (!useAuthStore.getState().isAuthenticated) return
+    setAuthNotice(message)
+    // Clearing the store makes ProtectedRoute redirect to the login page.
+    useAuthStore.getState().clearSession()
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    const { authToken, headers, ...rest } = options
-
-    let token = authToken || localStorage.getItem('nlams_access_token') || null
-    if (!token) {
-        try {
-            const raw = localStorage.getItem('nlams-auth')
-            if (raw) {
-                const parsed = JSON.parse(raw)
-                token = parsed?.state?.session?.tokens?.accessToken || null
-            }
-        } catch {}
-    }
+    const { authToken, headers, _isRetry, ...rest } = options
+    const token = authToken || useAuthStore.getState().session?.tokens?.accessToken || null
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
         ...rest,
@@ -46,9 +121,28 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
         },
     })
 
+    if (
+        response.status === 401 &&
+        !_isRetry &&
+        !authToken &&
+        token &&
+        !NO_REFRESH_PATHS.some((p) => path.startsWith(p))
+    ) {
+        const newToken = await sharedRefresh()
+        if (newToken) {
+            return request<T>(path, { ...options, _isRetry: true })
+        }
+    }
+
     if (!response.ok) {
         const body = await response.json().catch(() => ({ message: response.statusText }))
-        throw new ApiClientError(body.message ?? 'Request failed', response.status)
+        const message = Array.isArray(body.message) ? body.message.join(', ') : body.message
+        if (response.status === 401 && _isRetry) {
+            // Still unauthorised with fresh tokens: account was deactivated or
+            // its organisation suspended. Show the server's reason.
+            endSession(message || 'Your access has been revoked. Please contact your administrator.')
+        }
+        throw new ApiClientError(message ?? 'Request failed', response.status)
     }
 
     if (response.status === 204) {

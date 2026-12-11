@@ -131,7 +131,7 @@ export function PossessionActionPanel({ record }: PossessionActionPanelProps) {
                         onChange={(e) => setRemarks(e.target.value)}
                         placeholder="Enter on-site physical handover memo, surveyor confirmation, or boundary pillaring details..."
                         rows={3}
-                        className="w-full rounded-md border border-ink-300 bg-paper p-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="w-full rounded-md border border-ink-300 bg-paper p-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                 </div>
             )}
@@ -236,7 +236,7 @@ export function PossessionActionPanel({ record }: PossessionActionPanelProps) {
                                     value={possessionDate}
                                     onChange={(e) => setPossessionDate(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -247,7 +247,7 @@ export function PossessionActionPanel({ record }: PossessionActionPanelProps) {
                                     value={officer}
                                     onChange={(e) => setOfficer(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -258,7 +258,7 @@ export function PossessionActionPanel({ record }: PossessionActionPanelProps) {
                                     onChange={(e) => setRemarks(e.target.value)}
                                     placeholder="Enter physical handover memo details..."
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -299,7 +299,7 @@ export function PossessionActionPanel({ record }: PossessionActionPanelProps) {
                                     placeholder="Enter judicial stay order reference, title dispute details, or spot boundary issue..."
                                     rows={3}
                                     required
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

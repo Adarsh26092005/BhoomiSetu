@@ -101,6 +101,8 @@ export interface CompensationRecord {
     holdReason?: string
     disputeReason?: string
     remarks?: string
+    /** Seeded demo record (metadata carries the DEMO / ILLUSTRATIVE disclaimer). */
+    isSynthetic?: boolean
     landowners: LandownerCompensation[]
     transactions: CompensationPaymentTransaction[]
     timeline: CompensationTimelineEvent[]

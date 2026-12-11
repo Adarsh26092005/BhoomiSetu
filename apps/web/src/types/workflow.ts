@@ -43,6 +43,10 @@ export interface WorkflowTask {
     description: string
     assignedRole: UserRole
     assignedOfficer: string
+    /** User id of the assigned officer: only this officer can decide the task. */
+    assignedOfficerId?: string
+    /** True while the task waits in the unassigned queue for an administrator. */
+    isUnassigned?: boolean
     assignedOrganization: OrganizationType | string
     status: WorkflowTaskStatus
     priority: WorkflowPriority

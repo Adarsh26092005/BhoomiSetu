@@ -29,7 +29,7 @@ export function KpiCard({
 }: KpiCardProps) {
     const iconColors = {
         ink: 'bg-ink-100 text-ink-900 border-ink-200',
-        terracotta: 'bg-terracotta-50 text-terracotta-700 border-terracotta-200',
+        terracotta: 'bg-brand-50 text-brand-700 border-brand-200',
         signal: 'bg-signal-50 text-signal-700 border-signal-200',
         amber: 'bg-amber-50 text-amber-700 border-amber-200',
         rust: 'bg-rust-50 text-rust-700 border-rust-200',

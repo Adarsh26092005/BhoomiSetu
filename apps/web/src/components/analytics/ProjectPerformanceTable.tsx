@@ -245,7 +245,7 @@ export function ProjectPerformanceTable({ projects }: ProjectPerformanceTablePro
                                             variant="outline"
                                             size="sm"
                                             onClick={() => navigate(`${ROUTES.gis}?projectId=${p.projectId}`)}
-                                            className="h-7 px-2 text-[10px] text-terracotta-700 border-terracotta-200 bg-terracotta-50/40 cursor-pointer"
+                                            className="h-7 px-2 text-[10px] text-brand-700 border-brand-200 bg-brand-50/40 cursor-pointer"
                                             title="View Scheme on GIS"
                                         >
                                             <Map className="h-3 w-3" />

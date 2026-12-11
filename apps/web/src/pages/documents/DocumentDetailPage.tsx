@@ -1,3 +1,6 @@
+import { RequestErrorState } from '@/components/ui/data-state'
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
+import { ActionUnavailable } from '@/components/ui/data-state'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, FileQuestion, Loader2 } from 'lucide-react'
 import { useDocument } from '@/hooks/use-documents'
@@ -13,15 +16,19 @@ import { Button } from '@/components/ui/button'
 export function DocumentDetailPage() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
-    const { data: document, isLoading } = useDocument(id)
+    const { data: document, isLoading, isError, error, refetch } = useDocument(id)
 
     if (isLoading) {
         return (
             <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-                <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
                 <p className="text-xs font-semibold">Loading Statutory Document Dossier...</p>
             </div>
         )
+    }
+
+    if (isError && (error as { statusCode?: number } | null)?.statusCode !== 404) {
+        return <RequestErrorState error={error} notFoundTitle="Document not found" onRetry={() => void refetch()} />
     }
 
     if (!document) {
@@ -62,7 +69,13 @@ export function DocumentDetailPage() {
                 {/* Left 8 Cols: Metadata, Verification Panel, Version History, Audit */}
                 <div className="space-y-6 lg:col-span-8">
                     <DocumentMetadataCards document={document} />
-                    <DocumentVerificationPanel document={document} />
+                    {SERVER_WRITES_ENABLED ? (
+                        <>
+                            <DocumentVerificationPanel document={document} />
+                        </>
+                    ) : (
+                        <ActionUnavailable action="Document verification" module="documents" />
+                    )}
                     <DocumentVersionHistory document={document} />
                     <DocumentActivityTimeline document={document} />
                 </div>

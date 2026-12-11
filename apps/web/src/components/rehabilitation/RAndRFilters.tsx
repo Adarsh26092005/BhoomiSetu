@@ -89,7 +89,7 @@ export function RAndRFilters({
                         value={filters.search}
                         onChange={(e) => handleSearchChange(e.target.value)}
                         placeholder="Search Case ID, Household (HH-001), Plot, Village, Officer..."
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper pl-9 pr-8 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper pl-9 pr-8 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {filters.search && (
                         <button
@@ -107,7 +107,7 @@ export function RAndRFilters({
                     <select
                         value={filters.projectId}
                         onChange={(e) => handleSelectChange('projectId', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Schemes</option>
                         {availableProjects.map((p) => (
@@ -123,7 +123,7 @@ export function RAndRFilters({
                     <select
                         value={filters.rAndRStatus}
                         onChange={(e) => handleSelectChange('rAndRStatus', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All R&R Stages</option>
                         {Object.entries(R_AND_R_STATUS_META).map(([key, meta]) => (
@@ -139,7 +139,7 @@ export function RAndRFilters({
                     <select
                         value={filters.eligibilityStatus}
                         onChange={(e) => handleSelectChange('eligibilityStatus', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Eligibility</option>
                         {Object.entries(R_AND_R_ELIGIBILITY_STATUS_META).map(([key, meta]) => (
@@ -158,7 +158,7 @@ export function RAndRFilters({
                     <select
                         value={filters.benefitType}
                         onChange={(e) => handleSelectChange('benefitType', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Benefit Categories</option>
                         {Object.entries(R_AND_R_BENEFIT_TYPE_META).map(([key, meta]) => (
@@ -174,7 +174,7 @@ export function RAndRFilters({
                     <select
                         value={filters.benefitStatus}
                         onChange={(e) => handleSelectChange('benefitStatus', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Benefit Statuses</option>
                         {Object.entries(R_AND_R_BENEFIT_STATUS_META).map(([key, meta]) => (
@@ -190,7 +190,7 @@ export function RAndRFilters({
                     <select
                         value={filters.relocationRequired}
                         onChange={(e) => handleSelectChange('relocationRequired', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">Relocation: Any</option>
                         <option value="YES">Relocation Required (Displaced)</option>
@@ -203,7 +203,7 @@ export function RAndRFilters({
                     <select
                         value={filters.district}
                         onChange={(e) => handleSelectChange('district', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Districts</option>
                         {availableDistricts.map((d) => (
@@ -219,7 +219,7 @@ export function RAndRFilters({
                     <select
                         value={filters.assignedOfficer}
                         onChange={(e) => handleSelectChange('assignedOfficer', e.target.value)}
-                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-9 w-full rounded-md border border-ink-200 bg-paper px-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Officers</option>
                         {availableOfficers.map((o) => (
@@ -257,7 +257,7 @@ export function RAndRFilters({
                     </span>
                 </span>
                 {hasActiveFilters && (
-                    <span className="font-semibold text-terracotta-700">Filters Active</span>
+                    <span className="font-semibold text-brand-700">Filters Active</span>
                 )}
             </div>
         </div>

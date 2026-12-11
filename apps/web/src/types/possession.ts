@@ -92,6 +92,8 @@ export interface PossessionRecord {
     remarks?: string
     createdAt: string
     updatedAt: string
+    /** Seeded demo record (metadata carries the DEMO / ILLUSTRATIVE disclaimer). */
+    isSynthetic?: boolean
     readinessChecklist: PossessionReadinessItem[]
     timeline: PossessionTimelineEvent[]
     remarksList: PossessionRemark[]

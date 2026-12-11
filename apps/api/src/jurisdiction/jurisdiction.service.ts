@@ -464,21 +464,14 @@ export class JurisdictionService {
       return {};
     }
 
-    if (scope.isStateArea || scope.isStateScoped || scope.isDistrictScoped) {
-      return {
-        OR: [
-          { actorId: scope.userId },
-          { organizationId: scope.organizationId || undefined },
-        ],
-      };
+    // Everyone else sees their own actions and their organisation's actions.
+    // Never emit `organizationId: undefined`: Prisma treats it as "no filter",
+    // which would expose the whole national audit log.
+    const or: Prisma.AuditLogWhereInput[] = [{ actorId: scope.userId }];
+    if (scope.organizationId) {
+      or.push({ organizationId: scope.organizationId });
     }
-
-    return {
-      OR: [
-        { actorId: scope.userId },
-        { organizationId: scope.organizationId || undefined },
-      ],
-    };
+    return { OR: or };
   }
 
   // ============================================================================
@@ -793,13 +786,15 @@ export class JurisdictionService {
       id: string;
       projectId: string;
       project?: any;
-      assignedOfficerId?: string;
-      assignedOrgId?: string;
+      assignedOfficerId?: string | null;
+      assignedOrgId?: string | null;
     },
   ): boolean {
     if (scope.isCentral) return true;
-    if (task.assignedOfficerId === scope.userId) return true;
-    if (task.assignedOrgId === scope.organizationId) return true;
+    // A queued task has no officer or office: those fields must never match
+    // an empty scope value, or an unassigned task would leak to everyone.
+    if (task.assignedOfficerId && task.assignedOfficerId === scope.userId) return true;
+    if (task.assignedOrgId && task.assignedOrgId === scope.organizationId) return true;
     if (task.project) {
       return this.canAccessProject(scope, task.project);
     }

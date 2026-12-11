@@ -1,3 +1,4 @@
+import { useSessionUser } from '@/hooks/use-session-user'
 import * as React from 'react'
 import { MessageSquare, Send, User } from 'lucide-react'
 import type { WorkflowComment } from '@/types'
@@ -12,14 +13,17 @@ interface WorkflowCommentsProps {
 
 export function WorkflowComments({ workflowTaskId, comments }: WorkflowCommentsProps) {
     const { mutate: addComment, isPending } = useAddWorkflowComment()
+    const { isPia, isViewer } = useSessionUser()
     const [commentText, setCommentText] = React.useState('')
+    // Officers' notes default to internal (hidden from the agency); agency comments are always visible.
+    const [internalOnly, setInternalOnly] = React.useState(true)
 
     const handlePost = (e: React.FormEvent) => {
         e.preventDefault()
-        if (!commentText.trim()) return
+        if (!commentText.trim() || isPending) return
 
         addComment(
-            { id: workflowTaskId, comment: commentText },
+            { id: workflowTaskId, comment: commentText.trim(), isInternalOnly: isPia ? false : internalOnly },
             {
                 onSuccess: () => {
                     setCommentText('')
@@ -36,8 +40,8 @@ export function WorkflowComments({ workflowTaskId, comments }: WorkflowCommentsP
                         <MessageSquare className="h-4 w-4" />
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold text-ink-900">Officer Discussion & Statutory Notes</h3>
-                        <p className="text-[11px] text-ink-500">Internal inter-departmental scrutiny observations</p>
+                        <h3 className="text-sm font-bold text-ink-900">Comments</h3>
+                        <p className="text-[11px] text-ink-500">Discussion on this review step</p>
                     </div>
                 </div>
 
@@ -80,15 +84,27 @@ export function WorkflowComments({ workflowTaskId, comments }: WorkflowCommentsP
             </div>
 
             {/* Post Comment Form */}
+            {!isViewer && (
             <form onSubmit={handlePost} className="pt-2 border-t border-ink-100 space-y-2">
+                <label htmlFor="workflow-comment" className="sr-only">Comment</label>
                 <textarea
+                    id="workflow-comment"
+                    maxLength={2000}
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Type an internal statutory note, hearing observation, or inter-agency inquiry..."
+                    placeholder="Add an observation or query on this review step"
                     rows={2}
-                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
-                <div className="flex justify-end">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    {isPia ? (
+                        <span className="text-[11px] text-ink-500">Visible to the reviewing officers.</span>
+                    ) : (
+                        <label className="flex items-center gap-1.5 text-[11px] text-ink-600">
+                            <input type="checkbox" checked={internalOnly} onChange={(e) => setInternalOnly(e.target.checked)} className="accent-brand-700" />
+                            Internal note (hidden from the implementing agency)
+                        </label>
+                    )}
                     <Button
                         type="submit"
                         variant="primary"
@@ -97,10 +113,11 @@ export function WorkflowComments({ workflowTaskId, comments }: WorkflowCommentsP
                         className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                     >
                         <Send className="h-3.5 w-3.5" />
-                        <span>Post Statutory Note</span>
+                        <span>{isPending ? 'Posting…' : 'Post comment'}</span>
                     </Button>
                 </div>
             </form>
+            )}
         </div>
     )
 }

@@ -49,7 +49,7 @@ export function PostRelocationVerificationPanel({ record }: PostRelocationVerifi
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-terracotta-600" />
+                    <MapPin className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Post-Relocation Spot Verification
                     </h3>
@@ -129,7 +129,7 @@ export function PostRelocationVerificationPanel({ record }: PostRelocationVerifi
                     onClick={() => setIsModalOpen(true)}
                     className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                 >
-                    <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+                    <MapPin className="h-3.5 w-3.5 text-brand-600" />
                     <span>{hasVerification ? 'Update Verification' : 'Record Verification'}</span>
                 </Button>
             </div>
@@ -156,7 +156,7 @@ export function PostRelocationVerificationPanel({ record }: PostRelocationVerifi
                                     value={date}
                                     onChange={(e) => setDate(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -167,7 +167,7 @@ export function PostRelocationVerificationPanel({ record }: PostRelocationVerifi
                                     value={officer}
                                     onChange={(e) => setOfficer(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -176,7 +176,7 @@ export function PostRelocationVerificationPanel({ record }: PostRelocationVerifi
                                 <select
                                     value={result}
                                     onChange={(e) => setResult(e.target.value as PostRelocationVerificationResult)}
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     <option value="VERIFIED">VERIFIED (100% Shifting & Basic Amenities Operational)</option>
                                     <option value="REQUIRES_REVIEW">REQUIRES_REVIEW (Minor Utility Disconnect / Pending Meter)</option>
@@ -191,7 +191,7 @@ export function PostRelocationVerificationPanel({ record }: PostRelocationVerifi
                                     onChange={(e) => setObservations(e.target.value)}
                                     rows={3}
                                     required
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -202,7 +202,7 @@ export function PostRelocationVerificationPanel({ record }: PostRelocationVerifi
                                     onChange={(e) => setRemarks(e.target.value)}
                                     placeholder="Enter additional verification notes..."
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

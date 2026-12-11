@@ -16,7 +16,7 @@ export function DocumentAnalyticsPanel({ documents }: DocumentAnalyticsPanelProp
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-ink-100 pb-3">
                 <div className="space-y-0.5">
                     <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                        <FileStack className="h-4 w-4 text-terracotta-600" />
+                        <FileStack className="h-4 w-4 text-brand-600" />
                         <span>Document Scrutiny & Vault Verification Register</span>
                     </h3>
                     <p className="text-[11px] text-ink-500">
@@ -45,7 +45,7 @@ export function DocumentAnalyticsPanel({ documents }: DocumentAnalyticsPanelProp
                     <span className="font-mono text-lg font-black text-ink-900 block">
                         {documents.totalDocuments}
                     </span>
-                    <span className="text-[10px] text-ink-500">SHA-256 Verified</span>
+                    <span className="text-[10px] text-ink-500">Sample fixture</span>
                 </div>
 
                 <div className="rounded-lg bg-signal-50/60 p-3 border border-signal-200 space-y-0.5">
@@ -96,7 +96,7 @@ export function DocumentAnalyticsPanel({ documents }: DocumentAnalyticsPanelProp
                             <span className="font-semibold text-ink-900 block truncate">
                                 {cat.category}
                             </span>
-                            <span className="font-mono text-xs font-bold text-terracotta-700">
+                            <span className="font-mono text-xs font-bold text-brand-700">
                                 {cat.count} Files
                             </span>
                         </div>

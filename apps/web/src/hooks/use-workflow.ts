@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { workflowService } from '@/services/workflow.service'
-import type { UserRole, OrganizationType } from '@/types'
 
 export const workflowKeys = {
     all: ['workflow'] as const,
@@ -32,73 +31,65 @@ export function useWorkflowByProject(projectId: string | undefined) {
     })
 }
 
-export function useApproveWorkflow() {
+/** After any decision: refetch everything the decision can change. */
+function useInvalidateAfterDecision() {
     const queryClient = useQueryClient()
+    return () =>
+        Promise.all([
+            queryClient.invalidateQueries({ queryKey: workflowKeys.all }),
+            queryClient.invalidateQueries({ queryKey: ['projects'] }),
+            queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+            queryClient.invalidateQueries({ queryKey: ['audit'] }),
+        ])
+}
+
+export function useApproveWorkflow() {
+    const refresh = useInvalidateAfterDecision()
     return useMutation({
-        mutationFn: ({ id, remarks }: { id: string; remarks?: string }) =>
-            workflowService.approve(id, remarks),
-        onSuccess: (updated) => {
-            queryClient.invalidateQueries({ queryKey: workflowKeys.all })
-            queryClient.setQueryData(workflowKeys.detail(updated.id), updated)
-        },
+        mutationFn: ({ id, remarks }: { id: string; remarks?: string }) => workflowService.approve(id, remarks),
+        onSuccess: refresh,
     })
 }
 
 export function useRejectWorkflow() {
-    const queryClient = useQueryClient()
+    const refresh = useInvalidateAfterDecision()
     return useMutation({
-        mutationFn: ({ id, remarks }: { id: string; remarks: string }) =>
-            workflowService.reject(id, remarks),
-        onSuccess: (updated) => {
-            queryClient.invalidateQueries({ queryKey: workflowKeys.all })
-            queryClient.setQueryData(workflowKeys.detail(updated.id), updated)
-        },
+        mutationFn: ({ id, remarks }: { id: string; remarks: string }) => workflowService.reject(id, remarks),
+        onSuccess: refresh,
     })
 }
 
 export function usePutWorkflowOnHold() {
-    const queryClient = useQueryClient()
+    const refresh = useInvalidateAfterDecision()
     return useMutation({
-        mutationFn: ({ id, remarks }: { id: string; remarks: string }) =>
-            workflowService.putOnHold(id, remarks),
-        onSuccess: (updated) => {
-            queryClient.invalidateQueries({ queryKey: workflowKeys.all })
-            queryClient.setQueryData(workflowKeys.detail(updated.id), updated)
-        },
+        mutationFn: ({ id, remarks }: { id: string; remarks: string }) => workflowService.putOnHold(id, remarks),
+        onSuccess: refresh,
     })
 }
 
 export function useReassignWorkflow() {
-    const queryClient = useQueryClient()
+    const refresh = useInvalidateAfterDecision()
     return useMutation({
-        mutationFn: ({
-            id,
-            newOfficer,
-            newRole,
-            newOrg,
-            remarks,
-        }: {
-            id: string
-            newOfficer: string
-            newRole: UserRole
-            newOrg: OrganizationType | string
-            remarks?: string
-        }) => workflowService.reassign(id, newOfficer, newRole, newOrg, remarks),
-        onSuccess: (updated) => {
-            queryClient.invalidateQueries({ queryKey: workflowKeys.all })
-            queryClient.setQueryData(workflowKeys.detail(updated.id), updated)
-        },
+        mutationFn: ({ id, newOfficer, remarks }: { id: string; newOfficer: string; remarks?: string }) =>
+            workflowService.reassign(id, newOfficer, undefined, undefined, remarks),
+        onSuccess: refresh,
+    })
+}
+
+export function useAssignQueuedWorkflow() {
+    const refresh = useInvalidateAfterDecision()
+    return useMutation({
+        mutationFn: ({ id, officerId, remarks }: { id: string; officerId: string; remarks: string }) =>
+            workflowService.assignQueued(id, officerId, remarks),
+        onSuccess: refresh,
     })
 }
 
 export function useAddWorkflowComment() {
-    const queryClient = useQueryClient()
+    const refresh = useInvalidateAfterDecision()
     return useMutation({
-        mutationFn: ({ id, comment }: { id: string; comment: string }) =>
-            workflowService.addComment(id, comment),
-        onSuccess: (updated) => {
-            queryClient.invalidateQueries({ queryKey: workflowKeys.all })
-            queryClient.setQueryData(workflowKeys.detail(updated.id), updated)
-        },
+        mutationFn: ({ id, comment, isInternalOnly }: { id: string; comment: string; isInternalOnly?: boolean }) =>
+            workflowService.addComment(id, comment, isInternalOnly),
+        onSuccess: refresh,
     })
 }

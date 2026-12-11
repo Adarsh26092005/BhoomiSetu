@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { canViewLandownerIdentity, maskedOwnerLabel } from '../common/privacy/landowner-privacy';
 import { PrismaService } from '../database/prisma.service';
 import { JurisdictionService } from '../jurisdiction/jurisdiction.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
@@ -166,13 +167,15 @@ export class ParcelsService {
     }
 
     const base = this.mapToParcelResponse(parcel);
+    const showIdentity = canViewLandownerIdentity(actor);
     return {
       ...base,
-      landowners: parcel.parcelLandowners.map((pl) => ({
+      landowners: parcel.parcelLandowners.map((pl, i) => ({
         id: pl.id,
         landownerId: pl.landownerId,
-        fullName: pl.landowner?.fullName || 'Landowner',
-        fatherOrSpouseName: pl.landowner?.fatherOrSpouseName || null,
+        fullName: showIdentity ? pl.landowner?.fullName || 'Landowner' : maskedOwnerLabel(i),
+        fatherOrSpouseName: showIdentity ? pl.landowner?.fatherOrSpouseName || null : null,
+        identityRestricted: !showIdentity,
         ownershipPercentage: Number(pl.ownershipPercentage) || 0,
         eligibleAreaHectares: Number(pl.eligibleAreaHectares) || 0,
         verificationStatus: pl.verificationStatus,

@@ -126,7 +126,7 @@ export function RAndREligibilityPanel({ record }: RAndREligibilityPanelProps) {
                         onClick={() => setIsAssessModalOpen(true)}
                         className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                     >
-                        <FileCheck className="h-3.5 w-3.5 text-terracotta-600" />
+                        <FileCheck className="h-3.5 w-3.5 text-brand-600" />
                         <span>Record Assessment</span>
                     </Button>
                 </div>
@@ -152,7 +152,7 @@ export function RAndREligibilityPanel({ record }: RAndREligibilityPanelProps) {
                                 <select
                                     value={statusChoice}
                                     onChange={(e) => setStatusChoice(e.target.value as RAndREligibilityStatus)}
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     <option value="ELIGIBLE">ELIGIBLE (Meets RFCTLARR Second Schedule Criteria)</option>
                                     <option value="REQUIRES_DOCUMENTATION">REQUIRES_DOCUMENTATION (Tenancy / Residence Proof Missing)</option>
@@ -168,7 +168,7 @@ export function RAndREligibilityPanel({ record }: RAndREligibilityPanelProps) {
                                     onChange={(e) => setRemarks(e.target.value)}
                                     rows={3}
                                     required
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

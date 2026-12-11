@@ -80,6 +80,16 @@ export class ReassignWorkflowTaskDto {
   remarks?: string;
 }
 
+export class AssignQueuedTaskDto {
+  @ApiProperty({ description: 'Officer who will hold the queued task' })
+  @IsString()
+  officerId!: string;
+
+  @ApiProperty({ description: 'Why this officer is assigned (recorded in the task history)' })
+  @IsString()
+  remarks!: string;
+}
+
 export class AddWorkflowCommentDto {
   @ApiProperty({ description: 'Comment text' })
   @IsString()

@@ -62,7 +62,7 @@ export function ProjectFilters({
                         value={filters.search}
                         onChange={(e) => onFilterChange({ ...filters, search: e.target.value })}
                         placeholder="Search by project title, code, agency, district, or state..."
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {filters.search && (
                         <button
@@ -86,7 +86,7 @@ export function ProjectFilters({
                                 status: e.target.value as ProjectStatus | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Statutory Statuses ({totalProjects})</option>
                         {Object.entries(PROJECT_STATUS_META).map(([statusKey, meta]) => (
@@ -102,7 +102,7 @@ export function ProjectFilters({
                     <select
                         value={filters.state}
                         onChange={(e) => onFilterChange({ ...filters, state: e.target.value })}
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All States</option>
                         {availableStates.map((st) => (
@@ -123,7 +123,7 @@ export function ProjectFilters({
                                 category: e.target.value as ProjectCategory | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         {categories.map((cat) => (
                             <option key={cat.value} value={cat.value}>
@@ -138,7 +138,7 @@ export function ProjectFilters({
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ink-100 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1.5 text-ink-500 font-semibold text-[11px] uppercase tracking-wider">
-                        <Filter className="h-3 w-3 text-terracotta-600" />
+                        <Filter className="h-3 w-3 text-brand-600" />
                         <span>Filter Summary:</span>
                     </div>
 
@@ -185,7 +185,7 @@ export function ProjectFilters({
                         <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-terracotta-700 hover:text-terracotta-900 underline ml-1"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:text-brand-900 underline ml-1"
                         >
                             <RotateCcw className="h-3 w-3" />
                             <span>Reset Filters</span>

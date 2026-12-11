@@ -50,7 +50,7 @@ export function GisSearch({ onSelectFeature }: GisSearchProps) {
                         if (query.trim().length >= 2) setIsOpen(true)
                     }}
                     placeholder="Search Survey No, Plot (pcl-101), Scheme, Village, District..."
-                    className="h-9 w-full rounded-md border border-ink-200 bg-paper pl-9 pr-8 text-xs text-ink-900 placeholder:text-ink-400 shadow-xs focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                    className="h-9 w-full rounded-md border border-ink-200 bg-paper pl-9 pr-8 text-xs text-ink-900 placeholder:text-ink-400 shadow-xs focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
                 {query && (
                     <button
@@ -71,7 +71,7 @@ export function GisSearch({ onSelectFeature }: GisSearchProps) {
                 <div className="absolute left-0 top-10.5 z-50 w-full rounded-xl border border-ink-200 bg-paper p-1.5 shadow-xl max-h-80 overflow-y-auto divide-y divide-ink-100 text-xs">
                     {isLoading ? (
                         <div className="flex items-center justify-center gap-2 p-4 text-ink-500">
-                            <Loader2 className="h-4 w-4 animate-spin text-terracotta-600" />
+                            <Loader2 className="h-4 w-4 animate-spin text-brand-600" />
                             <span>Locating spatial coordinates...</span>
                         </div>
                     ) : results.length === 0 ? (
@@ -88,7 +88,7 @@ export function GisSearch({ onSelectFeature }: GisSearchProps) {
                                 className="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-lg hover:bg-ink-50 transition-colors cursor-pointer group"
                             >
                                 <div className="flex items-start gap-2.5 min-w-0">
-                                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-ink-100 text-ink-700 group-hover:bg-terracotta-50 group-hover:text-terracotta-700 transition-colors mt-0.5">
+                                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-ink-100 text-ink-700 group-hover:bg-brand-50 group-hover:text-brand-700 transition-colors mt-0.5">
                                         {res.type === 'project' ? (
                                             <Building2 className="h-3.5 w-3.5" />
                                         ) : res.type === 'parcel' ? (
@@ -99,7 +99,7 @@ export function GisSearch({ onSelectFeature }: GisSearchProps) {
                                     </div>
                                     <div className="space-y-0.5 min-w-0">
                                         <div className="flex items-center gap-1.5">
-                                            <span className="font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors truncate">
+                                            <span className="font-bold text-ink-900 group-hover:text-brand-700 transition-colors truncate">
                                                 {res.title}
                                             </span>
                                             <span className="rounded bg-ink-100 px-1.5 py-0.2 text-[9px] font-mono font-semibold text-ink-600 uppercase">

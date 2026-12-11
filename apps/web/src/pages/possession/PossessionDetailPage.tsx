@@ -1,3 +1,6 @@
+import { RequestErrorState } from '@/components/ui/data-state'
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
+import { ActionUnavailable } from '@/components/ui/data-state'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Flag, Loader2 } from 'lucide-react'
 import { usePossessionRecord } from '@/hooks/use-possession'
@@ -23,15 +26,19 @@ import { Button } from '@/components/ui/button'
 export function PossessionDetailPage() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
-    const { data: record, isLoading } = usePossessionRecord(id)
+    const { data: record, isLoading, isError, error, refetch } = usePossessionRecord(id)
 
     if (isLoading) {
         return (
             <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-                <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
                 <p className="text-xs font-semibold">Loading Statutory Possession Dossier...</p>
             </div>
         )
+    }
+
+    if (isError && (error as { statusCode?: number } | null)?.statusCode !== 404) {
+        return <RequestErrorState error={error} notFoundTitle="Possession record not found" onRetry={() => void refetch()} />
     }
 
     if (!record) {
@@ -81,8 +88,14 @@ export function PossessionDetailPage() {
                         disputeReason={record.disputeReason}
                     />
                     <PossessionNoticeCard record={record} />
-                    <SiteVerificationPanel record={record} />
-                    <PossessionActionPanel record={record} />
+                    {SERVER_WRITES_ENABLED ? (
+                        <>
+                            <SiteVerificationPanel record={record} />
+                            <PossessionActionPanel record={record} />
+                        </>
+                    ) : (
+                        <ActionUnavailable action="Site verification, scheduling and recording possession" module="possession" />
+                    )}
                     <PossessionCertificatePanel record={record} />
                     <PossessionTimeline timeline={record.timeline} />
                     <PossessionRemarks possessionId={record.id} remarks={record.remarksList} />

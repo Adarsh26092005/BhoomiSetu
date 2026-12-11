@@ -1,3 +1,4 @@
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
 import * as React from 'react'
 import { Award, Plus, CheckCircle2, Loader2, AlertCircle } from 'lucide-react'
 import type { RAndRCase, RAndRBenefitType } from '@/types'
@@ -57,6 +58,8 @@ export function RAndREntitlementPanel({ record }: RAndREntitlementPanelProps) {
                     </div>
                 </div>
 
+                {SERVER_WRITES_ENABLED && (
+
                 <Button
                     type="button"
                     variant="outline"
@@ -65,9 +68,11 @@ export function RAndREntitlementPanel({ record }: RAndREntitlementPanelProps) {
                     onClick={() => setIsModalOpen(true)}
                     className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                 >
-                    <Plus className="h-3.5 w-3.5 text-terracotta-600" />
+                    <Plus className="h-3.5 w-3.5 text-brand-600" />
                     <span>Define Entitlement</span>
                 </Button>
+
+                )}
             </div>
 
             {successMsg && (
@@ -134,7 +139,7 @@ export function RAndREntitlementPanel({ record }: RAndREntitlementPanelProps) {
                                 <select
                                     value={entitlementType}
                                     onChange={(e) => setEntitlementType(e.target.value as RAndRBenefitType)}
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     {Object.entries(R_AND_R_BENEFIT_TYPE_META).map(([k, m]) => (
                                         <option key={k} value={k}>{m.label}</option>
@@ -149,7 +154,7 @@ export function RAndREntitlementPanel({ record }: RAndREntitlementPanelProps) {
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     required
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -160,7 +165,7 @@ export function RAndREntitlementPanel({ record }: RAndREntitlementPanelProps) {
                                     value={quantityValue}
                                     onChange={(e) => setQuantityValue(e.target.value)}
                                     placeholder="e.g. 1 Constructed House Unit / ₹5,00,000 / 1 Trainee"
-                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -171,7 +176,7 @@ export function RAndREntitlementPanel({ record }: RAndREntitlementPanelProps) {
                                     onChange={(e) => setRemarks(e.target.value)}
                                     placeholder="Enter reference to Second Schedule provisions..."
                                     rows={2}
-                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

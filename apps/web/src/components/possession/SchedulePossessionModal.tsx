@@ -57,7 +57,7 @@ export function SchedulePossessionModal({ record, isOpen, onClose }: SchedulePos
                             value={scheduledDate}
                             onChange={(e) => setScheduledDate(e.target.value)}
                             required
-                            className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                            className="h-10 w-full rounded-md border border-ink-300 px-3 font-mono text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                         />
                     </div>
 
@@ -71,7 +71,7 @@ export function SchedulePossessionModal({ record, isOpen, onClose }: SchedulePos
                             value={officer}
                             onChange={(e) => setOfficer(e.target.value)}
                             required
-                            className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                            className="h-10 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                         />
                     </div>
 
@@ -82,7 +82,7 @@ export function SchedulePossessionModal({ record, isOpen, onClose }: SchedulePos
                             onChange={(e) => setRemarks(e.target.value)}
                             placeholder="Enter revenue inspector coordination, survey pillar markers, or boundary clearance details..."
                             rows={3}
-                            className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                            className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                         />
                     </div>
 

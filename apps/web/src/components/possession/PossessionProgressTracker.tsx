@@ -47,7 +47,7 @@ export function PossessionProgressTracker({ status }: PossessionProgressTrackerP
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between border-b border-ink-100 pb-2.5">
                 <div className="flex items-center gap-2">
-                    <Flag className="h-4 w-4 text-terracotta-600" />
+                    <Flag className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Statutory Possession Lifecycle Pipeline
                     </h3>
@@ -79,11 +79,11 @@ export function PossessionProgressTracker({ status }: PossessionProgressTrackerP
                             }`}
                         >
                             <div className="flex items-center justify-between mb-1.5">
-                                <StageIcon className={`h-4 w-4 ${isPassed ? 'text-signal-600' : isCurrent ? (isBlocked ? 'text-rust-600' : 'text-terracotta-600') : 'text-ink-400'}`} />
+                                <StageIcon className={`h-4 w-4 ${isPassed ? 'text-signal-600' : isCurrent ? (isBlocked ? 'text-rust-600' : 'text-brand-600') : 'text-ink-400'}`} />
                                 {isPassed ? (
                                     <CheckCircle2 className="h-3.5 w-3.5 text-signal-600 shrink-0" />
                                 ) : isCurrent ? (
-                                    <span className="h-2 w-2 rounded-full bg-terracotta-600 animate-pulse shrink-0" />
+                                    <span className="h-2 w-2 rounded-full bg-brand-600 animate-pulse shrink-0" />
                                 ) : (
                                     <Circle className="h-3.5 w-3.5 text-ink-300 shrink-0" />
                                 )}

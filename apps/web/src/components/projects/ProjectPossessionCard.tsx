@@ -26,7 +26,7 @@ export function ProjectPossessionCard({ projectId }: ProjectPossessionCardProps)
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <Flag className="h-4 w-4 text-terracotta-600" />
+                    <Flag className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Scheme Land Possession & Handover Status
                     </h3>
@@ -56,7 +56,7 @@ export function ProjectPossessionCard({ projectId }: ProjectPossessionCardProps)
 
                 <div className="rounded-lg bg-ink-50 p-3 border border-ink-200 space-y-0.5">
                     <span className="text-[10px] uppercase font-bold text-ink-500 tracking-wider flex items-center gap-1">
-                        <Award className="h-3 w-3 text-terracotta-600" />
+                        <Award className="h-3 w-3 text-brand-600" />
                         <span>Form 22 Certificates</span>
                     </span>
                     <span className="font-mono font-bold text-sm text-ink-900 block">{certsCount} Handed Over</span>

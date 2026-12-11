@@ -1,252 +1,208 @@
 import * as React from 'react'
-import { CheckCircle2, XCircle, PauseCircle, ShieldAlert, ArrowRight, Loader2, AlertCircle } from 'lucide-react'
-import type { WorkflowTask, ProjectStatus } from '@/types'
+import { CheckCircle2, XCircle, PauseCircle, ShieldAlert, Info, Eye, Undo2 } from 'lucide-react'
+import type { WorkflowTask } from '@/types'
 import { useApproveWorkflow, useRejectWorkflow, usePutWorkflowOnHold } from '@/hooks/use-workflow'
+import { useReturnForCorrection } from '@/hooks/use-projects'
+import { useSessionUser } from '@/hooks/use-session-user'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { toast } from '@/components/ui/toast'
 
-interface WorkflowActionPanelProps {
-    task: WorkflowTask
+type Decision = 'COMPLETE' | 'REJECT' | 'HOLD' | 'RETURN'
+
+const DECISIONS: Record<Decision, { title: string; confirm: string; tone: 'success' | 'danger' | 'primary'; remarksRequired: boolean; done: string }> = {
+    COMPLETE: {
+        title: 'Complete this review step?',
+        confirm: 'Complete step',
+        tone: 'success',
+        remarksRequired: false,
+        done: 'Review step completed',
+    },
+    REJECT: {
+        title: 'Return / reject this review step?',
+        confirm: 'Return step',
+        tone: 'danger',
+        remarksRequired: true,
+        done: 'Review step returned',
+    },
+    HOLD: {
+        title: 'Place this review step on hold?',
+        confirm: 'Place on hold',
+        tone: 'primary',
+        remarksRequired: true,
+        done: 'Review step placed on hold',
+    },
+    RETURN: {
+        title: 'Return this proposal to the agency for correction?',
+        confirm: 'Return for correction',
+        tone: 'danger',
+        remarksRequired: true,
+        done: 'Proposal returned for correction',
+    },
 }
 
-export function WorkflowActionPanel({ task }: WorkflowActionPanelProps) {
-    const { mutate: approve, isPending: isApproving } = useApproveWorkflow()
-    const { mutate: reject, isPending: isRejecting } = useRejectWorkflow()
-    const { mutate: putOnHold, isPending: isHolding } = usePutWorkflowOnHold()
+const CLOSED = new Set(['COMPLETED', 'REJECTED'])
+
+/**
+ * Officer decision panel. Each action is confirmed, sent to the workflow API
+ * (which re-checks the officer's authority and jurisdiction), audited and
+ * notified server-side. Completing a step records the decision; it does not
+ * by itself change the project's lifecycle status.
+ */
+export function WorkflowActionPanel({ task }: { task: WorkflowTask }) {
+    const approve = useApproveWorkflow()
+    const reject = useRejectWorkflow()
+    const hold = usePutWorkflowOnHold()
+    const giveBack = useReturnForCorrection()
+    const { isPia, isViewer, isSuperAdmin, canDecideTask } = useSessionUser()
+    // Only a submitted proposal that nobody has accepted yet can go back to its agency.
+    const canReturn = task.taskType === 'SCRUTINY' && task.currentStage === 'SUBMITTED'
 
     const [remarks, setRemarks] = React.useState('')
-    const [actionModal, setActionModal] = React.useState<'NONE' | 'APPROVE' | 'REJECT' | 'HOLD'>('NONE')
-    const [successMessage, setSuccessMessage] = React.useState<string | null>(null)
+    const [pendingDecision, setPendingDecision] = React.useState<Decision | null>(null)
+    const [dialogError, setDialogError] = React.useState<string | null>(null)
 
-    const isPending = isApproving || isRejecting || isHolding
-    const nextStage: ProjectStatus = task.targetStage || 'COMPLETED'
+    const isPending = approve.isPending || reject.isPending || hold.isPending || giveBack.isPending
+    const closed = CLOSED.has(task.status)
 
-    const handleConfirmAction = () => {
-        if (actionModal === 'APPROVE') {
-            approve(
-                { id: task.id, remarks: remarks || `Approved transition to ${nextStage}` },
-                {
-                    onSuccess: () => {
-                        setActionModal('NONE')
-                        setRemarks('')
-                        setSuccessMessage(`Statutory approval accorded. Project transitioned to ${nextStage}.`)
-                        setTimeout(() => setSuccessMessage(null), 4000)
-                    },
-                },
-            )
-        } else if (actionModal === 'REJECT') {
-            if (!remarks.trim()) {
-                alert('Please enter statutory rejection / remand grounds before proceeding.')
-                return
-            }
-            reject(
-                { id: task.id, remarks },
-                {
-                    onSuccess: () => {
-                        setActionModal('NONE')
-                        setRemarks('')
-                        setSuccessMessage('Workflow item rejected and remanded to proponent agency.')
-                        setTimeout(() => setSuccessMessage(null), 4000)
-                    },
-                },
-            )
-        } else if (actionModal === 'HOLD') {
-            if (!remarks.trim()) {
-                alert('Please state the stay order or statutory reason for placing on hold.')
-                return
-            }
-            putOnHold(
-                { id: task.id, remarks },
-                {
-                    onSuccess: () => {
-                        setActionModal('NONE')
-                        setRemarks('')
-                        setSuccessMessage('Statutory progression paused. Project placed ON HOLD.')
-                        setTimeout(() => setSuccessMessage(null), 4000)
-                    },
-                },
-            )
+    const open = (d: Decision) => {
+        setDialogError(null)
+        if (DECISIONS[d].remarksRequired && !remarks.trim()) {
+            setDialogError(null)
+            toast.info('Remarks required', 'Enter the reason in the remarks box before returning, rejecting or holding.')
+            document.getElementById('workflow-remarks')?.focus()
+            return
         }
+        setPendingDecision(d)
+    }
+
+    const confirm = () => {
+        if (!pendingDecision || isPending) return
+        const d = pendingDecision
+        const text = remarks.trim()
+        const onSuccess = () => {
+            toast.success(DECISIONS[d].done, 'Recorded on the server, added to the audit trail and notified.')
+            setPendingDecision(null)
+            setRemarks('')
+        }
+        const onError = (e: Error) => setDialogError(e.message)
+        if (d === 'COMPLETE') approve.mutate({ id: task.id, remarks: text || undefined }, { onSuccess, onError })
+        if (d === 'REJECT') reject.mutate({ id: task.id, remarks: text }, { onSuccess, onError })
+        if (d === 'HOLD') hold.mutate({ id: task.id, remarks: text }, { onSuccess, onError })
+        if (d === 'RETURN') giveBack.mutate({ projectId: task.projectId, remarks: text }, { onSuccess, onError })
+    }
+
+    if (!canDecideTask(task)) {
+        return (
+            <Card>
+                <CardHeader title="Decision" icon={<Eye className="h-4 w-4" />} />
+                <CardBody className="text-xs text-ink-600">
+                    {isPia
+                        ? 'Government officers review this step. You will be notified when its status changes.'
+                        : isViewer
+                          ? 'Your account is read-only.'
+                          : isSuperAdmin
+                            ? task.isUnassigned
+                                ? 'No officer holds this step yet. Use Assign Officer to give it to an eligible officer.'
+                                : 'Administrators assign work but do not take workflow decisions. Use Reassign if the step is stuck.'
+                            : task.isUnassigned
+                              ? 'This step is waiting for an administrator to assign an officer. Nobody can decide it until then.'
+                              : `Assigned to ${task.assignedOfficer}. Only the assigned officer can decide this step.`}
+                    <div className="mt-2 flex items-center gap-2">
+                        <span className="text-ink-500">Current status:</span>
+                        <StatusBadge status={task.status} type="workflow" />
+                    </div>
+                </CardBody>
+            </Card>
+        )
     }
 
     return (
-        <div className="rounded-xl border border-ink-200 bg-paper p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-ink-100 pb-3">
-                <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded bg-ink-900 text-paper">
-                        <ShieldAlert className="h-4 w-4" />
-                    </div>
-                    <div>
-                        <h3 className="text-sm font-bold text-ink-900">Competent Authority Decision Workstation</h3>
-                        <p className="text-[11px] text-ink-500">Statutory gate review and milestone approval actions</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <span className="text-xs text-ink-500">Current Task:</span>
-                    <StatusBadge status={task.status} type="workflow" />
-                </div>
-            </div>
-
-            {successMessage && (
-                <div className="rounded-lg border border-signal-200 bg-signal-50 p-3.5 text-xs text-signal-900 flex items-center gap-2 font-medium">
-                    <CheckCircle2 className="h-4 w-4 text-signal-700 shrink-0" />
-                    <span>{successMessage}</span>
-                </div>
-            )}
-
-            {/* Stage Transition Projection Card */}
-            <div className="rounded-lg border border-ink-200 bg-ink-50/60 p-4 space-y-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-ink-600 block">
-                    Proposed Statutory Milestone Transition:
-                </span>
-
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="space-y-0.5">
-                        <span className="text-[10px] text-ink-400 block">Current Project Stage</span>
-                        <StatusBadge status={task.currentStage} type="project" />
-                    </div>
-
-                    <ArrowRight className="h-4 w-4 text-ink-400 shrink-0 mt-3" />
-
-                    <div className="space-y-0.5">
-                        <span className="text-[10px] text-ink-400 block">Target Gate upon Approval</span>
-                        <StatusBadge status={nextStage} type="project" />
-                    </div>
-                </div>
-
-                <p className="text-xs text-ink-600">
-                    <strong>Statutory Mandate:</strong> {task.description}
-                </p>
-            </div>
-
-            {/* Officer Decision Note Input */}
-            <div className="space-y-1.5 text-xs">
-                <label className="font-semibold text-ink-800">Officer Scrutiny & Statutory Findings Note</label>
-                <textarea
-                    value={remarks}
-                    onChange={(e) => setRemarks(e.target.value)}
-                    placeholder="Enter official endorsement notes, objections summary, or statutory remand directions..."
-                    rows={3}
-                    className="w-full rounded-md border border-ink-300 bg-paper p-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
-                />
-            </div>
-
-            {/* Action Buttons Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-ink-100">
-                <span className="text-[11px] text-ink-400 font-mono">
-                    Signed Authority: {task.assignedOfficer}
-                </span>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    {/* On Hold */}
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isPending || task.status === 'ON_HOLD' || task.status === 'COMPLETED'}
-                        onClick={() => {
-                            setActionModal('HOLD')
-                        }}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 border-amber-300 hover:bg-amber-50 cursor-pointer"
-                    >
-                        <PauseCircle className="h-3.5 w-3.5" />
-                        <span>Place On Hold</span>
-                    </Button>
-
-                    {/* Reject */}
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isPending || task.status === 'REJECTED' || task.status === 'COMPLETED'}
-                        onClick={() => {
-                            setActionModal('REJECT')
-                        }}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-rust-700 border-rust-300 hover:bg-rust-50 cursor-pointer"
-                    >
-                        <XCircle className="h-3.5 w-3.5" />
-                        <span>Reject & Remand</span>
-                    </Button>
-
-                    {/* Approve */}
-                    <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        disabled={isPending || task.status === 'COMPLETED'}
-                        onClick={() => {
-                            setActionModal('APPROVE')
-                        }}
-                        className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
-                    >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>Approve & Advance Gate</span>
-                    </Button>
-                </div>
-            </div>
-
-            {/* Confirmation Dialog */}
-            {actionModal !== 'NONE' && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/50 backdrop-blur-xs">
-                    <div className="w-full max-w-md bg-paper rounded-xl border border-ink-200 p-6 shadow-2xl space-y-4">
-                        <div className="flex items-center gap-2.5">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ink-100 text-ink-900">
-                                <AlertCircle className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-bold text-ink-900">
-                                    {actionModal === 'APPROVE' && 'Confirm Statutory Milestone Approval'}
-                                    {actionModal === 'REJECT' && 'Confirm Statutory Rejection & Remand'}
-                                    {actionModal === 'HOLD' && 'Confirm Placing Project On Hold'}
-                                </h3>
-                                <p className="text-[11px] text-ink-500 font-mono">Task ID: {task.id}</p>
-                            </div>
+        <Card>
+            <CardHeader
+                title="Officer decision"
+                description="Actions are checked by the server against your role, assignment and jurisdiction."
+                icon={<ShieldAlert className="h-4 w-4" />}
+                actions={<StatusBadge status={task.status} type="workflow" />}
+            />
+            <CardBody className="space-y-4">
+                {closed ? (
+                    <p className="flex items-start gap-2 rounded-md border border-ink-200 bg-ink-50 p-3 text-xs text-ink-600">
+                        <Info className="mt-0.5 h-4 w-4 shrink-0" /> This step is closed ({task.status.replace(/_/g, ' ').toLowerCase()}). No further decision can be recorded.
+                    </p>
+                ) : (
+                    <>
+                        <div className="space-y-1.5 text-xs">
+                            <label htmlFor="workflow-remarks" className="font-semibold text-ink-800">
+                                Remarks <span className="font-normal text-ink-500">(required to return or hold)</span>
+                            </label>
+                            <textarea
+                                id="workflow-remarks"
+                                value={remarks}
+                                onChange={(e) => setRemarks(e.target.value)}
+                                maxLength={2000}
+                                placeholder="Findings, objections, or the reason for returning / holding this step"
+                                rows={3}
+                                className="w-full rounded-md border border-ink-300 bg-paper p-3 text-sm text-ink-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                            />
                         </div>
-
-                        <div className="rounded-lg border border-ink-200 bg-ink-50/50 p-3 text-xs text-ink-700 space-y-1">
-                            {actionModal === 'APPROVE' && (
-                                <p>
-                                    You are confirming that all statutory requirements under <strong>{task.currentStage}</strong> have been verified and the scheme will advance to <strong>{nextStage}</strong>.
-                                </p>
-                            )}
-                            {actionModal === 'REJECT' && (
-                                <p>
-                                    The proposal will be marked <strong>REJECTED</strong> and remanded to the implementing agency with your recorded findings.
-                                </p>
-                            )}
-                            {actionModal === 'HOLD' && (
-                                <p>
-                                    Statutory progression will be set to <strong>ON_HOLD</strong> pending resolution of stay orders or hearing inquiries.
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-ink-200">
+                        <div className="flex flex-wrap justify-end gap-2 border-t border-ink-100 pt-3">
                             <Button
-                                type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={isPending}
-                                onClick={() => setActionModal('NONE')}
+                                disabled={isPending || task.status === 'ON_HOLD'}
+                                onClick={() => open('HOLD')}
+                                className="border-amber-300 text-amber-800 hover:bg-amber-50"
                             >
-                                Cancel
+                                <PauseCircle className="h-4 w-4" /> Place on hold
                             </Button>
-                            <Button
-                                type="button"
-                                variant="primary"
-                                size="sm"
-                                disabled={isPending}
-                                onClick={handleConfirmAction}
-                                className="flex items-center gap-1.5"
-                            >
-                                {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                                <span>Execute Decision</span>
+                            {canReturn && (
+                                <Button variant="outline" size="sm" disabled={isPending} onClick={() => open('RETURN')} className="border-rust-300 text-rust-700 hover:bg-rust-50">
+                                    <Undo2 className="h-4 w-4" /> Return for correction
+                                </Button>
+                            )}
+                            <Button variant="outline" size="sm" disabled={isPending} onClick={() => open('REJECT')} className="border-rust-300 text-rust-700 hover:bg-rust-50">
+                                <XCircle className="h-4 w-4" /> Return / reject
+                            </Button>
+                            <Button variant="success" size="sm" disabled={isPending} onClick={() => open('COMPLETE')}>
+                                <CheckCircle2 className="h-4 w-4" /> Complete step
                             </Button>
                         </div>
+                    </>
+                )}
+            </CardBody>
+
+            <ConfirmDialog
+                open={pendingDecision !== null}
+                title={pendingDecision ? DECISIONS[pendingDecision].title : ''}
+                confirmLabel={pendingDecision ? DECISIONS[pendingDecision].confirm : ''}
+                tone={pendingDecision ? DECISIONS[pendingDecision].tone : 'primary'}
+                pending={isPending}
+                error={dialogError}
+                onCancel={() => setPendingDecision(null)}
+                onConfirm={confirm}
+                description={
+                    <div className="space-y-2">
+                        <p>
+                            <strong>{task.title}</strong> · {task.projectCode}
+                        </p>
+                        {remarks.trim() && <p className="rounded bg-ink-50 p-2 text-ink-700">“{remarks.trim()}”</p>}
+                        {pendingDecision === 'RETURN' ? (
+                            <p>
+                                The project goes back to draft. The implementing agency sees your remarks, corrects the proposal and submits it again
+                                as a new version; this submission is kept unchanged in its history.
+                            </p>
+                        ) : (
+                            <p>
+                                The decision is recorded in the task history and audit trail, and the assigned officer and implementing agency are
+                                notified. {pendingDecision === 'COMPLETE' && 'The project’s lifecycle status is not changed by this step.'}
+                            </p>
+                        )}
                     </div>
-                </div>
-            )}
-        </div>
+                }
+            />
+        </Card>
     )
 }

@@ -110,7 +110,7 @@ export function ReportBuilder({ filters, onClose }: ReportBuilderProps) {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-ink-100 pb-3">
                 <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                        <FileSpreadsheet className="h-4 w-4 text-terracotta-600" />
+                        <FileSpreadsheet className="h-4 w-4 text-brand-600" />
                         <h3 className="text-sm font-bold text-ink-900">
                             Parliamentary & Executive Report Builder Workspace
                         </h3>
@@ -146,7 +146,7 @@ export function ReportBuilder({ filters, onClose }: ReportBuilderProps) {
                             onClick={() => setSelectedType(rt.type)}
                             className={`rounded-lg border p-3 text-left transition-all cursor-pointer space-y-1 ${
                                 selectedType === rt.type
-                                    ? 'border-terracotta-600 bg-terracotta-50/50 shadow-xs'
+                                    ? 'border-brand-600 bg-brand-50/50 shadow-xs'
                                     : 'border-ink-200 bg-paper hover:bg-ink-50/50'
                             }`}
                         >

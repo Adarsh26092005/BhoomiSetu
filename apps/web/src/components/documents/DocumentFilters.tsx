@@ -71,7 +71,7 @@ export function DocumentFilters({
                         value={filters.search}
                         onChange={(e) => onFilterChange({ ...filters, search: e.target.value })}
                         placeholder="Search document title, ref no, file name, survey no, or uploader..."
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {filters.search && (
                         <button
@@ -95,7 +95,7 @@ export function DocumentFilters({
                                 status: e.target.value as VerificationStatus | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Verification Statuses ({totalDocuments})</option>
                         {Object.entries(DOCUMENT_VERIFICATION_STATUS_META).map(([statusKey, meta]) => (
@@ -116,7 +116,7 @@ export function DocumentFilters({
                                 category: e.target.value as DocumentCategory | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         {categories.map((c) => (
                             <option key={c.value} value={c.value}>
@@ -131,7 +131,7 @@ export function DocumentFilters({
                     <select
                         value={filters.projectId}
                         onChange={(e) => onFilterChange({ ...filters, projectId: e.target.value })}
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Schemes</option>
                         {availableProjects.map((p) => (
@@ -147,7 +147,7 @@ export function DocumentFilters({
                     <select
                         value={filters.fileType}
                         onChange={(e) => onFilterChange({ ...filters, fileType: e.target.value })}
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         {fileTypes.map((ft) => (
                             <option key={ft} value={ft}>
@@ -162,7 +162,7 @@ export function DocumentFilters({
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ink-100 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1.5 text-ink-500 font-semibold text-[11px] uppercase tracking-wider">
-                        <Filter className="h-3 w-3 text-terracotta-600" />
+                        <Filter className="h-3 w-3 text-brand-600" />
                         <span>Active Filter:</span>
                     </div>
 
@@ -222,7 +222,7 @@ export function DocumentFilters({
                         <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-terracotta-700 hover:text-terracotta-900 underline ml-1 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:text-brand-900 underline ml-1 cursor-pointer"
                         >
                             <RotateCcw className="h-3 w-3" />
                             <span>Reset Filters</span>

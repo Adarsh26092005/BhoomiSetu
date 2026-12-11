@@ -80,7 +80,7 @@ export function DashboardHeader({ onRefresh, isRefreshing = false }: DashboardHe
                         <span className="rounded bg-ink-900 px-2 py-0.5 text-[10px] font-bold text-paper uppercase tracking-wider">
                             {scopeInfo.portal}
                         </span>
-                        <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[10px] font-bold text-terracotta-800 border border-terracotta-200">
+                        <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-800 border border-brand-200">
                             {scopeInfo.scope}
                         </span>
                     </div>
@@ -96,7 +96,7 @@ export function DashboardHeader({ onRefresh, isRefreshing = false }: DashboardHe
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
                     <div className="rounded-lg border border-ink-200 bg-ink-50/70 px-3 py-1.5 text-xs text-ink-700 space-y-0.5">
                         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-900">
-                            <Shield className="h-3.5 w-3.5 text-terracotta-600" />
+                            <Shield className="h-3.5 w-3.5 text-brand-600" />
                             <span>{session?.user.fullName ?? 'Authorized Officer'}</span>
                         </div>
                         <div className="flex items-center gap-1 text-[10px] text-ink-500">

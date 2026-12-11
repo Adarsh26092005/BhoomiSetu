@@ -173,7 +173,7 @@ export function PiaRegisterPage() {
       {/* Top Sovereign Bar */}
       <header className="border-b border-ink-200 bg-paper py-3 px-6 sm:px-12 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-terracotta-600 text-paper font-bold text-lg">
+          <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-brand-600 text-paper font-bold text-lg">
             NL
           </div>
           <div>
@@ -235,14 +235,14 @@ export function PiaRegisterPage() {
                 </div>
                 <div>
                   <span className="text-ink-500">Proposed Acquisition Target:</span>
-                  <p className="font-semibold text-terracotta-700 font-mono">
+                  <p className="font-semibold text-brand-700 font-mono">
                     {submittedOrg?.targetDistrict}, {submittedOrg?.targetState}
                   </p>
                 </div>
                 <div className="sm:col-span-2 bg-paper p-3 rounded border border-ink-200">
                   <span className="text-ink-500 font-medium">Competent Approval Authority:</span>
                   <p className="font-semibold text-ink-900 mt-0.5">
-                    Assigned to <span className="text-terracotta-700 font-bold">{submittedOrg?.targetState} Administrative Area</span> Super Administrator (Target Jurisdiction).
+                    Assigned to <span className="text-brand-700 font-bold">{submittedOrg?.targetState} Administrative Area</span> Super Administrator (Target Jurisdiction).
                   </p>
                 </div>
               </div>
@@ -277,7 +277,7 @@ export function PiaRegisterPage() {
           <div className="bg-paper border border-ink-200 rounded-md shadow-sm overflow-hidden">
             {/* Header banner */}
             <div className="bg-ink-900 text-paper p-6 space-y-2">
-              <div className="flex items-center gap-2 text-terracotta-400 text-xs font-semibold uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-brand-400 text-xs font-semibold uppercase tracking-wider">
                 <Building2 className="h-4 w-4" /> Implementing Agency Application
               </div>
               <h2 className="text-lg font-bold">
@@ -307,7 +307,7 @@ export function PiaRegisterPage() {
               {/* Section 1: Organization Details */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 pb-2 border-b border-ink-100">
-                  <Building2 className="h-4 w-4 text-terracotta-600" />
+                  <Building2 className="h-4 w-4 text-brand-600" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-ink-800">
                     1. Corporate & Headquarters Details
                   </h3>
@@ -390,7 +390,7 @@ export function PiaRegisterPage() {
               {/* Section 2: Authorized Liaison Officer */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 pb-2 border-b border-ink-100">
-                  <User className="h-4 w-4 text-terracotta-600" />
+                  <User className="h-4 w-4 text-brand-600" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-ink-800">
                     2. Primary Authorized Liaison Officer
                   </h3>
@@ -487,14 +487,14 @@ export function PiaRegisterPage() {
               {/* Section 3: Proposed Land Acquisition Project */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 pb-2 border-b border-ink-100">
-                  <Building2 className="h-4 w-4 text-terracotta-600" />
+                  <Building2 className="h-4 w-4 text-brand-600" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-ink-800">
                     3. Proposed Land Acquisition Project (Determines Approval Jurisdiction)
                   </h3>
                 </div>
 
-                <div className="bg-terracotta-50/70 border border-terracotta-200 rounded p-3 text-xs text-terracotta-900 flex items-start gap-2">
-                  <Info className="h-4 w-4 text-terracotta-700 shrink-0 mt-0.5" />
+                <div className="bg-brand-50/70 border border-brand-200 rounded p-3 text-xs text-brand-900 flex items-start gap-2">
+                  <Info className="h-4 w-4 text-brand-700 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold">Target Jurisdiction Routing:</span> This acquisition request will be reviewed by the Super Administrator assigned to the <span className="font-semibold underline">Target State & District</span>.
                   </div>
@@ -626,7 +626,7 @@ export function PiaRegisterPage() {
               {/* Submit Actions */}
               <div className="pt-4 border-t border-ink-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="text-[11px] text-ink-500 flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-terracotta-600" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
                   Protected by 256-bit statutory encryption & jurisdiction-scoped audit trail.
                 </div>
 

@@ -14,7 +14,7 @@ export function GisLegend({ layers }: GisLegendProps) {
     return (
         <div className="rounded-xl border border-ink-200 bg-paper/95 backdrop-blur-xs p-3.5 shadow-xl space-y-3 w-64 text-xs">
             <div className="flex items-center gap-1.5 border-b border-ink-100 pb-2 text-ink-800 font-bold uppercase tracking-wider text-[11px]">
-                <Info className="h-3.5 w-3.5 text-terracotta-600" />
+                <Info className="h-3.5 w-3.5 text-brand-600" />
                 <span>Map Symbology Legend</span>
             </div>
 
@@ -53,7 +53,7 @@ export function GisLegend({ layers }: GisLegendProps) {
                     </span>
                     <div className="space-y-1 text-[11px] text-ink-700">
                         <div className="flex items-center gap-2">
-                            <span className="h-3 w-3 rounded-full bg-[#b91c1c] ring-2 ring-terracotta-300" />
+                            <span className="h-3 w-3 rounded-full bg-[#b91c1c] ring-2 ring-brand-300" />
                             <span>Scheme Centroid Node</span>
                         </div>
                         {isCorridorsVisible && (

@@ -172,7 +172,11 @@ export class UsersService {
     const email = dto.email.trim().toLowerCase();
 
     // Security Rule: PIA users cannot create Government Officer accounts or assign government roles
-    if (actorAccountType === AccountType.PIA_USER) {
+    // PIA by account type OR role (a mis-typed PIA must not gain officer powers).
+    if (
+      actorAccountType === AccountType.PIA_USER ||
+      actorRole === UserRole.PROJECT_IMPLEMENTING_AGENCY
+    ) {
       if (dto.accountType === AccountType.GOVERNMENT_OFFICER) {
         throw new ForbiddenException(
           'Implementing Agency users are not authorized to create Government Officer accounts',

@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export enum LoginPortalType {
@@ -12,6 +13,9 @@ export class LoginDto {
     example: 'superadmin@nlams.gov.in',
     description: 'Registered official email address of the officer or user',
   })
+  // Trim + lower-case BEFORE validation, so pasted/autofilled emails with
+  // surrounding spaces or capitals are accepted and match the stored email.
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail({}, { message: 'Please provide a valid email address' })
   @IsNotEmpty({ message: 'Email address is required' })
   email!: string;

@@ -49,7 +49,7 @@ export function DocumentVersionHistory({ document }: DocumentVersionHistoryProps
                             key={ver.version}
                             className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border p-3.5 transition-colors ${
                                 isCurrent
-                                    ? 'border-terracotta-300 bg-terracotta-50/40 shadow-xs'
+                                    ? 'border-brand-300 bg-brand-50/40 shadow-xs'
                                     : 'border-ink-200 bg-ink-50/40'
                             }`}
                         >
@@ -59,7 +59,7 @@ export function DocumentVersionHistory({ document }: DocumentVersionHistoryProps
                                         Version {ver.version}
                                     </span>
                                     {isCurrent && (
-                                        <span className="rounded bg-terracotta-600 px-1.5 py-0.2 text-[10px] font-bold text-paper uppercase">
+                                        <span className="rounded bg-brand-600 px-1.5 py-0.2 text-[10px] font-bold text-paper uppercase">
                                             Current Active
                                         </span>
                                     )}
@@ -85,13 +85,7 @@ export function DocumentVersionHistory({ document }: DocumentVersionHistoryProps
                                         <span>Active Copy</span>
                                     </span>
                                 ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => alert(`Viewing archived version ${ver.version} metadata`)}
-                                        className="text-xs font-semibold text-ink-600 hover:text-ink-900 underline"
-                                    >
-                                        Inspect v{ver.version}
-                                    </button>
+                                    <span className="text-xs text-ink-500">Superseded</span>
                                 )}
                             </div>
                         </div>

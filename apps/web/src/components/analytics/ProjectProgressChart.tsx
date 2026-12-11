@@ -29,7 +29,7 @@ export function ProjectProgressChart({ projects }: ProjectProgressChartProps) {
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4 text-xs">
             <div className="border-b border-ink-100 pb-3 space-y-0.5">
                 <div className="flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4 text-terracotta-600" />
+                    <BarChart3 className="h-4 w-4 text-brand-600" />
                     <h3 className="text-sm font-bold text-ink-900">
                         Normalized Statutory Delivery Rates Across Schemes (%)
                     </h3>

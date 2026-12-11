@@ -82,7 +82,7 @@ export function WorkflowPage() {
     if (isLoading) {
         return (
             <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-                <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
                 <p className="text-xs font-semibold">Loading Statutory Workflow Queues...</p>
             </div>
         )
@@ -98,7 +98,7 @@ export function WorkflowPage() {
                             <div className="flex h-7 w-7 items-center justify-center rounded bg-ink-900 text-paper">
                                 <GitBranch className="h-4 w-4" />
                             </div>
-                            <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[10px] font-bold text-terracotta-800 border border-terracotta-200 uppercase tracking-wider">
+                            <span className="rounded bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-800 border border-brand-200 uppercase tracking-wider">
                                 STATUTORY APPROVAL PIPELINE
                             </span>
                         </div>

@@ -15,7 +15,7 @@ export function RAndRTimeline({ timeline }: RAndRTimelineProps) {
         if (action.includes('ELIGIBILITY')) return <FileCheck className="h-4 w-4 text-ink-600" />
         if (action.includes('HOLD')) return <PauseCircle className="h-4 w-4 text-rust-600" />
         if (action.includes('DISPUTE')) return <AlertTriangle className="h-4 w-4 text-rust-600" />
-        if (action.includes('HOUSEHOLD') || action.includes('IDENTIFIED')) return <Users className="h-4 w-4 text-terracotta-600" />
+        if (action.includes('HOUSEHOLD') || action.includes('IDENTIFIED')) return <Users className="h-4 w-4 text-brand-600" />
         return <Clock className="h-4 w-4 text-ink-500" />
     }
 

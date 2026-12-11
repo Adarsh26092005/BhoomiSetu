@@ -172,7 +172,7 @@ export function RAndRCompletionPanel({ record }: RAndRCompletionPanelProps) {
                         value={completionRemarks}
                         onChange={(e) => setCompletionRemarks(e.target.value)}
                         rows={2}
-                        className="w-full rounded-md border border-ink-300 bg-paper p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="w-full rounded-md border border-ink-300 bg-paper p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                 </div>
             )}
@@ -253,7 +253,7 @@ export function RAndRCompletionPanel({ record }: RAndRCompletionPanelProps) {
                                     placeholder="Enter judicial stay order reference, title dispute details, or documentation issue..."
                                     rows={3}
                                     required
-                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 

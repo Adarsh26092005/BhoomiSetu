@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
@@ -35,6 +36,7 @@ export class PiaRegisterDto {
 
   // Primary Authorized Liaison Officer
   @ApiProperty({ example: 'liaison.officer@nhai.gov.in' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail({}, { message: 'Please provide a valid official email address' })
   @IsNotEmpty({ message: 'Contact email is required' })
   adminEmail!: string;

@@ -52,7 +52,7 @@ export function PossessionDetailHeader({ record }: PossessionDetailHeaderProps) 
 
                     <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-ink-600">
                         <span className="flex items-center gap-1 font-mono text-ink-900 font-semibold">
-                            <Landmark className="h-3.5 w-3.5 text-terracotta-600" />
+                            <Landmark className="h-3.5 w-3.5 text-brand-600" />
                             <span>{record.projectCode} — {record.projectName}</span>
                         </span>
                         <span>•</span>
@@ -86,9 +86,9 @@ export function PossessionDetailHeader({ record }: PossessionDetailHeaderProps) 
                         variant="outline"
                         size="sm"
                         onClick={() => navigate(ROUTES.parcelDetail(record.parcelId))}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50"
                     >
-                        <Layers className="h-3.5 w-3.5 text-terracotta-600" />
+                        <Layers className="h-3.5 w-3.5 text-brand-600" />
                         <span>Plot: {record.parcelId}</span>
                     </Button>
 
@@ -121,9 +121,9 @@ export function PossessionDetailHeader({ record }: PossessionDetailHeaderProps) 
                         variant="outline"
                         size="sm"
                         onClick={() => navigate(`${ROUTES.gis}?parcelId=${record.parcelId}`)}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50"
+                        className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50"
                     >
-                        <Map className="h-3.5 w-3.5 text-terracotta-600" />
+                        <Map className="h-3.5 w-3.5 text-brand-600" />
                         <span>View on GIS</span>
                     </Button>
                 </div>

@@ -35,34 +35,22 @@ function mapBackendToLandParcel(p: any): LandParcel {
 }
 
 export const parcelsService = {
+    /** Errors propagate so screens show an error state instead of "no parcels". */
     async list(projectId?: string): Promise<LandParcel[]> {
-        try {
-            const query = new URLSearchParams()
-            if (projectId && projectId !== 'ALL') {
-                query.set('projectId', projectId)
-            }
-            query.set('limit', '100')
-            const res = await apiClient.get<any>(`/parcels?${query.toString()}`)
-            if (res?.items) {
-                return res.items.map(mapBackendToLandParcel)
-            }
-            if (Array.isArray(res)) {
-                return res.map(mapBackendToLandParcel)
-            }
-        } catch (err) {
-            console.error('Failed to list parcels from API:', err)
+        const query = new URLSearchParams()
+        if (projectId && projectId !== 'ALL') {
+            query.set('projectId', projectId)
         }
+        query.set('limit', '100')
+        const res = await apiClient.get<any>(`/parcels?${query.toString()}`)
+        if (res?.items) return res.items.map(mapBackendToLandParcel)
+        if (Array.isArray(res)) return res.map(mapBackendToLandParcel)
         return []
     },
 
     async getById(id: string): Promise<LandParcel | undefined> {
-        try {
-            const res = await apiClient.get<any>(`/parcels/${id}`)
-            if (res) return mapBackendToLandParcel(res)
-        } catch (err) {
-            console.error(`Failed to get parcel ${id}:`, err)
-        }
-        return undefined
+        const res = await apiClient.get<any>(`/parcels/${id}`)
+        return res ? mapBackendToLandParcel(res) : undefined
     },
 
     async getBySurveyNumber(surveyNumber: string): Promise<LandParcel | undefined> {

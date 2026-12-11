@@ -56,6 +56,11 @@ export interface ProjectDocument {
     remarks?: string
     mimeType?: string
     isConfidential?: boolean
+    isInternalOnly?: boolean
+    /** Seeded demo record (metadata carries the DEMO / ILLUSTRATIVE disclaimer). */
+    isSynthetic?: boolean
+    projectCode?: string
+    projectTitle?: string
     versions?: DocumentVersion[]
     activities?: DocumentActivityEvent[]
 }

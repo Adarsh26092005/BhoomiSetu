@@ -18,7 +18,7 @@ export function CompensationTimeline({ timeline }: CompensationTimelineProps) {
             return <AlertTriangle className="h-4 w-4 text-rust-600" />
         }
         if (action.includes('ASSESS')) {
-            return <Scale className="h-4 w-4 text-terracotta-600" />
+            return <Scale className="h-4 w-4 text-brand-600" />
         }
         return <Clock className="h-4 w-4 text-ink-600" />
     }

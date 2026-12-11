@@ -32,6 +32,9 @@ const BCRYPT_SALT_ROUNDS = 12;
 const DEFAULT_DEV_PASSWORD = process.env.SEED_DEFAULT_PASSWORD || 'DevAdmin@NLAMS2026!';
 const DEMO_LABEL = 'DEMO / ILLUSTRATIVE DATA — Not an actual government acquisition record.';
 
+// Accounts and organisations below are CREATE-ONLY (see seed.ts safety contract).
+// Demo business records (projects, parcels, documents, assessments) are
+// refreshed on every run because they are synthetic illustrative data.
 export async function seedDemoData() {
   console.log('🏛️  Seeding Realistic NLAMS Prototype Demo Data (Karnataka & Maharashtra)...');
 
@@ -57,15 +60,7 @@ export async function seedDemoData() {
   // Karnataka PIA (KRDCL Bengaluru)
   const kaPiaOrg = await prisma.organization.upsert({
     where: { code: 'ORG-PIA-KRDCL-BLR' },
-    update: {
-      name: 'Karnataka Road Development Corporation Ltd (KRDCL Bengaluru PIU)',
-      type: OrganizationType.PROJECT_IMPLEMENTING_AGENCY,
-      status: OrganizationStatus.ACTIVE,
-      state: 'Karnataka',
-      district: 'Bengaluru',
-      parentId: stateAuthKarnataka?.id || centralMinistry.id,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'a1000000-0000-4000-a000-000000000010',
       code: 'ORG-PIA-KRDCL-BLR',
@@ -82,15 +77,7 @@ export async function seedDemoData() {
   // Maharashtra PIA (NHAI Mumbai)
   const mhPiaOrg = await prisma.organization.upsert({
     where: { code: 'ORG-PIA-NHAI-MUM' },
-    update: {
-      name: 'National Highways Authority of India (NHAI PIU Mumbai)',
-      type: OrganizationType.PROJECT_IMPLEMENTING_AGENCY,
-      status: OrganizationStatus.ACTIVE,
-      state: 'Maharashtra',
-      district: 'Mumbai',
-      parentId: centralMinistry.id,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'a1000000-0000-4000-a000-000000000004',
       code: 'ORG-PIA-NHAI-MUM',
@@ -107,15 +94,7 @@ export async function seedDemoData() {
   // Regional District Authorities
   const distCollectorateBlr = await prisma.organization.upsert({
     where: { code: 'ORG-DIST-BLR' },
-    update: {
-      name: 'District Collectorate Bengaluru Urban - Land Acquisition Division',
-      type: OrganizationType.DISTRICT_AUTHORITY,
-      status: OrganizationStatus.ACTIVE,
-      state: 'Karnataka',
-      district: 'Bengaluru',
-      parentId: stateAuthKarnataka?.id || centralMinistry.id,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'a1000000-0000-4000-a000-000000000011',
       code: 'ORG-DIST-BLR',
@@ -131,15 +110,7 @@ export async function seedDemoData() {
 
   const distCollectorateMys = await prisma.organization.upsert({
     where: { code: 'ORG-DIST-MYS' },
-    update: {
-      name: 'District Collectorate Mysuru - Special Land Acquisition Cell',
-      type: OrganizationType.DISTRICT_AUTHORITY,
-      status: OrganizationStatus.ACTIVE,
-      state: 'Karnataka',
-      district: 'Mysuru',
-      parentId: stateAuthKarnataka?.id || centralMinistry.id,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'a1000000-0000-4000-a000-000000000012',
       code: 'ORG-DIST-MYS',
@@ -155,15 +126,7 @@ export async function seedDemoData() {
 
   const distCollectoratePun = await prisma.organization.upsert({
     where: { code: 'ORG-DIST-PUN' },
-    update: {
-      name: 'District Collectorate Pune - Revenue & Land Acquisition Wing',
-      type: OrganizationType.DISTRICT_AUTHORITY,
-      status: OrganizationStatus.ACTIVE,
-      state: 'Maharashtra',
-      district: 'Pune',
-      parentId: stateAuthMaha?.id || centralMinistry.id,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'a1000000-0000-4000-a000-000000000013',
       code: 'ORG-DIST-PUN',
@@ -179,15 +142,7 @@ export async function seedDemoData() {
 
   const distCollectorateMum = await prisma.organization.upsert({
     where: { code: 'ORG-DIST-MUM' },
-    update: {
-      name: 'District Collectorate Mumbai Suburban - Land Acquisition Authority',
-      type: OrganizationType.DISTRICT_AUTHORITY,
-      status: OrganizationStatus.ACTIVE,
-      state: 'Maharashtra',
-      district: 'Mumbai',
-      parentId: stateAuthMaha?.id || centralMinistry.id,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'a1000000-0000-4000-a000-000000000014',
       code: 'ORG-DIST-MUM',
@@ -204,16 +159,7 @@ export async function seedDemoData() {
   // Ensure Karnataka PIA user for testing
   const kaPiaUser = await prisma.user.upsert({
     where: { email: 'ka.pia.officer@nlams.gov.in' },
-    update: {
-      fullName: 'Karnataka PIA Project Director (Dev)',
-      phone: '+91-9800000021',
-      role: UserRole.PROJECT_IMPLEMENTING_AGENCY,
-      accountType: AccountType.PIA_USER,
-      designation: 'Executive Director (Projects - KRDCL)',
-      organizationId: kaPiaOrg.id,
-      passwordHash: defaultPasswordHash,
-      isActive: true,
-    },
+    update: {},
     create: {
       id: 'u1000000-0000-4000-a000-000000000021',
       email: 'ka.pia.officer@nlams.gov.in',

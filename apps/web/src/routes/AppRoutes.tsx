@@ -1,50 +1,64 @@
+import * as React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { TableSkeleton } from '@/components/ui/data-state';
 import { ProtectedRoute } from './ProtectedRoute';
 import { AppShell } from '@/layouts/AppShell';
 import { ROUTES } from '@/constants/routes';
-
-// Public Pages
 import { LandingPage } from '@/pages/landing/LandingPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { OfficerLoginPage } from '@/pages/auth/OfficerLoginPage';
 import { AgencyLoginPage } from '@/pages/auth/AgencyLoginPage';
 import { AdminLoginPage } from '@/pages/auth/AdminLoginPage';
-import { OfficerRegisterPage } from '@/pages/auth/OfficerRegisterPage';
-import { PiaRegisterPage } from '@/pages/auth/PiaRegisterPage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 
+/** Route-level code splitting: each module's page loads on first visit. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyPage<M extends Record<string, any>>(loader: () => Promise<M>, name: keyof M) {
+  return React.lazy(() => loader().then((m) => ({ default: m[name] })));
+}
+
+const PublicFallback = () => (
+  <div className="mx-auto max-w-lg p-8"><TableSkeleton rows={4} cols={2} /></div>
+);
+
+const DashboardPage = lazyPage(() => import('@/pages/dashboard/DashboardPage'), 'DashboardPage');
+
+// Public Pages
+const OfficerRegisterPage = lazyPage(() => import('@/pages/auth/OfficerRegisterPage'), 'OfficerRegisterPage');
+const PiaRegisterPage = lazyPage(() => import('@/pages/auth/PiaRegisterPage'), 'PiaRegisterPage');
+
 // Administration & Onboarding Modules
-import { OrganizationsPage } from '@/pages/organizations/OrganizationsPage';
-import { OrganizationDetailPage } from '@/pages/organizations/OrganizationDetailPage';
-import { PiaApprovalQueuePage } from '@/pages/organizations/PiaApprovalQueuePage';
-import { UsersPage } from '@/pages/users/UsersPage';
-import { UserDetailPage } from '@/pages/users/UserDetailPage';
+const OrganizationsPage = lazyPage(() => import('@/pages/organizations/OrganizationsPage'), 'OrganizationsPage');
+const OrganizationDetailPage = lazyPage(() => import('@/pages/organizations/OrganizationDetailPage'), 'OrganizationDetailPage');
+const PiaApprovalQueuePage = lazyPage(() => import('@/pages/organizations/PiaApprovalQueuePage'), 'PiaApprovalQueuePage');
+const UsersPage = lazyPage(() => import('@/pages/users/UsersPage'), 'UsersPage');
+const UserDetailPage = lazyPage(() => import('@/pages/users/UserDetailPage'), 'UserDetailPage');
 
 // Domain Modules
-import { DashboardPage } from '@/pages/dashboard/DashboardPage';
-import { ProjectsPage } from '@/pages/projects/ProjectsPage';
-import { ProjectDetailPage } from '@/pages/projects/ProjectDetailPage';
-import { ParcelsPage } from '@/pages/parcels/ParcelsPage';
-import { ParcelDetailPage } from '@/pages/parcels/ParcelDetailPage';
-import { DocumentsPage } from '@/pages/documents/DocumentsPage';
-import { DocumentDetailPage } from '@/pages/documents/DocumentDetailPage';
-import { GisPage } from '@/pages/gis/GisPage';
-import { WorkflowPage } from '@/pages/workflow/WorkflowPage';
-import { WorkflowDetailPage } from '@/pages/workflow/WorkflowDetailPage';
-import { CompensationPage } from '@/pages/compensation/CompensationPage';
-import { CompensationDetailPage } from '@/pages/compensation/CompensationDetailPage';
-import { PossessionPage } from '@/pages/possession/PossessionPage';
-import { PossessionDetailPage } from '@/pages/possession/PossessionDetailPage';
-import { RehabilitationPage } from '@/pages/rehabilitation/RehabilitationPage';
-import { RehabilitationDetailPage } from '@/pages/rehabilitation/RehabilitationDetailPage';
-import { NotificationsPage } from '@/pages/notifications/NotificationsPage';
-import { AnalyticsPage } from '@/pages/analytics/AnalyticsPage';
-import { AuditPage } from '@/pages/audit/AuditPage';
-import { AiAssistantPage } from '@/pages/ai-assistant/AiAssistantPage';
-import { SettingsPage } from '@/pages/settings/SettingsPage';
+const ProjectsPage = lazyPage(() => import('@/pages/projects/ProjectsPage'), 'ProjectsPage');
+const ProjectDetailPage = lazyPage(() => import('@/pages/projects/ProjectDetailPage'), 'ProjectDetailPage');
+const ParcelsPage = lazyPage(() => import('@/pages/parcels/ParcelsPage'), 'ParcelsPage');
+const ParcelDetailPage = lazyPage(() => import('@/pages/parcels/ParcelDetailPage'), 'ParcelDetailPage');
+const DocumentsPage = lazyPage(() => import('@/pages/documents/DocumentsPage'), 'DocumentsPage');
+const DocumentDetailPage = lazyPage(() => import('@/pages/documents/DocumentDetailPage'), 'DocumentDetailPage');
+const GisPage = lazyPage(() => import('@/pages/gis/GisPage'), 'GisPage');
+const WorkflowPage = lazyPage(() => import('@/pages/workflow/WorkflowPage'), 'WorkflowPage');
+const WorkflowDetailPage = lazyPage(() => import('@/pages/workflow/WorkflowDetailPage'), 'WorkflowDetailPage');
+const CompensationPage = lazyPage(() => import('@/pages/compensation/CompensationPage'), 'CompensationPage');
+const CompensationDetailPage = lazyPage(() => import('@/pages/compensation/CompensationDetailPage'), 'CompensationDetailPage');
+const PossessionPage = lazyPage(() => import('@/pages/possession/PossessionPage'), 'PossessionPage');
+const PossessionDetailPage = lazyPage(() => import('@/pages/possession/PossessionDetailPage'), 'PossessionDetailPage');
+const RehabilitationPage = lazyPage(() => import('@/pages/rehabilitation/RehabilitationPage'), 'RehabilitationPage');
+const RehabilitationDetailPage = lazyPage(() => import('@/pages/rehabilitation/RehabilitationDetailPage'), 'RehabilitationDetailPage');
+const NotificationsPage = lazyPage(() => import('@/pages/notifications/NotificationsPage'), 'NotificationsPage');
+const AnalyticsPage = lazyPage(() => import('@/pages/analytics/AnalyticsPage'), 'AnalyticsPage');
+const AuditPage = lazyPage(() => import('@/pages/audit/AuditPage'), 'AuditPage');
+const AiAssistantPage = lazyPage(() => import('@/pages/ai-assistant/AiAssistantPage'), 'AiAssistantPage');
+const SettingsPage = lazyPage(() => import('@/pages/settings/SettingsPage'), 'SettingsPage');
 
 export function AppRoutes() {
   return (
+    <React.Suspense fallback={<PublicFallback />}>
     <Routes>
       {/* Public Access & Portal Routes */}
       <Route path={ROUTES.home} element={<LandingPage />} />
@@ -112,5 +126,6 @@ export function AppRoutes() {
       {/* 404 Catch-All */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </React.Suspense>
   );
 }

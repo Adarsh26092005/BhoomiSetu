@@ -87,12 +87,12 @@ export function CompensationBreakdown({ record }: CompensationBreakdownProps) {
                     <span className="font-sans text-xs uppercase tracking-wider">
                         Net Statutory Payable Entitlement:
                     </span>
-                    <span className="text-base text-terracotta-700">{formatINR(record.totalPayableAmountInr)}</span>
+                    <span className="text-base text-brand-700">{formatINR(record.totalPayableAmountInr)}</span>
                 </div>
             </div>
 
             <div className="flex items-start gap-2 rounded-lg bg-ink-50 p-3 text-xs text-ink-600 border border-ink-200">
-                <AlertCircle className="h-4 w-4 text-terracotta-600 shrink-0 mt-0.5" />
+                <AlertCircle className="h-4 w-4 text-brand-600 shrink-0 mt-0.5" />
                 <p className="text-[11px]">
                     <strong>Statutory Rule:</strong> Compensation is calculated strictly adhering to the multiplier factor (1.00–2.00) based on rural/urban classification and statutory solatium of 100% on market value under First Schedule of RFCTLARR Act 2013.
                 </p>

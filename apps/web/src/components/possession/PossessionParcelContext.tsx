@@ -15,7 +15,7 @@ export function PossessionParcelContext({ record }: PossessionParcelContextProps
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-terracotta-600" />
+                    <Layers className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Cadastral Parcel Details
                     </h3>
@@ -37,7 +37,7 @@ export function PossessionParcelContext({ record }: PossessionParcelContextProps
                 <div>
                     <dt className="text-ink-400 font-medium text-[11px]">Village / Tehsil Location</dt>
                     <dd className="font-semibold text-ink-900 mt-0.5 flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-terracotta-600" />
+                        <MapPin className="h-3.5 w-3.5 text-brand-600" />
                         <span>{record.village}, {record.tehsil}</span>
                     </dd>
                 </div>

@@ -29,7 +29,7 @@ export function ProjectRegisterTable({ projects }: ProjectRegisterTableProps) {
                 <button
                     type="button"
                     onClick={() => navigate(ROUTES.projects)}
-                    className="text-xs font-semibold text-terracotta-700 hover:text-terracotta-900 inline-flex items-center gap-1 self-start sm:self-center"
+                    className="text-xs font-semibold text-brand-700 hover:text-brand-900 inline-flex items-center gap-1 self-start sm:self-center"
                 >
                     <span>View All {projects.length} Projects</span>
                     <ArrowRight className="h-3.5 w-3.5" />

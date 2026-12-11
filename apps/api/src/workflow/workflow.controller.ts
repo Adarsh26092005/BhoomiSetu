@@ -15,6 +15,7 @@ import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { WorkflowService } from './workflow.service';
 import {
   AddWorkflowCommentDto,
+  AssignQueuedTaskDto,
   CompleteWorkflowTaskDto,
   HoldWorkflowTaskDto,
   ReassignWorkflowTaskDto,
@@ -39,6 +40,15 @@ export class WorkflowController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.workflowService.findAll(query, actor);
+  }
+
+  @Get('queue')
+  @ApiOperation({
+    summary: 'Unassigned-Task Queue',
+    description: 'Open tasks no officer holds yet, inside the administrator\'s jurisdiction. Administrators only.',
+  })
+  async findQueue(@CurrentUser() actor: AuthenticatedUser) {
+    return this.workflowService.findQueue(actor);
   }
 
   @Get('tasks/:id')
@@ -119,6 +129,20 @@ export class WorkflowController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.workflowService.reassignTask(id, dto, actor);
+  }
+
+  @Post('tasks/:id/assign')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Assign a Queued Task',
+    description: 'Assigns an unassigned task to an active officer of its role inside the project jurisdiction. Administrators only; a reason is required.',
+  })
+  async assignQueuedTask(
+    @Param('id') id: string,
+    @Body() dto: AssignQueuedTaskDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.workflowService.assignQueuedTask(id, dto, actor);
   }
 
   @Post('tasks/:id/comments')

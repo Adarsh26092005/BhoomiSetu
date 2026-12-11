@@ -134,7 +134,7 @@ export function CompensationAssessmentPanel({ record }: CompensationAssessmentPa
                     onChange={(e) => setRemarks(e.target.value)}
                     placeholder="Enter valuation scrutiny findings, circle rate approval memo, or return directions..."
                     rows={3}
-                    className="w-full rounded-md border border-ink-300 bg-paper p-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                    className="w-full rounded-md border border-ink-300 bg-paper p-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 />
             </div>
 

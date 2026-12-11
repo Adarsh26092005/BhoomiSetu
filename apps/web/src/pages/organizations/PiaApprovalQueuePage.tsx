@@ -123,8 +123,8 @@ export function PiaApprovalQueuePage() {
     switch (type) {
       case 'LAND_ACQUISITION_REQUEST':
         return (
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-terracotta-800 bg-terracotta-100 border border-terracotta-300 px-2 py-0.5 rounded">
-            <Landmark className="h-3 w-3 text-terracotta-700" /> Land Acquisition Request
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-brand-800 bg-brand-100 border border-brand-300 px-2 py-0.5 rounded">
+            <Landmark className="h-3 w-3 text-brand-700" /> Land Acquisition Request
           </span>
         );
       case 'PIA_REGISTRATION':
@@ -201,8 +201,8 @@ export function PiaApprovalQueuePage() {
       {/* Page Title & Navigation Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-ink-200 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-terracotta-700 uppercase tracking-wider">
-            <ShieldCheck className="h-4 w-4 text-terracotta-600" /> Sovereign Platform Governance & Onboarding
+          <div className="flex items-center gap-2 text-xs font-bold text-brand-700 uppercase tracking-wider">
+            <ShieldCheck className="h-4 w-4 text-brand-600" /> Sovereign Platform Governance & Onboarding
           </div>
           <h1 className="text-xl font-bold tracking-tight text-ink-900 mt-0.5">
             Jurisdiction Approval Queue & History
@@ -241,7 +241,7 @@ export function PiaApprovalQueuePage() {
       {/* Scope Context Banner */}
       <div className="bg-paper border border-ink-200 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-full bg-terracotta-100 flex items-center justify-center text-terracotta-700 font-bold shrink-0 border border-terracotta-200">
+          <div className="h-9 w-9 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold shrink-0 border border-brand-200">
             {effectiveScope?.administrativeAreaCode || effectiveScope?.areaCode
               ? (effectiveScope.administrativeAreaCode || effectiveScope.areaCode)!.slice(0, 2)
               : 'GOI'}
@@ -249,7 +249,7 @@ export function PiaApprovalQueuePage() {
           <div>
             <div className="font-bold text-ink-900 flex items-center gap-2">
               <span>Jurisdiction Scope:</span>
-              <span className="text-terracotta-700 font-mono">
+              <span className="text-brand-700 font-mono">
                 {effectiveScope?.isCentral || effectiveScope?.isNational
                   ? 'Republic of India (National Scope)'
                   : `${effectiveScope?.administrativeAreaName || effectiveScope?.areaName || effectiveScope?.state} [${effectiveScope?.administrativeAreaCode || effectiveScope?.areaCode || 'STATE'}]`}
@@ -623,14 +623,14 @@ export function PiaApprovalQueuePage() {
                     </div>
 
                     {/* Geographic & Administrative Area */}
-                    <div className="space-y-1 bg-terracotta-50/40 p-3 rounded border border-terracotta-200">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-terracotta-800 flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-terracotta-600" /> Jurisdiction & Location
+                    <div className="space-y-1 bg-brand-50/40 p-3 rounded border border-brand-200">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-800 flex items-center gap-1">
+                        <MapPin className="h-3 w-3 text-brand-600" /> Jurisdiction & Location
                       </span>
                       <p className="font-bold text-ink-900">
                         {req.district ? `${req.district}, ` : ''}{req.state}
                       </p>
-                      <p className="text-[11px] text-terracotta-800 font-medium">
+                      <p className="text-[11px] text-brand-800 font-medium">
                         Area: {req.administrativeArea?.name || 'Assigned Area'} ({req.administrativeArea?.code || 'STATE'})
                       </p>
                       {meta.landRequirementArea && (
@@ -755,7 +755,7 @@ export function PiaApprovalQueuePage() {
                   {meta.proposedLandDescription && (
                     <div className="bg-paper-subtle p-3 rounded text-[11px] text-ink-700 border border-ink-100 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-ink-900">
-                        <FileText className="h-3.5 w-3.5 text-terracotta-600" />
+                        <FileText className="h-3.5 w-3.5 text-brand-600" />
                         <span>Proposed Acquisition Details:</span>
                       </div>
                       <p className="leading-relaxed pl-5">{meta.proposedLandDescription}</p>

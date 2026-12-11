@@ -76,7 +76,7 @@ export function WorkflowFilters({
                         value={filters.search}
                         onChange={(e) => onFilterChange({ ...filters, search: e.target.value })}
                         placeholder="Search task title, scheme, officer..."
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper pl-9 pr-9 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                     {filters.search && (
                         <button
@@ -100,7 +100,7 @@ export function WorkflowFilters({
                                 status: e.target.value as WorkflowTaskStatus | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Statuses ({totalTasks})</option>
                         {Object.entries(WORKFLOW_TASK_STATUS_META).map(([statusKey, meta]) => (
@@ -121,7 +121,7 @@ export function WorkflowFilters({
                                 priority: e.target.value as WorkflowPriority | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">All Priorities</option>
                         {Object.entries(WORKFLOW_PRIORITY_META).map(([priKey, meta]) => (
@@ -142,7 +142,7 @@ export function WorkflowFilters({
                                 assignedRole: e.target.value as UserRole | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         {roles.map((r) => (
                             <option key={r.value} value={r.value}>
@@ -162,7 +162,7 @@ export function WorkflowFilters({
                                 slaStatus: e.target.value as WorkflowSlaStatus | 'ALL',
                             })
                         }
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">SLA</option>
                         {Object.entries(WORKFLOW_SLA_STATUS_META).map(([slaKey, meta]) => (
@@ -178,7 +178,7 @@ export function WorkflowFilters({
                     <select
                         value={filters.projectId}
                         onChange={(e) => onFilterChange({ ...filters, projectId: e.target.value })}
-                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                        className="h-10 w-full rounded-md border border-ink-300 bg-paper px-2 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                         <option value="ALL">Schemes</option>
                         {availableProjects.map((p) => (
@@ -194,7 +194,7 @@ export function WorkflowFilters({
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ink-100 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1.5 text-ink-500 font-semibold text-[11px] uppercase tracking-wider">
-                        <Filter className="h-3 w-3 text-terracotta-600" />
+                        <Filter className="h-3 w-3 text-brand-600" />
                         <span>Active Filter:</span>
                     </div>
 
@@ -254,7 +254,7 @@ export function WorkflowFilters({
                         <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-terracotta-700 hover:text-terracotta-900 underline ml-1 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:text-brand-900 underline ml-1 cursor-pointer"
                         >
                             <RotateCcw className="h-3 w-3" />
                             <span>Reset Filters</span>

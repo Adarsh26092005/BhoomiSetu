@@ -115,9 +115,22 @@ export class ProjectResponseDto {
   updatedAt!: Date;
 }
 
+export class ProjectSubmissionSummaryDto {
+  @ApiProperty() version!: number;
+  @ApiProperty({ enum: ['PENDING', 'ACCEPTED', 'RETURNED', 'REJECTED'] }) outcome!: string;
+  @ApiProperty() submittedAt!: Date;
+  @ApiPropertyOptional() submittedBy!: { id: string; fullName: string; role: string; designation: string } | null;
+  @ApiPropertyOptional() decidedAt!: Date | null;
+  @ApiPropertyOptional() decidedBy!: { id: string; fullName: string; role: string; designation: string } | null;
+  @ApiPropertyOptional() decisionRemarks!: string | null;
+}
+
 export class ProjectDetailResponseDto extends ProjectResponseDto {
   @ApiProperty({ type: [ProjectAssignmentSummaryDto] })
   assignments!: ProjectAssignmentSummaryDto[];
+
+  @ApiPropertyOptional({ type: ProjectSubmissionSummaryDto, description: 'Most recent submission and its decision' })
+  latestSubmission?: ProjectSubmissionSummaryDto | null;
 }
 
 export class PaginatedProjectsResponseDto {

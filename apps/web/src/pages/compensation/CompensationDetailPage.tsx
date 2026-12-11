@@ -1,3 +1,6 @@
+import { RequestErrorState } from '@/components/ui/data-state'
+import { SERVER_WRITES_ENABLED } from '@/services/server-actions'
+import { ActionUnavailable } from '@/components/ui/data-state'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, IndianRupee, Loader2 } from 'lucide-react'
 import { useCompensationRecord } from '@/hooks/use-compensation'
@@ -21,15 +24,19 @@ import { Button } from '@/components/ui/button'
 export function CompensationDetailPage() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
-    const { data: record, isLoading } = useCompensationRecord(id)
+    const { data: record, isLoading, isError, error, refetch } = useCompensationRecord(id)
 
     if (isLoading) {
         return (
             <div className="flex h-96 flex-col items-center justify-center gap-3 text-ink-600">
-                <Loader2 className="h-8 w-8 animate-spin text-terracotta-600" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
                 <p className="text-xs font-semibold">Loading Statutory Compensation Dossier...</p>
             </div>
         )
+    }
+
+    if (isError && (error as { statusCode?: number } | null)?.statusCode !== 404) {
+        return <RequestErrorState error={error} notFoundTitle="Compensation record not found" onRetry={() => void refetch()} />
     }
 
     if (!record) {
@@ -71,8 +78,14 @@ export function CompensationDetailPage() {
                 <div className="space-y-6 lg:col-span-8">
                     <CompensationBreakdown record={record} />
                     <LandownerCompensationTable landowners={record.landowners} />
-                    <CompensationAssessmentPanel record={record} />
-                    <DisbursementPanel record={record} />
+                    {SERVER_WRITES_ENABLED ? (
+                        <>
+                            <CompensationAssessmentPanel record={record} />
+                            <DisbursementPanel record={record} />
+                        </>
+                    ) : (
+                        <ActionUnavailable action="Assessment approval and disbursement recording" module="compensation" />
+                    )}
                     <PaymentHistoryTable transactions={record.transactions} />
                     <CompensationTimeline timeline={record.timeline} />
                 </div>

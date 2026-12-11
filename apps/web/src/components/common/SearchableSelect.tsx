@@ -112,7 +112,7 @@ export function SearchableSelect({
               : error
               ? 'bg-paper border-rust-400 text-ink-900 focus:border-rust-600 focus:ring-1 focus:ring-rust-500'
               : isOpen
-              ? 'bg-paper border-terracotta-500 ring-1 ring-terracotta-500 text-ink-900'
+              ? 'bg-paper border-brand-500 ring-1 ring-brand-500 text-ink-900'
               : 'bg-paper border-ink-300 text-ink-900 hover:border-ink-400'
           }`}
           aria-haspopup="listbox"
@@ -142,7 +142,7 @@ export function SearchableSelect({
             )}
             <ChevronDown
               className={`h-3.5 w-3.5 text-ink-400 transition-transform duration-200 ${
-                isOpen ? 'rotate-180 text-terracotta-600' : ''
+                isOpen ? 'rotate-180 text-brand-600' : ''
               }`}
             />
           </div>
@@ -202,7 +202,7 @@ export function SearchableSelect({
                       onClick={() => handleSelect(option.value)}
                       className={`flex items-center justify-between px-2.5 py-1.5 rounded cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-terracotta-50 text-terracotta-900 font-semibold'
+                          ? 'bg-brand-50 text-brand-900 font-semibold'
                           : 'text-ink-800 hover:bg-ink-100'
                       }`}
                     >
@@ -215,7 +215,7 @@ export function SearchableSelect({
                         )}
                       </div>
                       {isSelected && (
-                        <Check className="h-3.5 w-3.5 text-terracotta-600 shrink-0 ml-2" />
+                        <Check className="h-3.5 w-3.5 text-brand-600 shrink-0 ml-2" />
                       )}
                     </li>
                   );

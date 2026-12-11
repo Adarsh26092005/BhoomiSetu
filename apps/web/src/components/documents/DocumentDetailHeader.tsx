@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Landmark, Layers, Map, Calendar, User, FileText, Download } from 'lucide-react'
+import { ArrowLeft, Landmark, Layers, Map, Calendar, User, FileText } from 'lucide-react'
 import type { ProjectDocument } from '@/types'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { formatDate } from '@/lib/format'
@@ -46,7 +46,7 @@ export function DocumentDetailHeader({ document }: DocumentDetailHeaderProps) {
                             {document.documentNumber ?? document.id}
                         </span>
                         <StatusBadge status={document.verificationStatus} type="document" />
-                        <span className="rounded bg-terracotta-50 px-2 py-0.5 text-[11px] font-bold text-terracotta-800 border border-terracotta-200">
+                        <span className="rounded bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-800 border border-brand-200">
                             {document.category.replace(/_/g, ' ')}
                         </span>
                         <span className="rounded bg-ink-100 px-2 py-0.5 text-[11px] font-mono font-bold text-ink-900 border border-ink-200">
@@ -60,7 +60,7 @@ export function DocumentDetailHeader({ document }: DocumentDetailHeaderProps) {
 
                     <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-ink-600">
                         <span className="flex items-center gap-1 font-mono text-ink-900 font-semibold">
-                            <FileText className="h-3.5 w-3.5 text-terracotta-600" />
+                            <FileText className="h-3.5 w-3.5 text-brand-600" />
                             <span>{document.fileName} ({formatFileSize(document.fileSizeKb)})</span>
                         </span>
                         <span>•</span>
@@ -86,7 +86,7 @@ export function DocumentDetailHeader({ document }: DocumentDetailHeaderProps) {
                         className="flex items-center gap-1.5 text-xs font-semibold"
                     >
                         <Landmark className="h-3.5 w-3.5 text-ink-600" />
-                        <span>Scheme: {document.projectId}</span>
+                        <span>Project: {document.projectCode ?? document.projectId}</span>
                     </Button>
 
                     {document.parcelId && (
@@ -95,9 +95,9 @@ export function DocumentDetailHeader({ document }: DocumentDetailHeaderProps) {
                             variant="outline"
                             size="sm"
                             onClick={() => navigate(ROUTES.parcelDetail(document.parcelId as string))}
-                            className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 border-terracotta-200 bg-terracotta-50/50"
+                            className="flex items-center gap-1.5 text-xs font-semibold text-brand-700 border-brand-200 bg-brand-50/50"
                         >
-                            <Layers className="h-3.5 w-3.5 text-terracotta-600" />
+                            <Layers className="h-3.5 w-3.5 text-brand-600" />
                             <span>Plot: {document.surveyNumber ?? document.parcelId}</span>
                         </Button>
                     )}
@@ -109,19 +109,8 @@ export function DocumentDetailHeader({ document }: DocumentDetailHeaderProps) {
                         onClick={() => navigate(ROUTES.gis)}
                         className="flex items-center gap-1.5 text-xs font-semibold"
                     >
-                        <Map className="h-3.5 w-3.5 text-terracotta-600" />
+                        <Map className="h-3.5 w-3.5 text-brand-600" />
                         <span>GIS Map</span>
-                    </Button>
-
-                    <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        onClick={() => alert(`Simulated secure statutory download for ${document.fileName}. Future release will fetch presigned MinIO/S3 URL.`)}
-                        className="flex items-center gap-1.5 text-xs font-semibold"
-                    >
-                        <Download className="h-3.5 w-3.5" />
-                        <span>Download Original</span>
                     </Button>
                 </div>
             </div>

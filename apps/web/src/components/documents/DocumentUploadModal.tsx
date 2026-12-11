@@ -101,7 +101,7 @@ export function DocumentUploadModal({
                                 onChange={(e) => setTitle(e.target.value)}
                                 placeholder="e.g. Gazette Section 19 Declaration Order"
                                 required
-                                className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                             />
                         </div>
 
@@ -111,7 +111,7 @@ export function DocumentUploadModal({
                                 <select
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value as DocumentCategory)}
-                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     <option value="GAZETTE_NOTIFICATION">Gazette Notification</option>
                                     <option value="TITLE_DOCUMENT">Title Deed / Pahani</option>
@@ -131,7 +131,7 @@ export function DocumentUploadModal({
                                 <select
                                     value={projectId}
                                     onChange={(e) => setProjectId(e.target.value)}
-                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     {availableProjects.map((p) => (
                                         <option key={p.id} value={p.id}>
@@ -148,7 +148,7 @@ export function DocumentUploadModal({
                                     value={parcelId}
                                     onChange={(e) => setParcelId(e.target.value)}
                                     placeholder="e.g. pcl-101 or Sy. No. 42/1"
-                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 font-mono focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 />
                             </div>
 
@@ -157,7 +157,7 @@ export function DocumentUploadModal({
                                 <select
                                     value={fileType}
                                     onChange={(e) => setFileType(e.target.value as any)}
-                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                    className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                 >
                                     <option value="PDF">PDF (.pdf)</option>
                                     <option value="GEOJSON">GeoJSON (.geojson / .json)</option>
@@ -187,7 +187,7 @@ export function DocumentUploadModal({
                                 onChange={(e) => setRemarks(e.target.value)}
                                 placeholder="Enter reference details, gazette volume number, or verification notes..."
                                 rows={2}
-                                className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-terracotta-500 focus:outline-none focus:ring-1 focus:ring-terracotta-500"
+                                className="w-full rounded-md border border-ink-300 p-2.5 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                             />
                         </div>
 

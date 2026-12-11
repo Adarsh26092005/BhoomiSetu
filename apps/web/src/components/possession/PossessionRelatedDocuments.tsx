@@ -20,7 +20,7 @@ export function PossessionRelatedDocuments({ projectId, parcelId }: PossessionRe
                 return <FileText className="h-4 w-4 text-rust-600" />
             case 'GEOJSON':
             case 'DWG':
-                return <FileCode className="h-4 w-4 text-terracotta-600" />
+                return <FileCode className="h-4 w-4 text-brand-600" />
             case 'XLSX':
                 return <FileSpreadsheet className="h-4 w-4 text-signal-600" />
             default:
@@ -63,7 +63,7 @@ export function PossessionRelatedDocuments({ projectId, parcelId }: PossessionRe
                                     {getFileIcon(doc.fileType)}
                                 </div>
                                 <div className="space-y-0.5 min-w-0">
-                                    <span className="font-semibold text-ink-900 group-hover:text-terracotta-700 transition-colors block truncate">
+                                    <span className="font-semibold text-ink-900 group-hover:text-brand-700 transition-colors block truncate">
                                         {doc.title}
                                     </span>
                                     <span className="font-mono text-[10px] text-ink-400 block truncate">

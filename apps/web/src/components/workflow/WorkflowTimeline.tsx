@@ -66,7 +66,7 @@ export function WorkflowTimeline({ history }: WorkflowTimelineProps) {
                                 <div className="inline-flex items-center gap-1.5 font-mono text-[10px] bg-paper px-2 py-0.5 rounded border border-ink-200 text-ink-700 mt-0.5">
                                     <span>{event.fromStatus}</span>
                                     <ArrowRight className="h-3 w-3 text-ink-400" />
-                                    <strong className="text-terracotta-700">{event.toStatus}</strong>
+                                    <strong className="text-brand-700">{event.toStatus}</strong>
                                 </div>
                             )}
 

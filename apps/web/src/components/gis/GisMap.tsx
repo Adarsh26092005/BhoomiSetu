@@ -375,7 +375,7 @@ export function GisMap({
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-ink-200 bg-paper/95 text-ink-700 shadow-md hover:bg-ink-100 hover:text-ink-900 transition-colors cursor-pointer"
                     title="Reset North Compass"
                 >
-                    <Compass className="h-4 w-4 text-terracotta-600" />
+                    <Compass className="h-4 w-4 text-brand-600" />
                 </button>
             </div>
 

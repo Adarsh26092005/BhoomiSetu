@@ -22,6 +22,7 @@ import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { UpdateProjectStatusDto } from './dto/update-project-status.dto';
 import { ProjectQueryDto } from './dto/project-query.dto';
+import { ReturnForCorrectionDto } from './dto/return-for-correction.dto';
 import {
   PaginatedProjectsResponseDto,
   ProjectDetailResponseDto,
@@ -177,6 +178,45 @@ export class ProjectsController {
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<ProjectDetailResponseDto> {
     return this.projectsService.updateStatus(id, dto, actor);
+  }
+
+  @Post(':id/return-for-correction')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Return a Submitted Proposal for Correction',
+    description:
+      'The officer holding the scrutiny task sends a submitted, not yet accepted, proposal back to its implementing agency as a draft. Remarks are required and are shown to the agency.',
+  })
+  async returnForCorrection(
+    @Param('id') id: string,
+    @Body() dto: ReturnForCorrectionDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.projectsService.returnForCorrection(id, dto, actor);
+  }
+
+  @Get(':id/submissions')
+  @ApiOperation({
+    summary: 'Proposal Submissions',
+    description: 'Every submission of the proposal, who submitted it, and who accepted, returned or rejected it.',
+  })
+  async getSubmissions(
+    @Param('id') id: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.projectsService.getSubmissions(id, actor);
+  }
+
+  @Get(':id/timeline')
+  @ApiOperation({
+    summary: 'Project Timeline',
+    description: 'Stage changes, submissions and workflow task events in time order.',
+  })
+  async getTimeline(
+    @Param('id') id: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.projectsService.getTimeline(id, actor);
   }
 
   @Get(':id/activity')

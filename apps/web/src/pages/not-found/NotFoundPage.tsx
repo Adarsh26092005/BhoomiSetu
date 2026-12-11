@@ -9,7 +9,7 @@ export function NotFoundPage() {
     return (
         <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-paper text-ink-900 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ink-100 text-ink-600 mb-4 border border-ink-200">
-                <FileQuestion className="h-8 w-8 text-terracotta-600" />
+                <FileQuestion className="h-8 w-8 text-brand-600" />
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-ink-900">404 — Page Not Found</h1>
             <p className="mt-2 text-sm text-ink-500 max-w-md">

@@ -8,8 +8,9 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import { AccountType, OrganizationStatus, UserRole } from '@prisma/client';
+import { AccountType, Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
+import { ACCOUNT_BLOCK_MESSAGES, getAccountBlockReason } from './account-status';
 import { LoginDto, LoginPortalType } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import {
@@ -94,6 +95,7 @@ export class AuthService {
     userAgent?: string,
   ): Promise<AuthResponseDto> {
     const email = loginDto.email.trim().toLowerCase();
+    const reqMeta = { ipAddress, userAgent };
 
     // 1. User lookup
     const user = await this.prisma.user.findUnique({
@@ -102,7 +104,8 @@ export class AuthService {
 
     // 2. Generic authentication error for security (prevent user enumeration)
     if (!user) {
-      this.logger.warn(`Failed login attempt for non-existent email: ${email}`);
+      this.logger.warn('Failed login attempt for an unknown email');
+      await this.recordAuthEvent('LOGIN_FAILED', null, { reason: 'UNKNOWN_EMAIL', emailHash: this.hashToken(email), portal: loginDto.loginType }, reqMeta);
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -113,71 +116,37 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      this.logger.warn(`Failed login attempt (bad password) for user: ${email}`);
+      this.logger.warn(`Failed login attempt (bad password) for user id ${user.id}`);
+      await this.recordAuthEvent('LOGIN_FAILED', user, { reason: 'BAD_PASSWORD', portal: loginDto.loginType }, reqMeta);
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // 4. Inactive user check
-    if (!user.isActive) {
-      this.logger.warn(`Login rejected for inactive user: ${email}`);
-      throw new UnauthorizedException(
-        'Account is deactivated. Please contact your system administrator.',
-      );
+    // 4. Account + organisation status (shared rule with refresh and JwtStrategy)
+    const org = user.organizationId
+      ? await this.prisma.organization.findUnique({ where: { id: user.organizationId } })
+      : null;
+    const latestApproval = user.isActive
+      ? null
+      : await this.prisma.approvalRequest.findFirst({
+          where: { requesterUserId: user.id },
+          orderBy: { submittedAt: 'desc' },
+          select: { status: true },
+        });
+    const blockReason = getAccountBlockReason(user, org, latestApproval?.status);
+    if (blockReason) {
+      this.logger.warn(`Login rejected (${blockReason}) for user id ${user.id}`);
+      await this.recordAuthEvent('LOGIN_FAILED', user, { reason: blockReason, portal: loginDto.loginType }, reqMeta);
+      throw new UnauthorizedException(ACCOUNT_BLOCK_MESSAGES[blockReason]);
     }
 
     // 5. Portal Category Separation Check (Step 19A Identity Separation)
-    if (loginDto.loginType) {
-      if (loginDto.loginType === LoginPortalType.OFFICER) {
-        if (
-          user.accountType !== AccountType.GOVERNMENT_OFFICER ||
-          user.role === UserRole.SUPER_ADMIN
-        ) {
-          this.logger.warn(
-            `Portal mismatch: User ${email} (AccountType: ${user.accountType}, Role: ${user.role}) attempted Government Officer portal login.`,
-          );
-          throw new UnauthorizedException('Invalid credentials for the Government Officer portal');
-        }
-      } else if (loginDto.loginType === LoginPortalType.AGENCY) {
-        if (
-          user.accountType !== AccountType.PIA_USER ||
-          user.role === UserRole.SUPER_ADMIN
-        ) {
-          this.logger.warn(
-            `Portal mismatch: User ${email} (AccountType: ${user.accountType}, Role: ${user.role}) attempted Agency / PIA portal login.`,
-          );
-          throw new UnauthorizedException('Invalid credentials for the Agency / PIA portal');
-        }
-      } else if (loginDto.loginType === LoginPortalType.ADMIN) {
-        if (user.role !== UserRole.SUPER_ADMIN) {
-          this.logger.warn(
-            `Portal mismatch: User ${email} (Role: ${user.role}) attempted Super Admin portal login.`,
-          );
-          throw new UnauthorizedException('Invalid credentials for the Super Admin portal');
-        }
-      }
-    }
-
-    // 6. Organization Status Check (if associated)
-    if (user.organizationId) {
-      const org = await this.prisma.organization.findUnique({
-        where: { id: user.organizationId },
-      });
-      if (org) {
-        if (org.status === OrganizationStatus.PENDING_APPROVAL) {
-          this.logger.warn(`Login rejected: organization pending approval (${org.name}) for user: ${email}`);
-          throw new UnauthorizedException(
-            'Your organization registration is currently pending administrative approval.',
-          );
-        }
-        if (org.status === OrganizationStatus.SUSPENDED) {
-          this.logger.warn(`Login rejected: organization suspended (${org.name}) for user: ${email}`);
-          throw new UnauthorizedException('Your organization account has been suspended.');
-        }
-        if (org.status === OrganizationStatus.REJECTED) {
-          this.logger.warn(`Login rejected: organization rejected (${org.name}) for user: ${email}`);
-          throw new UnauthorizedException('Your organization registration was rejected.');
-        }
-      }
+    const portalError = this.getPortalMismatch(user, loginDto.loginType);
+    if (portalError) {
+      this.logger.warn(
+        `Portal mismatch: user id ${user.id} (AccountType: ${user.accountType}, Role: ${user.role}) attempted ${loginDto.loginType} portal login.`,
+      );
+      await this.recordAuthEvent('LOGIN_FAILED', user, { reason: 'PORTAL_MISMATCH', portal: loginDto.loginType }, reqMeta);
+      throw new UnauthorizedException(portalError);
     }
 
     // 7. Create refresh session and issue tokens
@@ -205,6 +174,7 @@ export class AuthService {
     });
 
     const accessToken = await this.generateAccessToken(user);
+    await this.recordAuthEvent('LOGIN_SUCCESS', user, { portal: loginDto.loginType, sessionId }, reqMeta);
 
     return {
       user: this.sanitizeUser(user),
@@ -274,9 +244,20 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token hash');
     }
 
-    // 6. Verify user active status
-    if (!session.user || !session.user.isActive) {
+    // 6. Verify user + organisation status (same rule as login and JwtStrategy)
+    if (!session.user) {
       throw new UnauthorizedException('User account is deactivated');
+    }
+    const sessionOrg = session.user.organizationId
+      ? await this.prisma.organization.findUnique({ where: { id: session.user.organizationId } })
+      : null;
+    const refreshBlock = getAccountBlockReason(session.user, sessionOrg);
+    if (refreshBlock) {
+      await this.prisma.authSession.update({
+        where: { id: session.id },
+        data: { revokedAt: new Date() },
+      });
+      throw new UnauthorizedException(ACCOUNT_BLOCK_MESSAGES[refreshBlock]);
     }
 
     // 7. Token Rotation: Revoke current session
@@ -316,6 +297,7 @@ export class AuthService {
   }
 
   async logout(userId: string, refreshToken?: string): Promise<void> {
+    await this.recordAuthEvent('LOGOUT', { id: userId, organizationId: null }, {});
     if (refreshToken) {
       try {
         const payload = await this.jwtService.verifyAsync<JwtRefreshPayload>(
@@ -351,6 +333,57 @@ export class AuthService {
     }
 
     return this.sanitizeUser(user);
+  }
+
+  private getPortalMismatch(
+    user: { accountType: AccountType; role: UserRole },
+    portal?: LoginPortalType,
+  ): string | null {
+    switch (portal) {
+      case LoginPortalType.OFFICER:
+        return user.accountType !== AccountType.GOVERNMENT_OFFICER || user.role === UserRole.SUPER_ADMIN
+          ? 'Invalid credentials for the Government Officer portal'
+          : null;
+      case LoginPortalType.AGENCY:
+        return user.accountType !== AccountType.PIA_USER || user.role === UserRole.SUPER_ADMIN
+          ? 'Invalid credentials for the Agency / PIA portal'
+          : null;
+      case LoginPortalType.ADMIN:
+        return user.role !== UserRole.SUPER_ADMIN
+          ? 'Invalid credentials for the Super Admin portal'
+          : null;
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * Writes an authentication audit record. Never stores passwords, tokens or
+   * raw unknown emails (only a SHA-256 hash). Audit failures must not block
+   * authentication, so errors are logged and swallowed.
+   */
+  private async recordAuthEvent(
+    action: 'LOGIN_SUCCESS' | 'LOGIN_FAILED' | 'LOGOUT',
+    user: { id: string; organizationId: string | null } | null,
+    details: Record<string, unknown>,
+    meta: { ipAddress?: string; userAgent?: string } = {},
+  ): Promise<void> {
+    try {
+      await this.prisma.auditLog.create({
+        data: {
+          actorId: user?.id ?? null,
+          organizationId: user?.organizationId ?? null,
+          action,
+          entityType: 'AuthSession',
+          entityId: user?.id ?? 'unknown',
+          newState: details as Prisma.InputJsonValue,
+          ipAddress: meta.ipAddress ?? null,
+          userAgent: meta.userAgent ?? null,
+        },
+      });
+    } catch (err) {
+      this.logger.error(`Failed to write ${action} audit record: ${(err as Error).message}`);
+    }
   }
 
   // ============================================================================

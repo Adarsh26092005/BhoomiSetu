@@ -19,7 +19,7 @@ export function ParcelTable({ parcels, onResetFilters, isFiltered = false }: Par
         return (
             <div className="rounded-xl border border-ink-200 bg-paper p-12 text-center shadow-xs space-y-4">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-100 text-ink-500">
-                    <SearchX className="h-7 w-7 text-terracotta-600" />
+                    <SearchX className="h-7 w-7 text-brand-600" />
                 </div>
                 <div className="space-y-1">
                     <h3 className="text-base font-bold text-ink-900">No Cadastral Parcels Found</h3>
@@ -79,8 +79,8 @@ export function ParcelTable({ parcels, onResetFilters, isFiltered = false }: Par
                                     <td className="py-3.5 px-4">
                                         <div className="space-y-0.5">
                                             <div className="flex items-center gap-1.5">
-                                                <Layers className="h-3.5 w-3.5 text-terracotta-600 shrink-0" />
-                                                <span className="font-mono font-bold text-xs text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                                                <Layers className="h-3.5 w-3.5 text-brand-600 shrink-0" />
+                                                <span className="font-mono font-bold text-xs text-ink-900 group-hover:text-brand-700 transition-colors">
                                                     {parcel.surveyNumber}
                                                 </span>
                                             </div>

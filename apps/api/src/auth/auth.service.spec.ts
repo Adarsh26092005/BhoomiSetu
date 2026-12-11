@@ -71,13 +71,16 @@ describe('AuthService (Unit)', () => {
   };
 
   beforeAll(async () => {
-    // Generate valid bcrypt hash
+    // Fixture hashes use the minimum cost (4). bcrypt.compare reads the cost from
+    // the hash, so the login logic under test is identical, but each compare takes
+    // ~1 ms instead of ~250 ms+ (cost 12 timed out under parallel load).
+    // Production hashing at cost 12 is still verified by the dedicated test below.
     const bcrypt = await import('bcrypt');
-    mockUser.passwordHash = await bcrypt.hash('CorrectPassword123!', 12);
-    mockOfficerUser.passwordHash = await bcrypt.hash('OfficerPassword123!', 12);
-    mockPiaUser.passwordHash = await bcrypt.hash('PiaSecurePassword123!', 12);
+    mockUser.passwordHash = await bcrypt.hash('CorrectPassword123!', 4);
+    mockOfficerUser.passwordHash = await bcrypt.hash('OfficerPassword123!', 4);
+    mockPiaUser.passwordHash = await bcrypt.hash('PiaSecurePassword123!', 4);
     mockInactiveUser.passwordHash = mockUser.passwordHash;
-  });
+  }, 60000); // generous ceiling for heavily loaded machines
 
   beforeEach(async () => {
     const sessionsMap = new Map<string, any>();
@@ -103,6 +106,12 @@ describe('AuthService (Unit)', () => {
       },
       organization: {
         findUnique: jest.fn().mockResolvedValue({ id: 'org-1', name: 'Test Org', status: 'ACTIVE' }),
+      },
+      approvalRequest: {
+        findFirst: jest.fn().mockResolvedValue(null),
+      },
+      auditLog: {
+        create: jest.fn().mockResolvedValue({ id: 'audit-1' }),
       },
       authSession: {
         create: jest.fn().mockImplementation(({ data }) => {
@@ -190,7 +199,7 @@ describe('AuthService (Unit)', () => {
 
       const isInvalid = await authService.comparePasswords('WrongPassword', hash);
       expect(isInvalid).toBe(false);
-    });
+    }, 30000); // bcrypt cost 12 is CPU-bound; avoid flakiness on loaded machines
   });
 
   describe('Login Flow', () => {
@@ -415,6 +424,72 @@ describe('AuthService (Unit)', () => {
     it('getMe should throw NotFoundException if user not found', async () => {
       await expect(authService.getMe('non-existent-id')).rejects.toThrow(
         NotFoundException,
+      );
+    });
+  });
+
+  describe('Account status at login (login reliability fixes)', () => {
+    const login = (email: string) =>
+      authService.login({ email, password: 'CorrectPassword123!' });
+
+    it('pending applicant sees "pending approval", not "deactivated"', async () => {
+      prismaService.approvalRequest.findFirst.mockResolvedValue({ status: 'PENDING' });
+      await expect(login('inactive@nlams.gov.in')).rejects.toThrow(/pending administrative approval/);
+    });
+
+    it('ON_HOLD applicant is also told the request is pending', async () => {
+      prismaService.approvalRequest.findFirst.mockResolvedValue({ status: 'ON_HOLD' });
+      await expect(login('inactive@nlams.gov.in')).rejects.toThrow(/pending administrative approval/);
+    });
+
+    it('rejected applicant is told the request was rejected', async () => {
+      prismaService.approvalRequest.findFirst.mockResolvedValue({ status: 'REJECTED' });
+      await expect(login('inactive@nlams.gov.in')).rejects.toThrow(/request was rejected/);
+    });
+
+    it.each([
+      ['SUSPENDED', /suspended/],
+      ['REJECTED', /registration was rejected/],
+      ['PENDING_APPROVAL', /pending administrative approval/],
+    ])('active user in a %s organisation is rejected', async (status, message) => {
+      prismaService.organization.findUnique.mockResolvedValue({ id: 'org-1', name: 'Org', status });
+      await expect(login('superadmin@nlams.gov.in')).rejects.toThrow(message);
+      expect(prismaService.authSession.create).not.toHaveBeenCalled();
+    });
+
+    it('audits failed logins without storing the password or the raw unknown email', async () => {
+      await expect(
+        authService.login({ email: 'Nobody@Example.gov.in', password: 'SomeSecret123!' }),
+      ).rejects.toThrow('Invalid credentials');
+      const call = prismaService.auditLog.create.mock.calls[0][0];
+      expect(call.data.action).toBe('LOGIN_FAILED');
+      expect(call.data.newState.reason).toBe('UNKNOWN_EMAIL');
+      const serialized = JSON.stringify(call);
+      expect(serialized).not.toContain('SomeSecret123!');
+      expect(serialized.toLowerCase()).not.toContain('nobody@example.gov.in');
+    });
+
+    it('audits successful logins', async () => {
+      await login('superadmin@nlams.gov.in');
+      const actions = prismaService.auditLog.create.mock.calls.map((c: any) => c[0].data.action);
+      expect(actions).toContain('LOGIN_SUCCESS');
+    });
+
+    it('an audit-log failure never blocks a valid login', async () => {
+      prismaService.auditLog.create.mockRejectedValue(new Error('db down'));
+      await expect(login('superadmin@nlams.gov.in')).resolves.toHaveProperty('accessToken');
+    });
+
+    it('refresh is refused (and the session revoked) once the organisation is suspended', async () => {
+      const { refreshToken } = await login('superadmin@nlams.gov.in');
+      const sessionId = prismaService.authSession.create.mock.calls[0][0].data.id;
+      jwtService.verifyAsync.mockResolvedValueOnce({
+        sub: 'user-uuid-1', userId: 'user-uuid-1', sessionId, tokenType: 'refresh',
+      });
+      prismaService.organization.findUnique.mockResolvedValue({ id: 'org-1', name: 'Org', status: 'SUSPENDED' });
+      await expect(authService.refreshToken({ refreshToken })).rejects.toThrow(/suspended/);
+      expect(prismaService.authSession.update).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: sessionId }, data: { revokedAt: expect.any(Date) } }),
       );
     });
   });

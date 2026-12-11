@@ -157,6 +157,14 @@ enum WorkflowTaskStatus {
   ON_HOLD
 }
 
+/// Outcome of one submission of a project proposal for government review.
+enum ProjectSubmissionOutcome {
+  PENDING
+  ACCEPTED
+  RETURNED
+  REJECTED
+}
+
 enum WorkflowPriority {
   LOW
   MEDIUM
@@ -362,6 +370,8 @@ model User {
   requestedApprovalRequests  ApprovalRequest[]                @relation("RequesterUserApprovalRequests")
   assignedApprovalRequests   ApprovalRequest[]                @relation("AssignedApproverRequests")
   reviewedApprovalRequests   ApprovalRequest[]                @relation("ReviewedByUserApprovalRequests")
+  projectSubmissions         ProjectSubmission[]              @relation("SubmittedProjectSubmissions")
+  decidedProjectSubmissions  ProjectSubmission[]              @relation("DecidedProjectSubmissions")
 
   @@index([role])
   @@index([accountType])
@@ -523,6 +533,7 @@ model Project {
   randrCases              RAndRCase[]
   affectedHouseholds      AffectedHousehold[]
   assignments             ProjectAssignment[]
+  submissions             ProjectSubmission[]
 
   @@index([status])
   @@index([state])
@@ -719,10 +730,11 @@ model WorkflowTask {
   title             String
   description       String?            @db.Text
   assignedRoleId    UserRole
-  assignedOfficerId String
-  assignedOfficer   User               @relation("AssignedOfficerTasks", fields: [assignedOfficerId], references: [id], onDelete: Restrict)
-  assignedOrgId     String
-  assignedOrg       Organization       @relation("AssignedOrgTasks", fields: [assignedOrgId], references: [id], onDelete: Restrict)
+  /// Null while the task waits in the unassigned queue for an administrator.
+  assignedOfficerId String?
+  assignedOfficer   User?              @relation("AssignedOfficerTasks", fields: [assignedOfficerId], references: [id], onDelete: Restrict)
+  assignedOrgId     String?
+  assignedOrg       Organization?      @relation("AssignedOrgTasks", fields: [assignedOrgId], references: [id], onDelete: Restrict)
   status            WorkflowTaskStatus @default(PENDING)
   priority          WorkflowPriority   @default(MEDIUM)
   slaDays           Int                @default(7)
@@ -745,6 +757,32 @@ model WorkflowTask {
   @@index([dueAt])
   @@index([slaStatus])
   @@map("workflow_tasks")
+}
+
+/// One submission of a project proposal (maker) and the decision on it
+/// (checker). A returned proposal is corrected and submitted again as a new
+/// version; earlier versions are kept unchanged.
+model ProjectSubmission {
+  id              String                   @id @default(uuid())
+  projectId       String
+  project         Project                  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  version         Int
+  outcome         ProjectSubmissionOutcome @default(PENDING)
+  submittedById   String
+  submittedBy     User                     @relation("SubmittedProjectSubmissions", fields: [submittedById], references: [id], onDelete: Restrict)
+  submittedAt     DateTime                 @default(now())
+  snapshot        Json // The proposal exactly as submitted
+  decidedById     String?
+  decidedBy       User?                    @relation("DecidedProjectSubmissions", fields: [decidedById], references: [id], onDelete: Restrict)
+  decidedAt       DateTime?
+  decisionRemarks String?                  @db.Text
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  @@unique([projectId, version])
+  @@index([outcome])
+  @@index([submittedById])
+  @@map("project_submissions")
 }
 
 model WorkflowHistory {
@@ -868,7 +906,7 @@ model CompensationPaymentTransaction {
   landowner            Landowner?                @relation(fields: [landownerId], references: [id], onDelete: SetNull)
   transactionReference String                    @unique
   amountInr            Decimal                   @db.Decimal(18, 2)
-  paymentStatus        CompensationPaymentStatus @default(DISBURSED)
+  paymentStatus        CompensationPaymentStatus @default(PENDING)
   paymentMethod        String                    @default("PFMS_DBT") // PFMS_DBT, TREASURY_CHEQUE, SECTION_77_ESCROW
   recordedById         String
   recordedBy           User                      @relation("RecordedByTransactions", fields: [recordedById], references: [id], onDelete: Restrict)

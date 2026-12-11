@@ -41,7 +41,7 @@ export function ModulePlaceholder({
             {/* Planned Architecture / Content Box */}
             <div className="rounded-lg border border-dashed border-ink-300 bg-paper/60 p-8 text-center">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink-100 text-ink-600 mb-3">
-                    <Construction className="h-6 w-6 text-terracotta-600" />
+                    <Construction className="h-6 w-6 text-brand-600" />
                 </div>
                 <h2 className="text-base font-semibold text-ink-900">Module Architecture Initialized</h2>
                 <p className="mt-1 text-xs text-ink-500 max-w-md mx-auto">
@@ -51,13 +51,13 @@ export function ModulePlaceholder({
                 {features.length > 0 && (
                     <div className="mt-6 inline-block text-left bg-paper border border-ink-200 rounded-lg p-4 shadow-xs">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-ink-400 mb-2 flex items-center gap-1.5">
-                            <Sparkles className="h-3.5 w-3.5 text-terracotta-600" />
+                            <Sparkles className="h-3.5 w-3.5 text-brand-600" />
                             Planned Capabilities
                         </p>
                         <ul className="space-y-1.5 text-xs text-ink-700">
                             {features.map((feat) => (
                                 <li key={feat} className="flex items-center gap-2">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-terracotta-500" />
+                                    <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
                                     <span>{feat}</span>
                                 </li>
                             ))}

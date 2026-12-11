@@ -1,3 +1,4 @@
+import { useSessionUser } from '@/hooks/use-session-user'
 import { UserCheck, Calendar, Clock, ShieldCheck, UserCog } from 'lucide-react'
 import type { WorkflowTask } from '@/types'
 import { formatDate } from '@/lib/format'
@@ -10,16 +11,19 @@ interface WorkflowAssignmentCardProps {
 }
 
 export function WorkflowAssignmentCard({ task, onOpenReassign }: WorkflowAssignmentCardProps) {
+    const { canReassignTask } = useSessionUser()
+    const isOpen = task.status === 'PENDING' || task.status === 'IN_REVIEW' || task.status === 'ON_HOLD'
     return (
         <div className="rounded-xl border border-ink-200 bg-paper p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div className="flex items-center gap-2">
-                    <UserCheck className="h-4 w-4 text-terracotta-600" />
+                    <UserCheck className="h-4 w-4 text-brand-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700">
                         Officer Assignment & SLA Control
                     </h3>
                 </div>
 
+                {canReassignTask && isOpen && (
                 <Button
                     type="button"
                     variant="outline"
@@ -28,14 +32,15 @@ export function WorkflowAssignmentCard({ task, onOpenReassign }: WorkflowAssignm
                     className="flex items-center gap-1.5 text-xs font-semibold"
                 >
                     <UserCog className="h-3.5 w-3.5 text-ink-600" />
-                    <span>Reassign Task</span>
+                    <span>{task.isUnassigned ? 'Assign Officer' : 'Reassign Task'}</span>
                 </Button>
+                )}
             </div>
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-4 text-xs">
                 <div>
                     <dt className="text-ink-400 font-medium text-[11px]">Assigned Officer</dt>
-                    <dd className="font-bold text-ink-900 text-xs mt-0.5">{task.assignedOfficer}</dd>
+                    <dd className={`font-bold text-xs mt-0.5 ${task.isUnassigned ? 'text-amber-800' : 'text-ink-900'}`}>{task.assignedOfficer}</dd>
                 </div>
 
                 <div>

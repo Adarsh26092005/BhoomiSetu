@@ -16,7 +16,7 @@ export function RecentActivity({ auditLogs }: RecentActivityProps) {
             return <FileCheck className="h-4 w-4 text-signal-600" />
         }
         if (action.includes('AWARD') || action.includes('NOTIF')) {
-            return <ShieldCheck className="h-4 w-4 text-terracotta-600" />
+            return <ShieldCheck className="h-4 w-4 text-brand-600" />
         }
         return <UserCheck className="h-4 w-4 text-ink-600" />
     }
@@ -45,7 +45,7 @@ export function RecentActivity({ auditLogs }: RecentActivityProps) {
                 <button
                     type="button"
                     onClick={() => navigate(ROUTES.audit)}
-                    className="text-xs font-semibold text-terracotta-700 hover:text-terracotta-900 inline-flex items-center gap-1"
+                    className="text-xs font-semibold text-brand-700 hover:text-brand-900 inline-flex items-center gap-1"
                 >
                     <span>Full Audit Log</span>
                     <ArrowRight className="h-3.5 w-3.5" />

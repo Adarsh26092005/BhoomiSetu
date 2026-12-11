@@ -4,7 +4,8 @@ import {
   IsNumberString,
   IsOptional,
   IsString,
-  IsUUID,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 import { LandType, ParcelStatus } from '@prisma/client';
 
@@ -19,9 +20,13 @@ export class ParcelQueryDto {
   @IsNumberString()
   limit?: string;
 
+  // Project ids are not all UUIDs (seeded demo projects use slugs such as "prj-ka-demo-002"),
+  // so @IsUUID rejected valid ids with 400. Still an exact-match filter inside the caller's scope.
   @ApiPropertyOptional({ description: 'Filter by Project ID' })
   @IsOptional()
-  @IsUUID('4')
+  @IsString()
+  @MaxLength(64)
+  @Matches(/^[A-Za-z0-9_-]+$/, { message: 'projectId has an invalid format' })
   projectId?: string;
 
   @ApiPropertyOptional({ enum: ParcelStatus })

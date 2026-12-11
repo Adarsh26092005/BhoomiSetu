@@ -8,6 +8,8 @@ interface AuthState {
     isAuthenticated: boolean
     setSession: (session: AuthSession, scope?: EffectiveJurisdictionScope | null) => void
     setEffectiveScope: (scope: EffectiveJurisdictionScope | null) => void
+    /** Called by api-client after a successful token refresh (rotation). */
+    updateTokens: (accessToken: string, refreshToken: string) => void
     clearSession: () => void
 }
 
@@ -42,8 +44,19 @@ export const useAuthStore = create<AuthState>()(
                           }
                         : null,
                 })),
+            updateTokens: (accessToken, refreshToken) =>
+                set((state) =>
+                    state.session
+                        ? {
+                              session: {
+                                  ...state.session,
+                                  tokens: { ...state.session.tokens, accessToken, refreshToken },
+                              },
+                          }
+                        : {},
+                ),
             clearSession: () => set({ session: null, effectiveScope: null, isAuthenticated: false }),
         }),
         { name: 'nlams-auth' },
     ),
-)
+)

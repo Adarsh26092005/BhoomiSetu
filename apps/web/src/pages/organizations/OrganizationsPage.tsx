@@ -145,7 +145,7 @@ export function OrganizationsPage() {
         );
       case 'STATE_AUTHORITY':
         return (
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-terracotta-100 text-terracotta-800 border border-terracotta-200">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-100 text-brand-800 border border-brand-200">
             State Authority
           </span>
         );
@@ -169,7 +169,7 @@ export function OrganizationsPage() {
       {/* Page Title & Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-ink-200 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-terracotta-600 uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider">
             <Building2 className="h-4 w-4" /> Administration & Institutional Directory
           </div>
           <h1 className="text-xl font-bold tracking-tight text-ink-900 mt-0.5">
@@ -292,7 +292,7 @@ export function OrganizationsPage() {
                 setStatusFilter('ALL');
                 setStateFilter('ALL');
               }}
-              className="text-xs font-semibold text-terracotta-600 hover:text-terracotta-800 px-2 py-1"
+              className="text-xs font-semibold text-brand-600 hover:text-brand-800 px-2 py-1"
             >
               Clear Filters
             </button>
@@ -347,7 +347,7 @@ export function OrganizationsPage() {
                     onClick={() => navigate(ROUTES.organizationDetail(org.id))}
                   >
                     <td className="py-3 px-4">
-                      <div className="font-bold text-ink-900 group-hover:text-terracotta-700 transition-colors">
+                      <div className="font-bold text-ink-900 group-hover:text-brand-700 transition-colors">
                         {org.name}
                       </div>
                       <div className="font-mono text-[11px] text-ink-500">
@@ -403,7 +403,7 @@ export function OrganizationsPage() {
           <div className="bg-paper border border-ink-200 rounded-md shadow-xl max-w-lg w-full overflow-hidden">
             <div className="bg-ink-900 text-paper p-4 px-6 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-terracotta-400" />
+                <Building2 className="h-4 w-4 text-brand-400" />
                 <h3 className="text-sm font-bold">Provision Government Organization</h3>
               </div>
               <button
