@@ -262,6 +262,19 @@ describe('Projects Management Module (e2e)', () => {
       document: {
         findMany: jest.fn().mockResolvedValue([]),
       },
+      // The agency's selected land: submission needs at least one parcel with a boundary, and
+      // every stage moves the land and writes the ownership ledger.
+      parcel: {
+        findMany: jest.fn().mockResolvedValue([
+          { id: 'parcel-e2e-1', surveyNumber: 'Area 1', village: 'Test', district: 'Bengaluru Urban', areaHectares: 2, spatialGeometry: { type: 'Polygon', coordinates: [] } },
+        ]),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+      ownershipLedger: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(({ data }) => Promise.resolve(data)),
+      },
+      $executeRaw: jest.fn().mockResolvedValue(1),
       project: {
         findUnique: jest.fn().mockImplementation(({ where: { id, code } }) => {
           let p: any = null;
