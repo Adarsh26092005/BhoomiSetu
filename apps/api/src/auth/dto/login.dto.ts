@@ -6,6 +6,7 @@ export enum LoginPortalType {
   OFFICER = 'OFFICER',
   AGENCY = 'AGENCY',
   ADMIN = 'ADMIN',
+  CITIZEN = 'CITIZEN',
 }
 
 export class LoginDto {
@@ -32,10 +33,10 @@ export class LoginDto {
 
   @ApiPropertyOptional({
     enum: LoginPortalType,
-    description: 'Designated login access portal (OFFICER, AGENCY, ADMIN)',
+    description: 'Designated login access portal (OFFICER, AGENCY, ADMIN, CITIZEN)',
     example: LoginPortalType.OFFICER,
   })
   @IsOptional()
-  @IsEnum(LoginPortalType, { message: 'loginType must be one of OFFICER, AGENCY, or ADMIN' })
+  @IsEnum(LoginPortalType, { message: 'loginType must be one of OFFICER, AGENCY, ADMIN or CITIZEN' })
   loginType?: LoginPortalType;
 }

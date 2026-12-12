@@ -557,14 +557,15 @@ export class JurisdictionService {
       id: string;
       state: string;
       district: string;
-      projectId?: string;
+      /** Null for a land-register parcel that is not under an acquisition project. */
+      projectId?: string | null;
       project?: {
         id: string;
         state: string;
         districts: any;
         implementingAgencyOrgId: string;
         assignments?: { userId: string; isActive: boolean }[];
-      };
+      } | null;
     },
   ): boolean {
     if (scope.isCentral) return true;

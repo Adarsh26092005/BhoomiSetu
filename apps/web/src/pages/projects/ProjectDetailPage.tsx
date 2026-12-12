@@ -10,6 +10,8 @@ import { ProjectPossessionCard } from '@/components/projects/ProjectPossessionCa
 import { ProjectRAndRCard } from '@/components/projects/ProjectRAndRCard';
 import { ProjectInfoCards } from '@/components/projects/ProjectInfoCards';
 import { ProjectActivityStream } from '@/components/projects/ProjectActivityStream';
+import { ProjectDocumentsCard } from '@/components/projects/ProjectDocumentsCard';
+import { ProjectLandCard } from '@/components/projects/ProjectLandCard';
 import { ROUTES } from '@/constants/routes';
 import { Button } from '@/components/ui/button';
 
@@ -99,6 +101,12 @@ export function ProjectDetailPage() {
 
       {/* 3. Active Statutory Workflow Card */}
       <ProjectWorkflowCard projectId={project.id} />
+
+      {/* 3a. Documents uploaded by the agency and officers, and their verification */}
+      <ProjectDocumentsCard project={project} />
+
+      {/* 3b. Affected land on the GIS cadastre */}
+      <ProjectLandCard project={project} />
 
       {/* 4. Scheme Compensation & Disbursement Card */}
       <ProjectCompensationCard projectId={project.id} />

@@ -1,3 +1,4 @@
+import { canonicalizeProjectLocation } from '../common/india/india-admin-areas';
 import {
   BadRequestException,
   ConflictException,
@@ -12,6 +13,7 @@ import {
   NotificationType,
   OrganizationStatus,
   OrganizationType,
+  ParcelStatus,
   Prisma,
   ProjectCategory,
   ProjectStatus,
@@ -28,6 +30,8 @@ import { UpdateProjectDto } from './dto/update-project.dto';
 import { UpdateProjectStatusDto } from './dto/update-project-status.dto';
 import { ProjectQueryDto } from './dto/project-query.dto';
 import { ReturnForCorrectionDto } from './dto/return-for-correction.dto';
+import { ProjectReadinessService } from './project-readiness.service';
+import { OwnershipLedgerService } from '../citizen/ownership-ledger.service';
 import {
   PaginatedProjectsResponseDto,
   ProjectDetailResponseDto,
@@ -139,6 +143,36 @@ const ALLOWED_TRANSITIONS: Record<ProjectStatus, ProjectStatus[]> = {
   [ProjectStatus.COMPLETED]: [],
 };
 
+/** Where the project's land stands at each stage (shown on the GIS cadastre). */
+const LAND_STATUS_FOR_STAGE: Partial<Record<ProjectStatus, ParcelStatus>> = {
+  [ProjectStatus.UNDER_SCRUTINY]: ParcelStatus.VERIFICATION_PENDING,
+  [ProjectStatus.DOCUMENT_VERIFICATION]: ParcelStatus.VERIFICATION_PENDING,
+  [ProjectStatus.DISTRICT_APPROVAL]: ParcelStatus.VERIFIED,
+  [ProjectStatus.STATE_APPROVAL]: ParcelStatus.VERIFIED,
+  [ProjectStatus.CENTRAL_APPROVAL]: ParcelStatus.VERIFIED,
+  [ProjectStatus.NOTIFICATION_ISSUED]: ParcelStatus.UNDER_ACQUISITION,
+  [ProjectStatus.AWARD_DECLARED]: ParcelStatus.AWARD_DECLARED,
+  [ProjectStatus.COMPENSATION_ASSESSED]: ParcelStatus.COMPENSATION_PENDING,
+  [ProjectStatus.COMPENSATION_DISBURSED]: ParcelStatus.COMPENSATION_PAID,
+  [ProjectStatus.POSSESSION_PENDING]: ParcelStatus.POSSESSION_PENDING,
+  [ProjectStatus.POSSESSION_COMPLETED]: ParcelStatus.POSSESSION_TAKEN,
+};
+
+/** Statutory steps recorded on the ownership ledger for every parcel of the project. */
+const LEDGER_STAGES: ProjectStatus[] = [
+  ProjectStatus.SUBMITTED,
+  ProjectStatus.DISTRICT_APPROVAL,
+  ProjectStatus.STATE_APPROVAL,
+  ProjectStatus.NOTIFICATION_ISSUED,
+  ProjectStatus.AWARD_DECLARED,
+  ProjectStatus.COMPENSATION_ASSESSED,
+  ProjectStatus.COMPENSATION_DISBURSED,
+  ProjectStatus.POSSESSION_COMPLETED,
+  ProjectStatus.R_AND_R_IN_PROGRESS,
+  ProjectStatus.COMPLETED,
+  ProjectStatus.REJECTED,
+];
+
 /** Relations returned with a project detail response. */
 const PROJECT_DETAIL_INCLUDE = {
   implementingAgencyOrg: {
@@ -175,6 +209,8 @@ export class ProjectsService {
     private readonly prisma: PrismaService,
     private readonly jurisdictionService: JurisdictionService,
     @Optional() private readonly workflowService?: WorkflowService,
+    @Optional() private readonly readiness?: ProjectReadinessService,
+    @Optional() private readonly ledger?: OwnershipLedgerService,
   ) {}
 
   // ============================================================================
@@ -360,6 +396,11 @@ export class ProjectsService {
       throw new ForbiddenException('Viewers are not authorized to create projects');
     }
 
+    // Official State/UT and district names only: routing finds the reviewing office by name.
+    const location = canonicalizeProjectLocation(dto.state, dto.districts);
+    dto.state = location.state;
+    dto.districts = location.districts;
+
     const actorOrg = await this.getActorOrganization(actor.organizationId);
 
     // Validate Unique Code
@@ -446,6 +487,12 @@ export class ProjectsService {
     if (initialStatus !== ProjectStatus.DRAFT && initialStatus !== ProjectStatus.SUBMITTED) {
       throw new BadRequestException('A new project can only start as DRAFT or SUBMITTED');
     }
+    // Submission needs the proposal document, which can only be attached to an existing project.
+    if (initialStatus === ProjectStatus.SUBMITTED && this.readiness) {
+      throw new ConflictException(
+        'Create the project as a draft, select its land on the map, then submit it',
+      );
+    }
     const created = await this.prisma.$transaction(async (tx) => {
       const project = await tx.project.create({
       data: {
@@ -528,6 +575,15 @@ export class ProjectsService {
     }
 
     await this.assertProjectAccess(existing, actor, actorOrg);
+
+    if (dto.state !== undefined || dto.districts !== undefined) {
+      const location = canonicalizeProjectLocation(
+        dto.state ?? existing.state,
+        dto.districts ?? (Array.isArray(existing.districts) ? (existing.districts as string[]) : []),
+      );
+      dto.state = location.state;
+      dto.districts = location.districts;
+    }
 
     // What was submitted is what is reviewed. Once a proposal leaves DRAFT its
     // agency cannot change it (an officer returns it for correction instead),
@@ -690,6 +746,10 @@ export class ProjectsService {
       ? await this.workflowService.assertStageTaskHolder(existing, targetStatus, actor)
       : null;
 
+    // 2b'. Records gate: documents verified, land on the cadastre, survey and
+    //      revenue checks done, and the statutory record for the next step.
+    if (this.readiness) await this.readiness.assertReady(existing, targetStatus);
+
     // 2c. Route the next stage's tasks BEFORE changing anything: if no officer
     //     exists in the project's jurisdiction, the project does not move.
     const routes = this.workflowService
@@ -721,6 +781,7 @@ export class ProjectsService {
         throw new ConflictException('The project changed while this decision was being made. Reload and try again.');
       }
       await this.applySubmissionBookkeeping(tx, existing, targetStatus, actor, decisionRemarks);
+      await this.applyLandStage(tx, existing, targetStatus, actor, decisionRemarks);
       return tx.project.findUniqueOrThrow({ where: { id }, include: PROJECT_DETAIL_INCLUDE });
     });
 
@@ -1112,6 +1173,53 @@ export class ProjectsService {
    * Tasks opened when a project enters a stage. Roles follow the existing
    * routing; wording is neutral and claims no statutory section.
    */
+  /**
+   * The project's land follows its lifecycle: every parcel's status changes with the stage (so the
+   * GIS cadastre shows where each acquisition stands), and the statutory steps are written to the
+   * tamper-evident ownership ledger for each parcel, in the same transaction as the stage change.
+   */
+  private async applyLandStage(
+    tx: Tx,
+    project: { id: string; code: string; title: string },
+    target: ProjectStatus,
+    actor: AuthenticatedUser,
+    remarks?: string,
+  ) {
+    const parcelStatus = LAND_STATUS_FOR_STAGE[target];
+    const ledgerStep = LEDGER_STAGES.includes(target);
+    if (!parcelStatus && !ledgerStep) return;
+    const parcels = await tx.parcel.findMany({
+      where: { projectId: project.id, isActive: true },
+      select: { id: true, surveyNumber: true, village: true, district: true, areaHectares: true },
+    });
+    if (parcelStatus && parcels.length) {
+      await tx.parcel.updateMany({ where: { projectId: project.id, isActive: true }, data: { status: parcelStatus } });
+    }
+    if (!ledgerStep || !this.ledger) return;
+    const at = new Date().toISOString();
+    for (const p of parcels) {
+      await this.ledger.append(tx, {
+        eventType: 'ACQUISITION_STAGE',
+        parcelId: p.id,
+        entityId: project.id,
+        payload: {
+          projectId: project.id,
+          projectCode: project.code,
+          stage: target,
+          parcelStatus: parcelStatus ?? null,
+          surveyNumber: p.surveyNumber,
+          village: p.village,
+          district: p.district,
+          areaHectares: Number(p.areaHectares).toFixed(4),
+          decidedById: actor.id,
+          decidedByRole: actor.role,
+          remarks: remarks ?? null,
+          at,
+        },
+      });
+    }
+  }
+
   private buildRoutingPlan(
     project: { id: string; title: string; code: string; state: string; districts: unknown },
     targetStatus: ProjectStatus,

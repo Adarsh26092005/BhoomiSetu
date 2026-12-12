@@ -36,6 +36,8 @@ export class ApiClientError extends Error {
 
 interface RequestOptions extends RequestInit {
     authToken?: string
+    /** 'blob' for file downloads; JSON otherwise. */
+    responseType?: 'json' | 'blob'
     /** Internal: set on the retry after a refresh so we never loop. */
     _isRetry?: boolean
 }
@@ -109,13 +111,15 @@ function endSession(message: string) {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    const { authToken, headers, _isRetry, ...rest } = options
+    const { authToken, headers, _isRetry, responseType, ...rest } = options
     const token = authToken || useAuthStore.getState().session?.tokens?.accessToken || null
+    // A FormData body sets its own multipart Content-Type (with the boundary).
+    const isForm = typeof FormData !== 'undefined' && rest.body instanceof FormData
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
         ...rest,
         headers: {
-            'Content-Type': 'application/json',
+            ...(isForm ? {} : { 'Content-Type': 'application/json' }),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...headers,
         },
@@ -149,6 +153,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
         return undefined as T
     }
 
+    if (responseType === 'blob') {
+        return (await response.blob()) as T
+    }
+
     return (await response.json()) as T
 }
 
@@ -159,4 +167,10 @@ export const apiClient = {
     patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
         request<T>(path, { ...options, method: 'PATCH', body: body ? JSON.stringify(body) : undefined }),
     delete: <T>(path: string, options?: RequestOptions) => request<T>(path, { ...options, method: 'DELETE' }),
+    /** multipart/form-data POST (file uploads). */
+    postForm: <T>(path: string, form: FormData, options?: RequestOptions) =>
+        request<T>(path, { ...options, method: 'POST', body: form }),
+    /** Authenticated binary download (private documents). */
+    getBlob: (path: string, options?: RequestOptions) =>
+        request<Blob>(path, { ...options, method: 'GET', responseType: 'blob' }),
 }

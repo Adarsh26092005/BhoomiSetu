@@ -38,3 +38,9 @@ lerna-debug.log*
 *service-account*.json
 # Database backups
 *.dump
+
+# Private citizen document storage (local development driver) - never commit
+apps/api/storage/
+
+# LGD snapshots (downloaded public data; re-fetch with npm run lgd:fetch)
+apps/api/data/

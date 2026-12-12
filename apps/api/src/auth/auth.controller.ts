@@ -16,6 +16,7 @@ import {
 import { Request } from 'express';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
+import { CitizenRoute } from './decorators/citizen-route.decorator';
 import { Public } from './decorators/public.decorator';
 import {
   AuthResponseDto,
@@ -87,6 +88,7 @@ export class AuthController {
     return this.authService.refreshToken(refreshTokenDto, ipAddress, userAgent);
   }
 
+  @CitizenRoute()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth('JWT-auth')
@@ -112,6 +114,7 @@ export class AuthController {
     return { message: 'Logged out successfully' };
   }
 
+  @CitizenRoute()
   @Get('me')
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({

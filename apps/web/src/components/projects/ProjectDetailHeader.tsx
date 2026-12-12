@@ -26,6 +26,8 @@ import { ROUTES } from '@/constants/routes';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/auth.store';
 import { useUpdateProjectStatus } from '@/hooks/use-projects';
+import { ReadinessChecklist } from './ReadinessChecklist';
+import { useMoveBlocked } from '@/services/project-records.service';
 
 function getAuthorizedTransitions(
   role?: string,
@@ -268,6 +270,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
   const [rejectionReason, setRejectionReason] = React.useState('');
   const [holdReason, setHoldReason] = React.useState('');
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const moveBlocked = useMoveBlocked(project.id, isModalOpen ? selectedStatus : '');
 
   const agencyName =
     typeof project.implementingAgency === 'object' && (project.implementingAgency as any)?.name
@@ -531,6 +534,8 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
                 </select>
               </div>
 
+              {selectedStatus && <ReadinessChecklist projectId={project.id} target={selectedStatus} />}
+
               {selectedStatus === 'REJECTED' && (
                 <div className="space-y-1">
                   <label className="font-semibold text-rust-800">Statutory Rejection Reason *</label>
@@ -584,7 +589,7 @@ export function ProjectDetailHeader({ project }: ProjectDetailHeaderProps) {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  disabled={updateStatusMutation.isPending}
+                  disabled={updateStatusMutation.isPending || moveBlocked}
                   className="flex items-center gap-1.5"
                 >
                   {updateStatusMutation.isPending ? (

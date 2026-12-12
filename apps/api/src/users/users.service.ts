@@ -11,6 +11,7 @@ import { AccountType, Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { JurisdictionService } from '../jurisdiction/jurisdiction.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
+import { isCitizenUser } from '../auth/guards/citizen-access.guard';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserQueryDto } from './dto/user-query.dto';
@@ -25,6 +26,23 @@ import {
 } from './dto/project-assignment.dto';
 
 const BCRYPT_SALT_ROUNDS = 12;
+
+/**
+ * Citizen / landowner accounts are not government users: they are created only by citizen
+ * registration and managed only through the citizen-services workflow, never here.
+ */
+const GOVERNMENT_USERS: Prisma.UserWhereInput = {
+  accountType: { not: AccountType.CITIZEN },
+  role: { not: UserRole.CITIZEN },
+};
+
+function assertNotCitizenRoleOrType(dto: { role?: UserRole; accountType?: AccountType }): void {
+  if (dto.role === UserRole.CITIZEN || dto.accountType === AccountType.CITIZEN) {
+    throw new BadRequestException(
+      'Citizen accounts are created only through citizen registration, not user management',
+    );
+  }
+}
 
 @Injectable()
 export class UsersService {
@@ -43,7 +61,7 @@ export class UsersService {
     const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
     const skip = (page - 1) * limit;
 
-    const andConditions: Prisma.UserWhereInput[] = [];
+    const andConditions: Prisma.UserWhereInput[] = [GOVERNMENT_USERS];
 
     // Apply Jurisdiction Scoping
     if (actor) {
@@ -145,7 +163,7 @@ export class UsersService {
       },
     });
 
-    if (!user) {
+    if (!user || isCitizenUser(user)) {
       throw new NotFoundException(`User with ID "${id}" not found`);
     }
 
@@ -170,6 +188,7 @@ export class UsersService {
     actor?: AuthenticatedUser,
   ): Promise<UserDetailResponseDto> {
     const email = dto.email.trim().toLowerCase();
+    assertNotCitizenRoleOrType(dto);
 
     // Security Rule: PIA users cannot create Government Officer accounts or assign government roles
     // PIA by account type OR role (a mis-typed PIA must not gain officer powers).
@@ -267,9 +286,10 @@ export class UsersService {
       where: { id },
       include: { organization: true },
     });
-    if (!existing) {
+    if (!existing || isCitizenUser(existing)) {
       throw new NotFoundException(`User with ID "${id}" not found`);
     }
+    assertNotCitizenRoleOrType(dto);
 
     // Jurisdiction check
     if (actor) {
@@ -343,7 +363,7 @@ export class UsersService {
       where: { id },
       include: { organization: true },
     });
-    if (!user) {
+    if (!user || isCitizenUser(user)) {
       throw new NotFoundException(`User with ID "${id}" not found`);
     }
 
@@ -384,7 +404,7 @@ export class UsersService {
       where: { id },
       include: { organization: true },
     });
-    if (!user) {
+    if (!user || isCitizenUser(user)) {
       throw new NotFoundException(`User with ID "${id}" not found`);
     }
 
@@ -479,9 +499,10 @@ export class UsersService {
       where: { id: userId },
       include: { organization: true },
     });
-    if (!user) {
+    if (!user || isCitizenUser(user)) {
       throw new NotFoundException(`User "${userId}" not found`);
     }
+    assertNotCitizenRoleOrType(dto);
 
     const project = await this.prisma.project.findUnique({
       where: { id: dto.projectId },
@@ -579,6 +600,7 @@ export class UsersService {
     dto: UpdateProjectAssignmentDto,
     actorId: string,
   ): Promise<ProjectAssignmentResponseDto> {
+    assertNotCitizenRoleOrType(dto);
     const existing = await this.prisma.projectAssignment.findUnique({
       where: { id: assignmentId },
       include: {

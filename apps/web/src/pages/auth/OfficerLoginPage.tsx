@@ -24,7 +24,7 @@ export function OfficerLoginPage() {
           <p className="text-xs text-ink-600">New government official without provisioned credentials?</p>
           <Link
             to={ROUTES.registerOfficer}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-[#0b3d2c] hover:underline"
           >
             <UserCheck className="h-3.5 w-3.5" />
             <span>Request Officer Access</span>

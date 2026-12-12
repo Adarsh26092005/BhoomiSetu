@@ -132,7 +132,19 @@ export class AuthService {
           orderBy: { submittedAt: 'desc' },
           select: { status: true },
         });
-    const blockReason = getAccountBlockReason(user, org, latestApproval?.status);
+    const citizenProfile =
+      !user.isActive && user.accountType === AccountType.CITIZEN
+        ? await this.prisma.citizenProfile.findUnique({
+            where: { userId: user.id },
+            select: { status: true },
+          })
+        : null;
+    const blockReason = getAccountBlockReason(
+      user,
+      org,
+      latestApproval?.status,
+      citizenProfile?.status,
+    );
     if (blockReason) {
       this.logger.warn(`Login rejected (${blockReason}) for user id ${user.id}`);
       await this.recordAuthEvent('LOGIN_FAILED', user, { reason: blockReason, portal: loginDto.loginType }, reqMeta);
@@ -339,6 +351,14 @@ export class AuthService {
     user: { accountType: AccountType; role: UserRole },
     portal?: LoginPortalType,
   ): string | null {
+    const isCitizen = user.accountType === AccountType.CITIZEN || user.role === UserRole.CITIZEN;
+    // Citizen accounts sign in only through the Citizen portal, and only citizens may use it.
+    if (portal === LoginPortalType.CITIZEN) {
+      return isCitizen ? null : 'Invalid credentials for the Citizen portal';
+    }
+    if (isCitizen) {
+      return 'Citizen accounts must sign in through the Citizen / Landowner portal';
+    }
     switch (portal) {
       case LoginPortalType.OFFICER:
         return user.accountType !== AccountType.GOVERNMENT_OFFICER || user.role === UserRole.SUPER_ADMIN

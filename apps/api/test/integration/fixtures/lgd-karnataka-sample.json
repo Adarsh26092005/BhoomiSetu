@@ -1,0 +1,229 @@
+{
+ "states": [
+  {
+   "state_code": "29",
+   "state_version": "1",
+   "state_name": "Karnataka",
+   "state_name_local": "ಕರ್ನಾಟಕ",
+   "state_census_2001_code": "29",
+   "state_census_2011_code": "29",
+   "state_or_ut": "S"
+  }
+ ],
+ "districts": [
+  {
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "district_census_2001_code": "20",
+   "district_census_2011_code": "572"
+  }
+ ],
+ "subdistricts": [
+  {
+   "subdistrict_code": "5542",
+   "subdistrict_version": "7",
+   "subdistrict_name": "Bengaluru North",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "subdistrict_census_2001_code": "1",
+   "subdistrict_census_2011_code": "5542"
+  }
+ ],
+ "villages": [
+  {
+   "village_code": "612749",
+   "village_version": "1",
+   "village_name": "Gopalapura",
+   "village_name_local": "",
+   "village_status": "Inhabitant",
+   "village_category": "Rural",
+   "remark": "",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "subdistrict_code": "5542",
+   "subdistrict_name": "Bengaluru North",
+   "village_census_2001_code": "2029800",
+   "village_census_2011_code": "612749"
+  },
+  {
+   "village_code": "612750",
+   "village_version": "1",
+   "village_name": "Kukkanahalli",
+   "village_name_local": "",
+   "village_status": "Inhabitant",
+   "village_category": "Rural",
+   "remark": "",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "subdistrict_code": "5542",
+   "subdistrict_name": "Bengaluru North",
+   "village_census_2001_code": "2029900",
+   "village_census_2011_code": "612750"
+  },
+  {
+   "village_code": "612751",
+   "village_version": "1",
+   "village_name": "Shamabhattara Palya",
+   "village_name_local": "",
+   "village_status": "Inhabitant",
+   "village_category": "Rural",
+   "remark": "",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "subdistrict_code": "5542",
+   "subdistrict_name": "Bengaluru North",
+   "village_census_2001_code": "2030000",
+   "village_census_2011_code": "612751"
+  }
+ ],
+ "villages_by_blocks": [
+  {
+   "village_code": "612749",
+   "village_name": "Gopalapura",
+   "block_code": "5761",
+   "block_name": "Bengaluru North",
+   "local_body_code": "215355",
+   "local_body_name": "Gopalapura",
+   "subdistrict_code": "5542",
+   "subdistrict_name": "Bengaluru North",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "village_census_2011_code": "612749",
+   "subdistrict_census_2011_code": "5542",
+   "district_census_2011_code": "572",
+   "state_census_2011_code": "29",
+   "local_body_census_2011_code": "0"
+  },
+  {
+   "village_code": "612750",
+   "village_name": "Kukkanahalli",
+   "block_code": "5761",
+   "block_name": "Bengaluru North",
+   "local_body_code": "215355",
+   "local_body_name": "Gopalapura",
+   "subdistrict_code": "5542",
+   "subdistrict_name": "Bengaluru North",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "village_census_2011_code": "612750",
+   "subdistrict_census_2011_code": "5542",
+   "district_census_2011_code": "572",
+   "state_census_2011_code": "29",
+   "local_body_census_2011_code": "0"
+  },
+  {
+   "village_code": "612751",
+   "village_name": "Shamabhattara Palya",
+   "block_code": "5761",
+   "block_name": "Bengaluru North",
+   "local_body_code": "215355",
+   "local_body_name": "Gopalapura",
+   "subdistrict_code": "5542",
+   "subdistrict_name": "Bengaluru North",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "village_census_2011_code": "612751",
+   "subdistrict_census_2011_code": "5542",
+   "district_census_2011_code": "572",
+   "state_census_2011_code": "29",
+   "local_body_census_2011_code": "0"
+  }
+ ],
+ "blocks": [
+  {
+   "block_code": "5761",
+   "block_version": "22",
+   "block_name": "Bengaluru North",
+   "block_name_local": "",
+   "district_code": "525",
+   "district_name": "Bengaluru Urban",
+   "state_code": "29",
+   "state_name": "Karnataka"
+  }
+ ],
+ "pri_local_bodies": [
+  {
+   "local_body_code": "215355",
+   "local_body_version": "1",
+   "local_body_name": "Gopalapura",
+   "local_body_name_local": "Gopalapura",
+   "local_body_type_code": "3",
+   "local_body_type_name": "Gram Panchayat",
+   "parent_local_body_code": "6092",
+   "state_code": "29",
+   "state_name": "Karnataka"
+  },
+  {
+   "local_body_code": "6092",
+   "local_body_version": "2",
+   "local_body_name": "Bengaluru North",
+   "local_body_name_local": "Bengaluru North",
+   "local_body_type_code": "2",
+   "local_body_type_name": "Taluka Panchayat",
+   "parent_local_body_code": "480",
+   "state_code": "29",
+   "state_name": "Karnataka"
+  },
+  {
+   "local_body_code": "480",
+   "local_body_version": "1",
+   "local_body_name": "Bengaluru Urban",
+   "local_body_name_local": "Bengaluru Urban",
+   "local_body_type_code": "1",
+   "local_body_type_name": "Zila Panchayat",
+   "parent_local_body_code": "0",
+   "state_code": "29",
+   "state_name": "Karnataka"
+  }
+ ],
+ "urban_local_bodies": [
+  {
+   "local_body_code": "248127",
+   "local_body_version": "3",
+   "local_body_name": "Kalaburagi City Corporation",
+   "local_body_name_local": "Kalaburagi City Corporation",
+   "local_body_type_code": "4",
+   "local_body_census_2011_code": "803207",
+   "state_code": "29",
+   "state_name": "Karnataka"
+  }
+ ],
+ "urban_local_body_wards": [
+  {
+   "ward_code": "26980",
+   "ward_number": "1   ",
+   "ward_name": "Kalaburagi (M Corp.) - Ward No.1",
+   "local_body_code": "248127",
+   "local_body_name": "Kalaburagi City Corporation",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "local_body_census_2011_code": null
+  },
+  {
+   "ward_code": "26981",
+   "ward_number": "2   ",
+   "ward_name": "Kalaburagi (M Corp.) - Ward No.2",
+   "local_body_code": "248127",
+   "local_body_name": "Kalaburagi City Corporation",
+   "state_code": "29",
+   "state_name": "Karnataka",
+   "local_body_census_2011_code": null
+  }
+ ]
+}

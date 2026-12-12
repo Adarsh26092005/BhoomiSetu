@@ -60,7 +60,9 @@ async function main() {
       type: OrganizationType.STATE_AUTHORITY,
       status: OrganizationStatus.ACTIVE,
       state: 'Maharashtra',
-      district: 'Mumbai',
+      // State-level office: no district, so its officers get state-wide scope and
+      // routing's state-level fallback (district null) can find them.
+      district: null,
       parentId: centralMinistry.id,
       isActive: true,
     },
@@ -76,7 +78,9 @@ async function main() {
       type: OrganizationType.STATE_AUTHORITY,
       status: OrganizationStatus.ACTIVE,
       state: 'Karnataka',
-      district: 'Bengaluru',
+      // State-level office: no district, so its officers get state-wide scope and
+      // routing's state-level fallback (district null) can find them.
+      district: null,
       parentId: centralMinistry.id,
       isActive: true,
     },
@@ -108,7 +112,7 @@ async function main() {
       type: OrganizationType.DISTRICT_AUTHORITY,
       status: OrganizationStatus.ACTIVE,
       state: 'Karnataka',
-      district: 'Bengaluru',
+      district: 'Bengaluru Urban', // official district name, as offered by the project form's dropdown
       parentId: stateAuthorityKarnataka.id,
       isActive: true,
     },
@@ -151,7 +155,9 @@ async function main() {
     },
   });
 
-  const karnatakaDistricts = ['Bengaluru', 'Mysuru', 'Hampi'];
+  // 'Bengaluru Urban' is the official district name that projects now use; the older informal
+  // 'Bengaluru' entry stays so existing records and registrations keep matching.
+  const karnatakaDistricts = ['Bengaluru', 'Bengaluru Urban', 'Mysuru', 'Hampi'];
   for (const district of karnatakaDistricts) {
     await prisma.administrativeAreaDistrict.upsert({
       where: {
@@ -396,7 +402,7 @@ async function main() {
       fullName: 'Karnataka Land Acquisition Officer',
       phone: '+91-9800000022',
       role: UserRole.LAND_ACQUISITION_OFFICER,
-      designation: 'Special Land Acquisition Officer (Bengaluru CALA)',
+      designation: 'Special Land Acquisition Officer (Bengaluru Urban CALA)',
       organizationId: districtAuthorityBlr.id,
     },
     {
@@ -405,7 +411,7 @@ async function main() {
       fullName: 'Karnataka Cadastral Survey Officer',
       phone: '+91-9800000023',
       role: UserRole.SURVEY_OFFICER,
-      designation: 'Assistant Director of Land Records (Bengaluru)',
+      designation: 'Assistant Director of Land Records (Bengaluru Urban)',
       organizationId: districtAuthorityBlr.id,
     },
     {
@@ -423,7 +429,7 @@ async function main() {
       fullName: 'Karnataka Title Verification Officer',
       phone: '+91-9800000025',
       role: UserRole.VERIFICATION_OFFICER,
-      designation: 'Scrutiny & Title Verification Officer (Bengaluru)',
+      designation: 'Scrutiny & Title Verification Officer (Bengaluru Urban)',
       organizationId: districtAuthorityBlr.id,
     },
     {
@@ -432,7 +438,7 @@ async function main() {
       fullName: 'Karnataka District Officer (DC)',
       phone: '+91-9800000026',
       role: UserRole.DISTRICT_OFFICER,
-      designation: 'Deputy Commissioner & District Magistrate (Bengaluru)',
+      designation: 'Deputy Commissioner & District Magistrate (Bengaluru Urban)',
       organizationId: districtAuthorityBlr.id,
     },
     {

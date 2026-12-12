@@ -22,6 +22,10 @@ interface SearchableSelectProps {
   error?: string;
   className?: string;
   helperText?: string;
+  /** Called when the user clicks the field while it is disabled (e.g. to say what to fill in first). */
+  onDisabledClick?: () => void;
+  /** Amber notice shown under the field (takes precedence over helperText). */
+  notice?: string;
 }
 
 export function SearchableSelect({
@@ -38,6 +42,8 @@ export function SearchableSelect({
   error,
   className = '',
   helperText,
+  onDisabledClick,
+  notice,
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -104,8 +110,10 @@ export function SearchableSelect({
           type="button"
           id={id}
           name={name}
-          disabled={disabled}
-          onClick={() => !disabled && setIsOpen((prev) => !prev)}
+          // With onDisabledClick the button stays clickable (aria-disabled) so the click can explain why.
+          disabled={disabled && !onDisabledClick}
+          aria-disabled={disabled || undefined}
+          onClick={() => (disabled ? onDisabledClick?.() : setIsOpen((prev) => !prev))}
           className={`h-9 w-full flex items-center justify-between rounded-md border px-3 text-xs text-left transition-colors ${
             disabled
               ? 'bg-ink-100 border-ink-200 text-ink-400 cursor-not-allowed'
@@ -226,7 +234,13 @@ export function SearchableSelect({
         )}
       </div>
 
-      {helperText && !error && (
+      {notice && !error && (
+        <p role="alert" className="flex items-center gap-1 text-[11px] font-medium text-amber-700">
+          {notice}
+        </p>
+      )}
+
+      {helperText && !error && !notice && (
         <p className="text-[11px] text-ink-500">{helperText}</p>
       )}
 

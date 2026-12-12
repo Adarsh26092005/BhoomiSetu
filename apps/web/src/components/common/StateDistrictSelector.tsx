@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { SearchableSelect, type OptionItem } from './SearchableSelect';
 import {
   getAllStatesAndUTs,
@@ -57,7 +57,11 @@ export function StateDistrictSelector({
     }));
   }, [stateValue]);
 
+  // Set when someone tries the district field before choosing a state.
+  const [needStateFirst, setNeedStateFirst] = useState(false);
+
   const handleStateChange = (newState: string) => {
+    setNeedStateFirst(false);
     onStateChange(newState);
     // Clear district whenever state changes
     onDistrictChange('');
@@ -78,6 +82,7 @@ export function StateDistrictSelector({
         placeholder="Select State / Union Territory"
         searchPlaceholder="Search State / Union Territory..."
         error={stateError}
+        className={needStateFirst && !stateValue ? 'rounded-md ring-2 ring-amber-300 ring-offset-2 transition' : ''}
       />
 
       <SearchableSelect
@@ -88,9 +93,14 @@ export function StateDistrictSelector({
         value={districtValue}
         onChange={onDistrictChange}
         options={districtOptions}
-        placeholder={isDistrictDisabled ? 'Select State / Union Territory first' : 'Select District'}
-        searchPlaceholder="Search District..."
+        placeholder={isDistrictDisabled ? 'Select State / Union Territory first' : `Select ${districtLabel}`}
+        searchPlaceholder={`Search ${districtLabel}...`}
         disabled={isDistrictDisabled}
+        onDisabledClick={() => {
+          setNeedStateFirst(true);
+          document.getElementById(stateId)?.focus();
+        }}
+        notice={isDistrictDisabled && needStateFirst ? 'Please select a State / Union Territory first.' : undefined}
         error={districtError}
         helperText={isDistrictDisabled ? 'Select a State / Union Territory to view districts' : undefined}
       />

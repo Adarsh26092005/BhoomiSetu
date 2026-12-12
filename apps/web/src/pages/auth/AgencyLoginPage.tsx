@@ -8,8 +8,8 @@ export function AgencyLoginPage() {
     <PortalSignIn
       loginType="AGENCY"
       logo={
-        <PortalLogoTile className="bg-blue-900">
-          <Building2 className="h-6 w-6 text-blue-300" />
+        <PortalLogoTile className="from-blue-600 to-[#0b2545] shadow-blue-900/25">
+          <Building2 className="h-7 w-7 text-blue-100" />
         </PortalLogoTile>
       }
       title="Agency / PIA Sign In"
@@ -28,7 +28,7 @@ export function AgencyLoginPage() {
           <p className="text-xs text-ink-600">Need to onboard a new project implementing agency?</p>
           <Link
             to={ROUTES.registerAgency}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-[#0b3d2c] hover:underline"
           >
             <Building2 className="h-3.5 w-3.5" />
             <span>Register Implementing Agency</span>

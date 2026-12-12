@@ -73,7 +73,7 @@ describe('Officer PIA selector vs jurisdiction-scoped organisation API (real dat
     title: 'Integration Ring Road Package',
     category: 'HIGHWAY',
     state: 'Karnataka',
-    districts: ['Bengaluru'],
+    districts: ['Bengaluru Urban'],
     ...extra,
   });
 
@@ -88,11 +88,11 @@ describe('Officer PIA selector vs jurisdiction-scoped organisation API (real dat
     assertSafeTestTarget(process.env.DATABASE_URL!);
     prisma = new PrismaClient();
     runSeed(); // create-only + idempotent: safe if another file already seeded
-    orgs.blrActive = await newOrg('IT-PIA-BLR-ACTIVE', { status: 'ACTIVE', isActive: true, state: 'Karnataka', district: 'Bengaluru' });
+    orgs.blrActive = await newOrg('IT-PIA-BLR-ACTIVE', { status: 'ACTIVE', isActive: true, state: 'Karnataka', district: 'Bengaluru Urban' });
     orgs.mumActive = await newOrg('IT-PIA-MUM-ACTIVE', { status: 'ACTIVE', isActive: true, state: 'Maharashtra', district: 'Mumbai' });
-    orgs.blrPending = await newOrg('IT-PIA-BLR-PENDING', { status: 'PENDING_APPROVAL', isActive: false, state: 'Karnataka', district: 'Bengaluru' });
+    orgs.blrPending = await newOrg('IT-PIA-BLR-PENDING', { status: 'PENDING_APPROVAL', isActive: false, state: 'Karnataka', district: 'Bengaluru Urban' });
     // Divergent flags (possible through the admin create API): status must win.
-    orgs.blrSuspended = await newOrg('IT-PIA-BLR-SUSPENDED', { status: 'SUSPENDED', isActive: true, state: 'Karnataka', district: 'Bengaluru' });
+    orgs.blrSuspended = await newOrg('IT-PIA-BLR-SUSPENDED', { status: 'SUSPENDED', isActive: true, state: 'Karnataka', district: 'Bengaluru Urban' });
     await prisma.user.upsert({
       where: { email: PIA_USER_EMAIL },
       update: {},

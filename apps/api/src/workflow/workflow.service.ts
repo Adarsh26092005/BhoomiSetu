@@ -341,6 +341,7 @@ export class WorkflowService {
 
     // Ensure actor is the assigned officer or an authorized jurisdiction officer
     this.assertOfficerTaskAuthority(task, actor);
+    await this.assertTaskEvidence(task);
 
     const updated = await this.prisma.workflowTask.update({
       where: { id },
@@ -367,6 +368,25 @@ export class WorkflowService {
     this.logger.log(`Workflow task ${id} marked COMPLETED by officer ${actor.id}`);
     await this.recordDecision(task, actor, 'WORKFLOW_COMPLETED', WorkflowTaskStatus.COMPLETED, dto.remarks);
     return updated;
+  }
+
+  /**
+   * A verification task is complete only when its subject exists: the survey needs the affected
+   * parcels drawn on the cadastre, the revenue check needs the project's parcels.
+   */
+  private async assertTaskEvidence(task: { taskType: string; projectId: string }) {
+    if (task.taskType !== 'SURVEY_VERIFICATION' && task.taskType !== 'REVENUE_VERIFICATION') return;
+    const parcels = await this.prisma.parcel.findMany({
+      where: { projectId: task.projectId, isActive: true },
+      select: { surveyNumber: true, spatialGeometry: true },
+    });
+    if (task.taskType === 'SURVEY_VERIFICATION') {
+      if (!parcels.some((p) => p.spatialGeometry !== null)) {
+        throw new ConflictException('Record the affected parcels with their boundaries (Land parcels) before completing the survey');
+      }
+      return;
+    }
+    if (parcels.length === 0) throw new ConflictException('The project has no parcels yet: nothing to verify against the land records');
   }
 
   /**

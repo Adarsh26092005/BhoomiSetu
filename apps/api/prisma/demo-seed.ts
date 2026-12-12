@@ -32,6 +32,43 @@ const BCRYPT_SALT_ROUNDS = 12;
 const DEFAULT_DEV_PASSWORD = process.env.SEED_DEFAULT_PASSWORD || 'DevAdmin@NLAMS2026!';
 const DEMO_LABEL = 'DEMO / ILLUSTRATIVE DATA — Not an actual government acquisition record.';
 
+/**
+ * Land Acquisition Officer who may hold a task for a project in (state, districts): mirrors
+ * WorkflowService.findAuthorizedRegionalOfficer, so seeded tasks follow the real routing rule.
+ */
+async function findJurisdictionLao(state: string, districts: string[]) {
+  const base = {
+    role: UserRole.LAND_ACQUISITION_OFFICER,
+    isActive: true,
+    accountType: AccountType.GOVERNMENT_OFFICER,
+  };
+  if (districts.length > 0) {
+    const inDistrict = await prisma.user.findFirst({
+      where: {
+        ...base,
+        organization: {
+          isActive: true,
+          state: { equals: state, mode: 'insensitive' },
+          OR: districts.map((d) => ({ district: { equals: d, mode: 'insensitive' as const } })),
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (inDistrict) return inDistrict;
+  }
+  return prisma.user.findFirst({
+    where: {
+      ...base,
+      organization: {
+        isActive: true,
+        state: { equals: state, mode: 'insensitive' },
+        OR: [{ district: null }, { district: '' }],
+      },
+    },
+    orderBy: { createdAt: 'asc' },
+  });
+}
+
 // Accounts and organisations below are CREATE-ONLY (see seed.ts safety contract).
 // Demo business records (projects, parcels, documents, assessments) are
 // refreshed on every run because they are synthetic illustrative data.
@@ -57,18 +94,18 @@ export async function seedDemoData() {
     where: { code: 'ORG-STATE-MAHA' },
   });
 
-  // Karnataka PIA (KRDCL Bengaluru)
+  // Karnataka PIA (KRDCL Bengaluru Urban)
   const kaPiaOrg = await prisma.organization.upsert({
     where: { code: 'ORG-PIA-KRDCL-BLR' },
     update: {},
     create: {
       id: 'a1000000-0000-4000-a000-000000000010',
       code: 'ORG-PIA-KRDCL-BLR',
-      name: 'Karnataka Road Development Corporation Ltd (KRDCL Bengaluru PIU)',
+      name: 'Karnataka Road Development Corporation Ltd (KRDCL Bengaluru Urban PIU)',
       type: OrganizationType.PROJECT_IMPLEMENTING_AGENCY,
       status: OrganizationStatus.ACTIVE,
       state: 'Karnataka',
-      district: 'Bengaluru',
+      district: 'Bengaluru Urban',
       parentId: stateAuthKarnataka?.id || centralMinistry.id,
       isActive: true,
     },
@@ -102,7 +139,7 @@ export async function seedDemoData() {
       type: OrganizationType.DISTRICT_AUTHORITY,
       status: OrganizationStatus.ACTIVE,
       state: 'Karnataka',
-      district: 'Bengaluru',
+      district: 'Bengaluru Urban',
       parentId: stateAuthKarnataka?.id || centralMinistry.id,
       isActive: true,
     },
@@ -247,7 +284,7 @@ export async function seedDemoData() {
       status: ProjectStatus.NOTIFICATION_ISSUED,
       implementingAgencyOrgId: kaPiaOrg.id,
       state: 'Karnataka',
-      districts: ['Bengaluru'],
+      districts: ['Bengaluru Urban'],
       totalAreaHectares: 142.50,
       estimatedCompensationInr: 3200000000,
       disbursedCompensationInr: 0,
@@ -260,7 +297,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-101/A',
           village: 'Devanahalli',
           tehsil: 'Devanahalli',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.AGRICULTURAL,
           areaHectares: 28.50,
@@ -276,7 +313,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-102/B',
           village: 'Nelamangala',
           tehsil: 'Nelamangala',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.COMMERCIAL,
           areaHectares: 18.20,
@@ -292,7 +329,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-103/C',
           village: 'Yelahanka',
           tehsil: 'Yelahanka',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.HOMESTEAD,
           areaHectares: 12.80,
@@ -308,7 +345,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-104/D',
           village: 'Hosakote',
           tehsil: 'Hosakote',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.AGRICULTURAL,
           areaHectares: 45.00,
@@ -324,7 +361,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-105/E',
           village: 'Doddaballapura',
           tehsil: 'Doddaballapura',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.GOVERNMENT_WASTE,
           areaHectares: 38.00,
@@ -346,7 +383,7 @@ export async function seedDemoData() {
       status: ProjectStatus.COMPENSATION_DISBURSED,
       implementingAgencyOrgId: kaPiaOrg.id,
       state: 'Karnataka',
-      districts: ['Bengaluru', 'Mysuru'],
+      districts: ['Bengaluru Urban', 'Mysuru'],
       totalAreaHectares: 210.00,
       estimatedCompensationInr: 4800000000,
       disbursedCompensationInr: 4800000000,
@@ -359,7 +396,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-201/A',
           village: 'Bidadi',
           tehsil: 'Ramanagara',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.AGRICULTURAL,
           areaHectares: 50.00,
@@ -375,7 +412,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-202/B',
           village: 'Kengeri',
           tehsil: 'Bengaluru South',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.COMMERCIAL,
           areaHectares: 40.00,
@@ -391,7 +428,7 @@ export async function seedDemoData() {
           khasraNumber: 'KH-203/C',
           village: 'Kumbalgodu',
           tehsil: 'Bengaluru South',
-          district: 'Bengaluru',
+          district: 'Bengaluru Urban',
           state: 'Karnataka',
           landType: LandType.AGRICULTURAL,
           areaHectares: 35.00,
@@ -1199,17 +1236,23 @@ export async function seedDemoData() {
       where: { projectId: project.id, taskType: 'SCRUTINY' },
     });
     if (!existingTask) {
+      // Same rule as WorkflowService routing: an active LAO in one of the project's districts,
+      // else in a state-level office of its state; otherwise nobody (the task waits in the
+      // Super Admin queue). Never an officer from another jurisdiction.
+      const lao = await findJurisdictionLao(prj.state, prj.districts);
       await prisma.workflowTask.create({
         data: {
           projectId: project.id,
-          currentStage: prj.status,
-          targetStage: ProjectStatus.NOTIFICATION_ISSUED,
+          // Scrutiny happens while the proposal is SUBMITTED and leads to UNDER_SCRUTINY (the
+          // routing plan's SUBMITTED step), so an open one lets its holder move the project on.
+          currentStage: ProjectStatus.SUBMITTED,
+          targetStage: ProjectStatus.UNDER_SCRUTINY,
           taskType: 'SCRUTINY',
           title: taskTitle,
-          description: `${DEMO_LABEL} Verify cadastral survey records and issue Section 11 preliminary notification.`,
+          description: `${DEMO_LABEL} Preliminary scrutiny of the submitted proposal and its cadastral survey records.`,
           assignedRoleId: UserRole.LAND_ACQUISITION_OFFICER,
-          assignedOfficerId: laoOfficer?.id || defaultActorId,
-          assignedOrgId: prj.state === 'Karnataka' ? distCollectorateBlr.id : distCollectorateMum.id,
+          assignedOfficerId: lao?.id ?? null,
+          assignedOrgId: lao?.organizationId ?? null,
           status: prj.status === ProjectStatus.SUBMITTED ? WorkflowTaskStatus.PENDING : WorkflowTaskStatus.COMPLETED,
           priority: WorkflowPriority.HIGH,
           slaDays: 14,
@@ -1297,30 +1340,35 @@ export async function seedDemoData() {
       totalParcelsCreated++;
 
       // Parcel Landowner Join
-      await prisma.parcelLandowner.upsert({
-        where: {
-          parcelId_landownerId: {
+      // One active ownership row per (parcel, landowner) — enforced by a partial unique index.
+      const existingOwnership = await prisma.parcelLandowner.findFirst({
+        where: { parcelId: parcel.id, landownerId: p.ownerId, isActive: true },
+        select: { id: true },
+      });
+      if (existingOwnership) {
+        await prisma.parcelLandowner.update({
+          where: { id: existingOwnership.id },
+          data: {
+            ownershipPercentage: 100.0,
+            eligibleAreaHectares: p.areaHectares,
+            ownershipType: 'SOLE_OWNER',
+            verificationStatus: OwnershipVerificationStatus.VERIFIED,
+            remarks: `${DEMO_LABEL} Title verified from sub-registrar records.`,
+          },
+        });
+      } else {
+        await prisma.parcelLandowner.create({
+          data: {
             parcelId: parcel.id,
             landownerId: p.ownerId,
+            ownershipPercentage: 100.0,
+            eligibleAreaHectares: p.areaHectares,
+            ownershipType: 'SOLE_OWNER',
+            verificationStatus: OwnershipVerificationStatus.VERIFIED,
+            remarks: `${DEMO_LABEL} Title verified from sub-registrar records.`,
           },
-        },
-        update: {
-          ownershipPercentage: 100.0,
-          eligibleAreaHectares: p.areaHectares,
-          ownershipType: 'SOLE_OWNER',
-          verificationStatus: OwnershipVerificationStatus.VERIFIED,
-          remarks: `${DEMO_LABEL} Title verified from sub-registrar records.`,
-        },
-        create: {
-          parcelId: parcel.id,
-          landownerId: p.ownerId,
-          ownershipPercentage: 100.0,
-          eligibleAreaHectares: p.areaHectares,
-          ownershipType: 'SOLE_OWNER',
-          verificationStatus: OwnershipVerificationStatus.VERIFIED,
-          remarks: `${DEMO_LABEL} Title verified from sub-registrar records.`,
-        },
-      });
+        });
+      }
 
       // Parcel Survey Document
       const pDocNum = `DOC-${p.surveyNumber}-SRV`;

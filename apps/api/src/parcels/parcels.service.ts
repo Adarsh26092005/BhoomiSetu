@@ -1,3 +1,4 @@
+import { OwnershipLedgerService } from '../citizen/ownership-ledger.service';
 import {
   ForbiddenException,
   Injectable,
@@ -17,6 +18,12 @@ import {
   ParcelSummaryDto,
 } from './dto/parcel-response.dto';
 
+/**
+ * These endpoints serve land-acquisition parcels. Land-register parcels (no project) belong to the
+ * citizen land-register module and are never listed, summarised or exported here.
+ */
+const ACQUISITION_PARCELS: Prisma.ParcelWhereInput = { projectId: { not: null } };
+
 @Injectable()
 export class ParcelsService {
   private readonly logger = new Logger(ParcelsService.name);
@@ -24,6 +31,7 @@ export class ParcelsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jurisdictionService: JurisdictionService,
+    private readonly ownershipLedger: OwnershipLedgerService,
   ) {}
 
   async findAll(
@@ -37,7 +45,7 @@ export class ParcelsService {
     const scope = await this.jurisdictionService.resolveEffectiveScope(actor);
     const scopeWhere = this.jurisdictionService.buildParcelWhere(scope);
 
-    const andConditions: Prisma.ParcelWhereInput[] = [];
+    const andConditions: Prisma.ParcelWhereInput[] = [ACQUISITION_PARCELS];
     if (Object.keys(scopeWhere).length > 0) {
       andConditions.push(scopeWhere);
     }
@@ -115,7 +123,8 @@ export class ParcelsService {
           },
           _count: {
             select: {
-              parcelLandowners: true,
+              // Current owners only: closed rows are ownership history.
+              parcelLandowners: { where: { isActive: true } },
             },
           },
         },
@@ -148,6 +157,8 @@ export class ParcelsService {
           },
         },
         parcelLandowners: {
+          // Current owners only: closed rows are ownership history.
+          where: { isActive: true },
           include: {
             landowner: true,
           },
@@ -155,7 +166,7 @@ export class ParcelsService {
       },
     });
 
-    if (!parcel) {
+    if (!parcel || !parcel.projectId) {
       throw new NotFoundException(`Parcel with ID "${id}" not found`);
     }
 
@@ -183,12 +194,35 @@ export class ParcelsService {
     };
   }
 
+  /**
+   * The parcel's entries on the tamper-evident ownership ledger (hash chain), oldest first, with a
+   * check that each entry's hash links to the previous one. Same access rule as the parcel itself.
+   */
+  async ledger(id: string, actor: AuthenticatedUser) {
+    await this.findOne(id, actor);
+    const entries = await this.ownershipLedger.historyForParcel(id);
+    const chain = await this.ownershipLedger.verify();
+    return {
+      parcelId: id,
+      chainValid: chain.valid,
+      entriesInChain: chain.entriesChecked ?? null,
+      entries: entries.map((e) => ({
+        sequence: e.sequence,
+        eventType: e.eventType,
+        stage: (e.payload as { stage?: string } | null)?.stage ?? null,
+        hash: e.hash,
+        prevHash: e.prevHash,
+        createdAt: e.createdAt,
+      })),
+    };
+  }
+
   async getSummary(actor: AuthenticatedUser): Promise<ParcelSummaryDto> {
     const scope = await this.jurisdictionService.resolveEffectiveScope(actor);
     const scopeWhere = this.jurisdictionService.buildParcelWhere(scope);
 
     const parcels = await this.prisma.parcel.findMany({
-      where: scopeWhere,
+      where: { AND: [ACQUISITION_PARCELS, scopeWhere] },
       select: {
         status: true,
         areaHectares: true,
@@ -231,7 +265,7 @@ export class ParcelsService {
     const scope = await this.jurisdictionService.resolveEffectiveScope(actor);
     const scopeWhere = this.jurisdictionService.buildParcelWhere(scope);
 
-    const andConditions: Prisma.ParcelWhereInput[] = [];
+    const andConditions: Prisma.ParcelWhereInput[] = [ACQUISITION_PARCELS];
     if (Object.keys(scopeWhere).length > 0) {
       andConditions.push(scopeWhere);
     }
@@ -249,7 +283,7 @@ export class ParcelsService {
       take: 1000,
       include: {
         project: { select: { id: true, code: true, title: true } },
-        _count: { select: { parcelLandowners: true } },
+        _count: { select: { parcelLandowners: { where: { isActive: true } } } },
       },
     });
 

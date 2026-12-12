@@ -12,6 +12,7 @@ import { useProjects } from '@/hooks/use-projects'
 import { hasGeometry, listSpatialParcels, type SpatialParcel } from '@/services/gis-parcels.service'
 import { PARCEL_STATUS_META } from '@/constants/status'
 import { PARCEL_STATUS_COLORS } from '@/components/gis/parcel-status-colors'
+import { ParcelLedgerChain } from '@/components/gis/ParcelLedgerChain'
 import { formatArea, formatINR } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ParcelStatus } from '@/types'
@@ -69,6 +70,7 @@ function ParcelDetails({ p, onClose }: { p: SpatialParcel; onClose: () => void }
                 Open parcel record <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <p className="text-[11px] text-ink-500">Ownership details are on the parcel record, subject to your access.</p>
+            <ParcelLedgerChain parcelId={p.id} />
         </div>
     )
 }

@@ -25,7 +25,9 @@
     "auth:doctor": "ts-node prisma/auth-doctor.ts",
     "test:integration": "jest --config ./test/integration/jest-integration.json --runInBand",
     "db:backup": "node scripts/db-backup.js",
-    "db:verify-baseline": "node scripts/verify-migration-baseline.js"
+    "db:verify-baseline": "node scripts/verify-migration-baseline.js",
+    "lgd:fetch": "python scripts/lgd/lgd_tool.py fetch --out",
+    "lgd:load": "ts-node --transpile-only src/geography/lgd-sync.cli.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

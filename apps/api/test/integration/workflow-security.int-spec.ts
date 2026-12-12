@@ -74,6 +74,14 @@ describe('Phase A — role-by-role workflow security (real database)', () => {
   };
   const move = (who: Who, projectId: string, status: ProjectStatus, extra: object = {}) =>
     api(who).patch(`/projects/${projectId}/status`, { status, remarks: `phase-a test by ${who}`, ...extra });
+  // Submission needs the agency's land selected on the map (an approximate demo plot).
+  const selectLand = (projectId: string, district: string) =>
+    api('pia')
+      .post(`/projects/${projectId}/parcels`, {
+        surveyNumber: 'Area 1', district, village: 'Test village', landType: 'AGRICULTURAL', areaHectares: 2,
+        spatialGeometry: { type: 'Polygon', coordinates: [[[77.6, 12.9], [77.602, 12.9], [77.602, 12.902], [77.6, 12.902], [77.6, 12.9]]] },
+      })
+      .expect(201);
   const openTasks = (projectId: string) =>
     prisma.workflowTask.findMany({
       where: { projectId, status: { in: [WorkflowTaskStatus.PENDING, WorkflowTaskStatus.IN_REVIEW, WorkflowTaskStatus.ON_HOLD] } },
@@ -107,17 +115,18 @@ describe('Phase A — role-by-role workflow security (real database)', () => {
     it('no one can create a project directly in a late stage', async () => {
       for (const status of [ProjectStatus.COMPLETED, ProjectStatus.AWARD_DECLARED, ProjectStatus.DISTRICT_APPROVAL]) {
         await api('pia')
-          .post('/projects', { code: `${code}-X${status.length}`, title: 'Late-stage attempt', state: 'Karnataka', districts: ['Bengaluru'], status })
+          .post('/projects', { code: `${code}-X${status.length}`, title: 'Late-stage attempt', state: 'Karnataka', districts: ['Bengaluru Urban'], status })
           .expect(400);
       }
     });
 
     it('a PIA creates a draft for its own agency', async () => {
       const res = await api('pia')
-        .post('/projects', { code, title: 'Phase A security test corridor', state: 'Karnataka', districts: ['Bengaluru'] })
+        .post('/projects', { code, title: 'Phase A security test corridor', state: 'Karnataka', districts: ['Bengaluru Urban'] })
         .expect(201);
       projectId = res.body.id;
       expect(res.body.status).toBe(ProjectStatus.DRAFT);
+      await selectLand(projectId, 'Bengaluru Urban');
     });
   });
 
@@ -128,6 +137,7 @@ describe('Phase A — role-by-role workflow security (real database)', () => {
       const draft = await api('pia')
         .post('/projects', { code: `${code}-MYS`, title: 'Unroutable test', state: 'Karnataka', districts: ['Mysuru'] })
         .expect(201);
+      await selectLand(draft.body.id, 'Mysuru');
       await move('pia', draft.body.id, ProjectStatus.SUBMITTED).expect(200);
       const tasks = await openTasks(draft.body.id);
       expect(tasks).toHaveLength(1);

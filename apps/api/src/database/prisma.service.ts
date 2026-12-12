@@ -14,6 +14,18 @@ export class PrismaService
   private readonly logger = new Logger(PrismaService.name);
   private isConnected = false;
 
+  constructor() {
+    // Prisma's interactive-transaction defaults (2 s to get a connection, 5 s in total) are too
+    // tight for a hosted database a few hundred milliseconds away: a multi-step write such as
+    // PIA registration fails with P2028 and the user sees a 500. Overridable per environment.
+    super({
+      transactionOptions: {
+        maxWait: Number(process.env.PRISMA_TX_MAX_WAIT_MS) || 10_000,
+        timeout: Number(process.env.PRISMA_TX_TIMEOUT_MS) || 20_000,
+      },
+    });
+  }
+
   async onModuleInit() {
     try {
       if (process.env.DATABASE_URL && process.env.NODE_ENV !== 'test') {

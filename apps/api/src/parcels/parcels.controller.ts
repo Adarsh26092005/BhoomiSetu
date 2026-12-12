@@ -80,6 +80,12 @@ export class ParcelsController {
     return this.parcelsService.exportParcels(query, actor);
   }
 
+  @Get(':id/ledger')
+  @ApiOperation({ summary: 'Ownership-ledger (hash chain) entries for the parcel, with a chain validity check' })
+  ledger(@Param('id') id: string, @CurrentUser() actor: AuthenticatedUser) {
+    return this.parcelsService.ledger(id, actor);
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get Cadastral Parcel Details and Landowners',

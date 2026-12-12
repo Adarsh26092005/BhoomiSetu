@@ -6,8 +6,8 @@ export function AdminLoginPage() {
     <PortalSignIn
       loginType="ADMIN"
       logo={
-        <PortalLogoTile>
-          <ShieldAlert className="h-6 w-6 text-rust-400" />
+        <PortalLogoTile className="from-ink-800 to-ink-950 shadow-ink-900/30">
+          <ShieldAlert className="h-7 w-7 text-amber-300" />
         </PortalLogoTile>
       }
       title="Super Admin Sign In"

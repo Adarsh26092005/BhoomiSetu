@@ -95,10 +95,19 @@ describe('Phase B — submissions, return for correction, task queue, timeline (
   const statusOf = async (projectId: string) => (await prisma.project.findUniqueOrThrow({ where: { id: projectId } })).status;
   const submissions = (projectId: string) =>
     prisma.projectSubmission.findMany({ where: { projectId }, orderBy: { version: 'asc' } });
-  const newDraft = async (suffix: string, districts = ['Bengaluru']) => {
+  // Submission needs the agency's land selected on the map (an approximate demo plot).
+  const selectLand = (projectId: string, district: string) =>
+    api('pia')
+      .post(`/projects/${projectId}/parcels`, {
+        surveyNumber: 'Area 1', district, village: 'Test village', landType: 'AGRICULTURAL', areaHectares: 2,
+        spatialGeometry: { type: 'Polygon', coordinates: [[[77.6, 12.9], [77.602, 12.9], [77.602, 12.902], [77.6, 12.902], [77.6, 12.9]]] },
+      })
+      .expect(201);
+  const newDraft = async (suffix: string, districts = ['Bengaluru Urban']) => {
     const res = await api('pia')
       .post('/projects', { code: `${code}-${suffix}`, title: `Phase B ${suffix} corridor`, state: 'Karnataka', districts, totalAreaHectares: 12.5 })
       .expect(201);
+    await selectLand(res.body.id, districts[0]);
     return res.body.id as string;
   };
 
@@ -143,7 +152,7 @@ describe('Phase B — submissions, return for correction, task queue, timeline (
       const [v1, ...rest] = await submissions(projectId);
       expect(rest).toHaveLength(0);
       expect(v1).toMatchObject({ version: 1, outcome: 'PENDING', submittedById: userId.pia, decidedById: null });
-      expect(v1.snapshot).toMatchObject({ title: `Phase B SUB corridor`, state: 'Karnataka', districts: ['Bengaluru'], totalAreaHectares: '12.5' });
+      expect(v1.snapshot).toMatchObject({ title: `Phase B SUB corridor`, state: 'Karnataka', districts: ['Bengaluru Urban'], totalAreaHectares: '12.5' });
 
       const detail = await api('lao').get(`/projects/${projectId}`).expect(200);
       expect(detail.body.latestSubmission).toMatchObject({ version: 1, outcome: 'PENDING', submittedBy: { id: userId.pia } });
@@ -158,7 +167,7 @@ describe('Phase B — submissions, return for correction, task queue, timeline (
     it("nobody can move a submitted project to another jurisdiction under its open tasks", async () => {
       await api('district').patch(`/projects/${projectId}`, { districts: ['Mysuru'] }).expect(400);
       await api('state').patch(`/projects/${projectId}`, { state: 'Maharashtra' }).expect(400);
-      expect((await prisma.project.findUniqueOrThrow({ where: { id: projectId } })).districts).toEqual(['Bengaluru']);
+      expect((await prisma.project.findUniqueOrThrow({ where: { id: projectId } })).districts).toEqual(['Bengaluru Urban']);
     });
 
     it('the submission history is visible to the agency and officers in jurisdiction, not to another agency', async () => {
@@ -377,7 +386,7 @@ describe('Phase B — submissions, return for correction, task queue, timeline (
         where: {
           role: 'LAND_ACQUISITION_OFFICER',
           isActive: true,
-          organization: { state: { equals: 'Karnataka', mode: 'insensitive' }, OR: [{ district: { equals: 'Bengaluru', mode: 'insensitive' } }, { district: null }, { district: '' }] },
+          organization: { state: { equals: 'Karnataka', mode: 'insensitive' }, OR: [{ district: { equals: 'Bengaluru Urban', mode: 'insensitive' } }, { district: null }, { district: '' }] },
         },
         select: { id: true },
       });

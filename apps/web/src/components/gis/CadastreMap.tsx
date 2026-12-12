@@ -9,13 +9,23 @@ import {
     type LngLatBoundsLike,
     type MapLayerMouseEvent,
     type StyleSpecification,
+    setWorkerUrl,
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+// MapLibre 6 looks for its worker next to its own module file. Vite's dependency pre-bundling (dev)
+// and Rollup chunking (build) both move that module, so the worker 404s and GeoJSON layers
+// (the parcels) never render, while raster basemap tiles still do. Bundle the worker explicitly
+// and tell MapLibre where it is.
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { AlertTriangle } from 'lucide-react'
 import { boundsOf, hasGeometry, type SpatialParcel } from '@/services/gis-parcels.service'
 import { PARCEL_STATUS_COLORS } from './parcel-status-colors'
 
+setWorkerUrl(maplibreWorkerUrl)
+
 const INDIA_CENTER: [number, number] = [78.9629, 22.5937]
+/** Below this zoom a parcel is a few pixels wide, so it is drawn as a point marker instead. */
+const POINT_MAX_ZOOM = 12
 
 /** OpenStreetMap raster basemap (attribution required). Parcels still render if tiles fail. */
 const BASE_STYLE: StyleSpecification = {
@@ -57,6 +67,22 @@ function toFeatureCollection(parcels: SpatialParcel[]): ParcelFeatureCollection 
             properties: { id: p.id, status: p.status, surveyNumber: p.surveyNumber, village: p.village },
         })),
     }
+}
+
+/** One point per mapped parcel (centre of its recorded boundary), for the zoomed-out view. */
+function toPointCollection(parcels: SpatialParcel[]): ParcelFeatureCollection {
+    const features: ParcelFeatureCollection['features'] = []
+    for (const p of parcels.filter(hasGeometry)) {
+        const b = boundsOf([p])
+        if (!b) continue
+        features.push({
+            type: 'Feature' as const,
+            id: p.id,
+            geometry: { type: 'Point', coordinates: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2] },
+            properties: { id: p.id, status: p.status, surveyNumber: p.surveyNumber, village: p.village },
+        })
+    }
+    return { type: 'FeatureCollection', features }
 }
 
 interface CadastreMapProps {
@@ -134,24 +160,41 @@ export function CadastreMap({ parcels, selectedId, onSelect, fitAllSignal }: Cad
                 layout: { 'text-field': ['get', 'surveyNumber'], 'text-size': 11, 'text-allow-overlap': false },
                 paint: { 'text-color': '#0b1628', 'text-halo-color': '#ffffff', 'text-halo-width': 1.4 },
             })
+            // Zoomed-out view: parcels are too small to see as polygons, so show a marker per parcel.
+            map.addSource('parcel-points', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' })
+            map.addLayer({
+                id: 'parcel-point',
+                type: 'circle',
+                source: 'parcel-points',
+                maxzoom: POINT_MAX_ZOOM,
+                paint: {
+                    'circle-color': colorExpression,
+                    'circle-radius': ['case', ['boolean', ['feature-state', 'selected'], false], 8, 5.5],
+                    'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], '#0b1628', '#ffffff'],
+                    'circle-stroke-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 1.5],
+                },
+            })
 
             let hovered: string | number | undefined
-            map.on('mousemove', 'parcel-fill', (e: MapLayerMouseEvent) => {
-                map.getCanvas().style.cursor = 'pointer'
-                const id = e.features?.[0]?.id
-                if (hovered !== undefined && hovered !== id) map.setFeatureState({ source: 'parcels', id: hovered }, { hover: false })
-                if (id !== undefined) map.setFeatureState({ source: 'parcels', id }, { hover: true })
-                hovered = id
-            })
-            map.on('mouseleave', 'parcel-fill', () => {
-                map.getCanvas().style.cursor = ''
-                if (hovered !== undefined) map.setFeatureState({ source: 'parcels', id: hovered }, { hover: false })
-                hovered = undefined
-            })
-            map.on('click', 'parcel-fill', (e: MapLayerMouseEvent) => {
-                const id = e.features?.[0]?.properties?.id as string | undefined
-                if (id) onSelectRef.current(id)
-            })
+            for (const layer of ['parcel-fill', 'parcel-point']) {
+                map.on('mousemove', layer, (e: MapLayerMouseEvent) => {
+                    map.getCanvas().style.cursor = 'pointer'
+                    if (layer !== 'parcel-fill') return
+                    const id = e.features?.[0]?.id
+                    if (hovered !== undefined && hovered !== id) map.setFeatureState({ source: 'parcels', id: hovered }, { hover: false })
+                    if (id !== undefined) map.setFeatureState({ source: 'parcels', id }, { hover: true })
+                    hovered = id
+                })
+                map.on('mouseleave', layer, () => {
+                    map.getCanvas().style.cursor = ''
+                    if (layer === 'parcel-fill' && hovered !== undefined) map.setFeatureState({ source: 'parcels', id: hovered }, { hover: false })
+                    if (layer === 'parcel-fill') hovered = undefined
+                })
+                map.on('click', layer, (e: MapLayerMouseEvent) => {
+                    const id = e.features?.[0]?.properties?.id as string | undefined
+                    if (id) onSelectRef.current(id)
+                })
+            }
             setLoaded(true)
         })
 
@@ -166,6 +209,7 @@ export function CadastreMap({ parcels, selectedId, onSelect, fitAllSignal }: Cad
         const map = mapRef.current
         if (!map || !loaded) return
         ;(map.getSource('parcels') as GeoJSONSource | undefined)?.setData(toFeatureCollection(parcels) as Parameters<GeoJSONSource['setData']>[0])
+        ;(map.getSource('parcel-points') as GeoJSONSource | undefined)?.setData(toPointCollection(parcels) as Parameters<GeoJSONSource['setData']>[0])
         const b = boundsOf(parcels)
         if (b) map.fitBounds(b as LngLatBoundsLike, { padding: 48, maxZoom: 15, duration: 600 })
     }, [parcels, loaded, fitAllSignal])
@@ -175,10 +219,14 @@ export function CadastreMap({ parcels, selectedId, onSelect, fitAllSignal }: Cad
     React.useEffect(() => {
         const map = mapRef.current
         if (!map || !loaded) return
-        if (previous.current) map.setFeatureState({ source: 'parcels', id: previous.current }, { selected: false })
+        if (previous.current) {
+            map.setFeatureState({ source: 'parcels', id: previous.current }, { selected: false })
+            map.setFeatureState({ source: 'parcel-points', id: previous.current }, { selected: false })
+        }
         previous.current = selectedId
         if (!selectedId) return
         map.setFeatureState({ source: 'parcels', id: selectedId }, { selected: true })
+        map.setFeatureState({ source: 'parcel-points', id: selectedId }, { selected: true })
         const p = parcels.find((x) => x.id === selectedId)
         const b = p ? boundsOf([p]) : null
         if (b) map.fitBounds(b as LngLatBoundsLike, { padding: 120, maxZoom: 16, duration: 600 })

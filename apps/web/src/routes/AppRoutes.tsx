@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { TableSkeleton } from '@/components/ui/data-state';
-import { ProtectedRoute } from './ProtectedRoute';
+import { CitizenProtectedRoute, ProtectedRoute } from './ProtectedRoute';
 import { AppShell } from '@/layouts/AppShell';
 import { ROUTES } from '@/constants/routes';
 import { LandingPage } from '@/pages/landing/LandingPage';
@@ -9,6 +9,7 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { OfficerLoginPage } from '@/pages/auth/OfficerLoginPage';
 import { AgencyLoginPage } from '@/pages/auth/AgencyLoginPage';
 import { AdminLoginPage } from '@/pages/auth/AdminLoginPage';
+import { CitizenLoginPage } from '@/pages/auth/CitizenLoginPage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
 
 /** Route-level code splitting: each module's page loads on first visit. */
@@ -26,8 +27,28 @@ const DashboardPage = lazyPage(() => import('@/pages/dashboard/DashboardPage'), 
 // Public Pages
 const OfficerRegisterPage = lazyPage(() => import('@/pages/auth/OfficerRegisterPage'), 'OfficerRegisterPage');
 const PiaRegisterPage = lazyPage(() => import('@/pages/auth/PiaRegisterPage'), 'PiaRegisterPage');
+const CitizenRegisterPage = lazyPage(() => import('@/pages/auth/CitizenRegisterPage'), 'CitizenRegisterPage');
+
+// Citizen / landowner area
+const CitizenShell = lazyPage(() => import('@/layouts/CitizenShell'), 'CitizenShell');
+const CitizenHomePage = lazyPage(() => import('@/pages/citizen/CitizenHomePage'), 'CitizenHomePage');
+const CitizenNotificationsPage = lazyPage(() => import('@/pages/citizen/CitizenNotificationsPage'), 'CitizenNotificationsPage');
+const MyLandsPage = lazyPage(() => import('@/pages/citizen/MyLandsPage'), 'MyLandsPage');
+const MyLandDetailPage = lazyPage(() => import('@/pages/citizen/MyLandDetailPage'), 'MyLandDetailPage');
+const CitizenClaimsPage = lazyPage(() => import('@/pages/citizen/CitizenClaimsPage'), 'CitizenClaimsPage');
+
+// Citizen services (officers)
+const CitizenRegistrationsPage = lazyPage(() => import('@/pages/citizen-services/CitizenRegistrationsPage'), 'CitizenRegistrationsPage');
+const CitizenRegistrationDetailPage = lazyPage(() => import('@/pages/citizen-services/CitizenRegistrationDetailPage'), 'CitizenRegistrationDetailPage');
+const OwnershipClaimsPage = lazyPage(() => import('@/pages/citizen-services/OwnershipClaimsPage'), 'OwnershipClaimsPage');
+const OwnershipClaimDetailPage = lazyPage(() => import('@/pages/citizen-services/OwnershipClaimDetailPage'), 'OwnershipClaimDetailPage');
+const LandRegisterPage = lazyPage(() => import('@/pages/citizen-services/LandRegisterPage'), 'LandRegisterPage');
+const LandRegisterCreatePage = lazyPage(() => import('@/pages/citizen-services/LandRegisterCreatePage'), 'LandRegisterCreatePage');
+const LandRegisterDetailPage = lazyPage(() => import('@/pages/citizen-services/LandRegisterDetailPage'), 'LandRegisterDetailPage');
 
 // Administration & Onboarding Modules
+const StateGeographyPage = lazyPage(() => import('@/pages/geography/StateGeographyPage'), 'StateGeographyPage');
+const GeographyCoveragePage = lazyPage(() => import('@/pages/geography/GeographyCoveragePage'), 'GeographyCoveragePage');
 const OrganizationsPage = lazyPage(() => import('@/pages/organizations/OrganizationsPage'), 'OrganizationsPage');
 const OrganizationDetailPage = lazyPage(() => import('@/pages/organizations/OrganizationDetailPage'), 'OrganizationDetailPage');
 const PiaApprovalQueuePage = lazyPage(() => import('@/pages/organizations/PiaApprovalQueuePage'), 'PiaApprovalQueuePage');
@@ -66,6 +87,8 @@ export function AppRoutes() {
       <Route path={ROUTES.loginOfficer} element={<OfficerLoginPage />} />
       <Route path={ROUTES.loginAgency} element={<AgencyLoginPage />} />
       <Route path={ROUTES.loginAdmin} element={<AdminLoginPage />} />
+      <Route path={ROUTES.loginCitizen} element={<CitizenLoginPage />} />
+      <Route path={ROUTES.registerCitizen} element={<CitizenRegisterPage />} />
       <Route path={ROUTES.registerOfficer} element={<OfficerRegisterPage />} />
       <Route path={ROUTES.registerAgency} element={<PiaRegisterPage />} />
       <Route path="/register" element={<Navigate to={ROUTES.registerOfficer} replace />} />
@@ -94,6 +117,8 @@ export function AppRoutes() {
 
           {/* Administration Routes */}
           <Route path={ROUTES.organizations} element={<OrganizationsPage />} />
+          <Route path={ROUTES.geography} element={<GeographyCoveragePage />} />
+          <Route path="/dashboard/geography/states/:lgdCode" element={<StateGeographyPage />} />
           <Route path="/dashboard/organizations/:id" element={<OrganizationDetailPage />} />
           <Route path={ROUTES.piaApprovals} element={<PiaApprovalQueuePage />} />
           <Route path={ROUTES.users} element={<UsersPage />} />
@@ -120,6 +145,24 @@ export function AppRoutes() {
           <Route path={ROUTES.audit} element={<AuditPage />} />
           <Route path={ROUTES.aiAssistant} element={<AiAssistantPage />} />
           <Route path={ROUTES.settings} element={<SettingsPage />} />
+          <Route path={ROUTES.citizenRegistrations} element={<CitizenRegistrationsPage />} />
+          <Route path="/dashboard/citizen-services/registrations/:id" element={<CitizenRegistrationDetailPage />} />
+          <Route path={ROUTES.ownershipClaims} element={<OwnershipClaimsPage />} />
+          <Route path="/dashboard/citizen-services/claims/:id" element={<OwnershipClaimDetailPage />} />
+          <Route path={ROUTES.landRegister} element={<LandRegisterPage />} />
+          <Route path={ROUTES.landRegisterNew} element={<LandRegisterCreatePage />} />
+          <Route path="/dashboard/citizen-services/land-register/:id" element={<LandRegisterDetailPage />} />
+        </Route>
+      </Route>
+
+      {/* Citizen / landowner area: citizen accounts only */}
+      <Route element={<CitizenProtectedRoute />}>
+        <Route element={<CitizenShell />}>
+          <Route path={ROUTES.citizen} element={<CitizenHomePage />} />
+          <Route path={ROUTES.citizenNotifications} element={<CitizenNotificationsPage />} />
+          <Route path={ROUTES.citizenLands} element={<MyLandsPage />} />
+          <Route path="/citizen/lands/:parcelId" element={<MyLandDetailPage />} />
+          <Route path={ROUTES.citizenClaims} element={<CitizenClaimsPage />} />
         </Route>
       </Route>
 

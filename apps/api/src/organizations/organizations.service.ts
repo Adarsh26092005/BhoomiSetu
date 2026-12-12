@@ -497,9 +497,18 @@ export class OrganizationsService {
         'Public officer registration cannot request SUPER_ADMIN or PROJECT_IMPLEMENTING_AGENCY roles',
       );
     }
+    // Citizens register through the citizen portal, never as government officers.
+    if (dto.requestedRole === UserRole.CITIZEN) {
+      throw new BadRequestException(
+        'Public officer registration cannot request the CITIZEN role; citizens register through the citizen portal',
+      );
+    }
 
     // 2. Organization tier validation: Cannot register PIA as government tier
-    if (dto.organizationType === OrganizationType.PROJECT_IMPLEMENTING_AGENCY) {
+    if (
+      dto.organizationType === OrganizationType.PROJECT_IMPLEMENTING_AGENCY ||
+      dto.organizationType === OrganizationType.CITIZEN_REGISTRY
+    ) {
       throw new BadRequestException(
         'Government officer registration must specify a Central, State, or District government authority',
       );

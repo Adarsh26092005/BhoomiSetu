@@ -10,11 +10,12 @@ export type UserRole =
   | 'VERIFICATION_OFFICER'
   | 'FINANCE_OFFICER'
   | 'R_AND_R_OFFICER'
-  | 'VIEWER';
+  | 'VIEWER'
+  | 'CITIZEN';
 
 export type Role = UserRole;
 
-export type AccountType = 'GOVERNMENT_OFFICER' | 'PIA_USER';
+export type AccountType = 'GOVERNMENT_OFFICER' | 'PIA_USER' | 'CITIZEN';
 
 export type OrganizationType =
   | 'CENTRAL_MINISTRY'
@@ -114,5 +115,5 @@ export interface AuthSession {
 export interface LoginPayload {
   email: string;
   password: string;
-  loginType?: 'OFFICER' | 'AGENCY' | 'ADMIN';
+  loginType?: 'OFFICER' | 'AGENCY' | 'ADMIN' | 'CITIZEN';
 }

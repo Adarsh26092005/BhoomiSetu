@@ -16,12 +16,16 @@ export const authService = {
       const res = await apiClient.post<any>('/auth/login', payload);
 
       let effectiveScope: EffectiveJurisdictionScope | null = null;
-      try {
-        // The new token is passed explicitly; nothing is written to storage
-        // until the session is committed to the auth store.
-        effectiveScope = await this.getMyScope(res.accessToken);
-      } catch (scopeErr) {
-        console.warn('Could not retrieve effective jurisdiction scope immediately:', scopeErr);
+      const isCitizen = res.user?.accountType === 'CITIZEN' || res.user?.role === 'CITIZEN';
+      // Citizens have no government jurisdiction scope (that endpoint refuses them).
+      if (!isCitizen) {
+        try {
+          // The new token is passed explicitly; nothing is written to storage
+          // until the session is committed to the auth store.
+          effectiveScope = await this.getMyScope(res.accessToken);
+        } catch (scopeErr) {
+          console.warn('Could not retrieve effective jurisdiction scope immediately:', scopeErr);
+        }
       }
 
       return {

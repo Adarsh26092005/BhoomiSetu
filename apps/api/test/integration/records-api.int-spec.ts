@@ -126,8 +126,11 @@ describe('Read-only record registers + workflow audit/notifications (real databa
 
   describe('parcels project filter', () => {
     it('accepts non-UUID project ids (seeded slugs) and rejects malformed ids', async () => {
-      const parcel = await prisma.parcel.findFirst({ select: { projectId: true } });
-      if (parcel) {
+      const parcel = await prisma.parcel.findFirst({
+        where: { projectId: { not: null } },
+        select: { projectId: true },
+      });
+      if (parcel?.projectId) {
         const res = await get(CENTRAL, `/parcels?projectId=${encodeURIComponent(parcel.projectId)}&limit=100`).expect(200);
         expect(res.body.total).toBeGreaterThan(0);
         for (const r of res.body.items) expect(r.projectId).toBe(parcel.projectId);

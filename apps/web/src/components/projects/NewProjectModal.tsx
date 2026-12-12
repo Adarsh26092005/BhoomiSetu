@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { useCreateProject } from '@/hooks/use-projects';
 import { organizationsService } from '@/services/organizations.service';
 import { Button } from '@/components/ui/button';
+import { ProjectLocationFields } from '@/components/projects/ProjectLocationFields';
 import type { ProjectCategory } from '@/types';
 
 const projectSchema = z.object({
@@ -31,8 +32,8 @@ const projectSchema = z.object({
   ] as const),
   implementingAgencyName: z.string().optional(),
   implementingAgencyOrgId: z.string().optional(),
-  state: z.string().min(2, 'State is required'),
-  districtsInput: z.string().min(2, 'At least one district is required'),
+  state: z.string().min(2, 'Select the State / Union Territory'),
+  districts: z.array(z.string()).min(1, 'Select at least one district'),
   totalAreaHectares: z
     .number({ invalid_type_error: 'Must be a valid number' })
     .min(0.01, 'Land area must be greater than 0'),
@@ -66,12 +67,15 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<ProjectFormData>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
       category: 'HIGHWAY',
-      state: isPiaUser ? '' : '',
+      state: '',
+      districts: [],
       totalAreaHectares: 0,
       estimatedCompensationInr: 0,
     },
@@ -114,19 +118,14 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
       return;
     }
     try {
-      const districts = data.districtsInput
-        .split(',')
-        .map((d) => d.trim())
-        .filter((d) => d.length > 0);
-
       await createMutation.mutateAsync({
         code: data.code.trim().toUpperCase(),
         title: data.title.trim(),
         description: data.description?.trim(),
         category: data.category as ProjectCategory,
         implementingAgencyOrgId: isPiaUser ? undefined : data.implementingAgencyOrgId,
-        state: data.state.trim(),
-        districts,
+        state: data.state,
+        districts: data.districts,
         totalAreaHectares: data.totalAreaHectares,
         estimatedCompensationInr: data.estimatedCompensationInr,
         notifiedOn: data.notifiedOn || undefined,
@@ -267,29 +266,17 @@ export function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                 </div>
               )}
 
-              <div className="space-y-1.5">
-                <label className="font-semibold text-ink-800">Primary State *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Karnataka"
-                  {...register('state')}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                />
-                {errors.state && <p className="text-[11px] text-rust-600 font-medium">{errors.state.message}</p>}
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="font-semibold text-ink-800">Districts Covered (Comma-separated) *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Kolar, Bengaluru Rural"
-                  {...register('districtsInput')}
-                  className="h-9 w-full rounded-md border border-ink-300 px-3 text-xs text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                />
-                {errors.districtsInput && (
-                  <p className="text-[11px] text-rust-600 font-medium">{errors.districtsInput.message}</p>
-                )}
-              </div>
+              <ProjectLocationFields
+                state={watch('state')}
+                districts={watch('districts')}
+                onStateChange={(v) => {
+                  setValue('state', v, { shouldValidate: !!v });
+                  setValue('districts', [], { shouldValidate: false });
+                }}
+                onDistrictsChange={(v) => setValue('districts', v, { shouldValidate: true })}
+                stateError={errors.state?.message}
+                districtsError={errors.districts?.message}
+              />
 
               <div className="space-y-1.5">
                 <label className="font-semibold text-ink-800">Estimated Land Area (Hectares) *</label>

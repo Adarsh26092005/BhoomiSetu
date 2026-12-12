@@ -130,6 +130,14 @@ export const ROLE_DASHBOARDS: Record<UserRole, RoleDashboard> = {
         queue: 'scope',
         shortcuts: [{ label: 'Projects', to: ROUTES.projects }, { label: 'GIS cadastre', to: ROUTES.gis }],
     },
+    // Citizens use their own area (/citizen) and never see the government dashboard.
+    CITIZEN: {
+        headline: 'Citizen accounts use the citizen area.',
+        tiles: [],
+        panels: [],
+        queue: 'mine',
+        shortcuts: [{ label: 'Go to my citizen area', to: ROUTES.citizen }],
+    },
 }
 
 const TILE_SOURCES: Record<TileKey, Source> = {

@@ -4,13 +4,14 @@ import { UserResponseDto } from './dto/auth-response.dto';
 
 describe('Step 17A — Architecture Foundation Invariants (Unit & Schema)', () => {
   describe('1. AccountType & UserRole Separation', () => {
-    it('should define exactly 2 AccountType values: GOVERNMENT_OFFICER and PIA_USER', () => {
+    it('should define exactly 3 AccountType values: GOVERNMENT_OFFICER, PIA_USER and CITIZEN', () => {
       expect(AccountType.GOVERNMENT_OFFICER).toBe('GOVERNMENT_OFFICER');
       expect(AccountType.PIA_USER).toBe('PIA_USER');
-      expect(Object.values(AccountType)).toHaveLength(2);
+      expect(AccountType.CITIZEN).toBe('CITIZEN');
+      expect(Object.values(AccountType)).toHaveLength(3);
     });
 
-    it('should preserve all 12 canonical locked UserRole values exactly', () => {
+    it('should preserve the 12 canonical locked UserRole values plus CITIZEN exactly', () => {
       const expectedRoles = [
         'SUPER_ADMIN',
         'CENTRAL_OFFICER',
@@ -24,10 +25,12 @@ describe('Step 17A — Architecture Foundation Invariants (Unit & Schema)', () =
         'FINANCE_OFFICER',
         'R_AND_R_OFFICER',
         'VIEWER',
+        // Citizen / landowner self-service role (citizen land-transaction module).
+        'CITIZEN',
       ];
 
       expect(Object.values(UserRole)).toEqual(expect.arrayContaining(expectedRoles));
-      expect(Object.values(UserRole)).toHaveLength(12);
+      expect(Object.values(UserRole)).toHaveLength(13);
       expect(UserRole.PROJECT_IMPLEMENTING_AGENCY).toBe('PROJECT_IMPLEMENTING_AGENCY');
     });
   });

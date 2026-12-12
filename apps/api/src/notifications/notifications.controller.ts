@@ -1,5 +1,6 @@
 import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CitizenRoute } from '../auth/decorators/citizen-route.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { RecordQueryDto } from '../common/records/record-query.dto';
@@ -7,6 +8,8 @@ import { NotificationsService } from './notifications.service';
 
 @ApiTags('Notifications')
 @ApiBearerAuth('JWT-auth')
+// Every route is limited to the caller's own notifications, so citizens may use it too.
+@CitizenRoute()
 @Controller('notifications')
 export class NotificationsController {
   constructor(private readonly service: NotificationsService) {}

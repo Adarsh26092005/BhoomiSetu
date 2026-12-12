@@ -16,6 +16,10 @@ import {
   Building2,
   UserCheck2,
   Users,
+  IdCard,
+  FileSearch,
+  BookOpenCheck,
+  Globe2,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import type { UserRole } from '@/types';
@@ -100,9 +104,39 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    // Officer side of the citizen land-transaction module.
+    label: 'Citizen services',
+    items: [
+      {
+        label: 'Citizen registrations',
+        path: ROUTES.citizenRegistrations,
+        icon: IdCard,
+        roles: ['SUPER_ADMIN', 'CENTRAL_OFFICER', 'STATE_OFFICER', 'DISTRICT_OFFICER', 'REVENUE_OFFICER'],
+      },
+      {
+        label: 'Ownership claims',
+        path: ROUTES.ownershipClaims,
+        icon: FileSearch,
+        roles: ['SUPER_ADMIN', 'CENTRAL_OFFICER', 'STATE_OFFICER', 'DISTRICT_OFFICER', 'REVENUE_OFFICER'],
+      },
+      {
+        label: 'Land register',
+        path: ROUTES.landRegister,
+        icon: BookOpenCheck,
+        roles: ['SUPER_ADMIN', 'CENTRAL_OFFICER', 'STATE_OFFICER', 'DISTRICT_OFFICER', 'REVENUE_OFFICER'],
+      },
+    ],
+  },
+  {
     label: 'Administration',
     items: [
       { label: 'Organisations', path: ROUTES.organizations, icon: Building2, roles: ['SUPER_ADMIN'] },
+      {
+        label: 'Geography & data',
+        path: ROUTES.geography,
+        icon: Globe2,
+        roles: ['SUPER_ADMIN', 'CENTRAL_OFFICER', 'STATE_OFFICER', 'DISTRICT_OFFICER'],
+      },
       {
         label: 'Access requests',
         path: ROUTES.piaApprovals,
@@ -140,4 +174,5 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   FINANCE_OFFICER: 'Finance Officer',
   R_AND_R_OFFICER: 'R&R Officer',
   VIEWER: 'Viewer (read-only)',
+  CITIZEN: 'Citizen / Landowner',
 };

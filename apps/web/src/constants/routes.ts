@@ -4,6 +4,8 @@ export const ROUTES = {
   loginOfficer: '/login/officer',
   loginAgency: '/login/agency',
   loginAdmin: '/login/admin',
+  loginCitizen: '/login/citizen',
+  registerCitizen: '/register/citizen',
   register: '/register/officer',
   registerOfficer: '/register/officer',
   registerAgency: '/register/agency',
@@ -13,6 +15,8 @@ export const ROUTES = {
   organizations: '/dashboard/organizations',
   organizationDetail: (id: string) => `/dashboard/organizations/${id}`,
   piaApprovals: '/dashboard/organizations/approvals',
+  geography: '/dashboard/geography',
+  geographyState: (lgdCode: number | string) => `/dashboard/geography/states/${lgdCode}`,
   users: '/dashboard/users',
   userDetail: (id: string) => `/dashboard/users/${id}`,
   // Domain Routes
@@ -36,4 +40,18 @@ export const ROUTES = {
   audit: '/dashboard/audit',
   aiAssistant: '/dashboard/ai-assistant',
   settings: '/dashboard/settings',
+  // Citizen services (officers)
+  citizenRegistrations: '/dashboard/citizen-services/registrations',
+  citizenRegistrationDetail: (id: string) => `/dashboard/citizen-services/registrations/${id}`,
+  ownershipClaims: '/dashboard/citizen-services/claims',
+  ownershipClaimDetail: (id: string) => `/dashboard/citizen-services/claims/${id}`,
+  landRegister: '/dashboard/citizen-services/land-register',
+  landRegisterNew: '/dashboard/citizen-services/land-register/new',
+  landRegisterDetail: (id: string) => `/dashboard/citizen-services/land-register/${id}`,
+  // Citizen / landowner area
+  citizen: '/citizen',
+  citizenNotifications: '/citizen/notifications',
+  citizenLands: '/citizen/lands',
+  citizenLandDetail: (parcelId: string) => `/citizen/lands/${parcelId}`,
+  citizenClaims: '/citizen/claims',
 } as const;

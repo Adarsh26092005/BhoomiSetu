@@ -837,7 +837,14 @@ describe('Jurisdiction-Aware Data Isolation & Access Control (Comprehensive Suit
       expect(prisma.parcel.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            district: { in: ['Pune', 'Satara', 'Kolhapur'], mode: 'insensitive' },
+            AND: expect.arrayContaining([
+              // Acquisition parcels only (land-register parcels are not acquisition KPIs) ...
+              { projectId: { not: null } },
+              // ... and still strictly within the actor's districts.
+              expect.objectContaining({
+                district: { in: ['Pune', 'Satara', 'Kolhapur'], mode: 'insensitive' },
+              }),
+            ]),
           }),
         }),
       );

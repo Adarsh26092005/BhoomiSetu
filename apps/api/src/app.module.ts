@@ -19,8 +19,12 @@ import { CompensationModule } from './compensation/compensation.module';
 import { PossessionModule } from './possession/possession.module';
 import { RehabilitationModule } from './rehabilitation/rehabilitation.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { PublicStatsModule } from './public-stats/public-stats.module';
+import { CitizenModule } from './citizen/citizen.module';
+import { GeographyModule } from './geography/geography.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
+import { CitizenAccessGuard } from './auth/guards/citizen-access.guard';
 
 @Module({
   imports: [
@@ -45,6 +49,9 @@ import { RolesGuard } from './auth/guards/roles.guard';
     PossessionModule,
     RehabilitationModule,
     NotificationsModule,
+    PublicStatsModule,
+    CitizenModule,
+    GeographyModule,
   ],
   providers: [
     {
@@ -54,6 +61,11 @@ import { RolesGuard } from './auth/guards/roles.guard';
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      // After authentication: citizens may only reach routes marked @CitizenRoute().
+      provide: APP_GUARD,
+      useClass: CitizenAccessGuard,
     },
   ],
 })
